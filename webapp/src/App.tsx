@@ -1,19 +1,25 @@
-import React from 'react';
-import logo from './logo.svg';
+import React, { useState } from 'react';
+
 import './App.css';
-import { createTheme, ThemeProvider, styled } from "@mui/material/styles";
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
-import Interview from './components/Interview/Interview';
-import theme from './theme';
+import {  ThemeProvider} from "@mui/material/styles";
+import {darkTheme, lightTheme} from './theme';
 import AppRoutes from './routes/AppRoutes';
+import {  Container, CssBaseline } from '@mui/material';
+
+import UpperBar from './components/ToggleButtonDark/UpperBar';
+
 
 function App() {
+  const [darkMode, setDarkMode] = useState(false)
 
-  
 
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={darkMode ? darkTheme: lightTheme }>
+      <CssBaseline/>
+      <UpperBar darkMode={darkMode} setDarkMode={setDarkMode} />
+      <Container>
       <AppRoutes></AppRoutes>
+      </Container>
     </ThemeProvider>
   );
 }

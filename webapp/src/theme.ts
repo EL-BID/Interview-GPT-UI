@@ -1,6 +1,6 @@
 import { createTheme, ThemeProvider, styled } from "@mui/material/styles";
 
-const theme = createTheme({
+export const theme = createTheme({
     palette: {
         primary: {
             main: '#1976d2', // Principal color
@@ -46,4 +46,18 @@ const theme = createTheme({
 });
 
 
-export default theme
+
+
+export const lightTheme = createTheme({
+    
+    palette:{
+        mode: 'light'
+    }
+})
+
+
+export const darkTheme = createTheme({
+    palette:{
+        mode: 'dark'
+    }
+})
