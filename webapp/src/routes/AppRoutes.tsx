@@ -2,9 +2,9 @@
 
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import Home from '../components/Home/Home';
-import Questions from '../components/Questionnaire/Questionnaire';
-import Result from '../components/Result/Result';
+import Home from '../pages/Home/Home';
+import Questions from '../pages/Questionnaire/Questionnaire';
+import Result from '../pages/Result/Result';
 
 
 const AppRoutes: React.FC = () => {
