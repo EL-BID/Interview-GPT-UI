@@ -1,10 +1,12 @@
 import {configureStore} from '@reduxjs/toolkit'
+import questionnaireReducer from './slices/questionsSlice' //exported by default
+import answerQuestionReducer from './slices/answerQuestionSlice' //exported by default
 
-import questionnaireReducer from './slices/questionnaireSlice';
 
 const store = configureStore({
     reducer: {
-        interviewAnswer : questionnaireReducer
+        questionnaire : questionnaireReducer, //questions
+        interviewAnswer : answerQuestionReducer  //answers
     }
 })
 

@@ -8,7 +8,7 @@ const initialState: IAnswer = {
 };
 
 
-const questionnaireSlice = createSlice({
+const answerQuestionSlice = createSlice({
     name: 'interview',
     initialState,
     reducers: {
@@ -21,6 +21,6 @@ const questionnaireSlice = createSlice({
 })
 
 
-export const { saveAnswer } = questionnaireSlice.actions
+export const { saveAnswer } = answerQuestionSlice.actions
 
-export default questionnaireSlice.reducer
+export default answerQuestionSlice.reducer
