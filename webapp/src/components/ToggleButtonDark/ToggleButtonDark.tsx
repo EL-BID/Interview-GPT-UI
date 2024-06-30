@@ -11,7 +11,7 @@ function ToggleButtonDark(props: IToggleDark) {
 
   return (
     <Tooltip title={`Switch to ${darkMode ? 'light' : 'dark'} mode`}>
-      <IconButton onClick={handleThemeChange} color='inherit'>
+      <IconButton onClick={handleThemeChange} color='inherit' edge="end">
         {darkMode ? <Brightness4/> : <Brightness7/>}
       </IconButton>
 

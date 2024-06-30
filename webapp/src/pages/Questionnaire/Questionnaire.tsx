@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
-import { saveAnswer } from '../../store/slices/questionnaireSlice';
+import { saveAnswer } from '../../store/slices/answerQuestionSlice';
 
 
 const questions: IQuestion[] = [{ id: 1, text: 'What did you learn the last year' }, { id: 2, text: 'What did you learn yesterday' }]

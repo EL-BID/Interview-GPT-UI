@@ -1,19 +1,32 @@
-import { AppBar, Divider, Drawer, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, SwipeableDrawer, Toolbar, Typography, styled } from '@mui/material'
-import React, { useState } from 'react'
+import { AppBar, Divider, Drawer, Icon, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, SwipeableDrawer, Toolbar, Typography, styled } from '@mui/material'
+import React, { useEffect, useState } from 'react'
 import ToggleButtonDark from './ToggleButtonDark'
 import MenuIcon from '@mui/icons-material/Menu';
 import { IUpperBar } from '../../models/IUpperBar';
 import { theme } from '../../theme';
+import { useDispatch, useSelector } from 'react-redux';
+
 
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { AppDispatch, RootState } from '../../store/store';
+import { fetchQuestions } from '../../store/slices/questionsSlice';
 
 function UpperBar(props: IUpperBar) {
+    const dispatch = useDispatch<AppDispatch>();
+    const questions = useSelector((state: RootState) => state.questionnaire.questions);
+    const status = useSelector((state: RootState) => state.questionnaire.status);
 
-    const { darkMode, setDarkMode } = props
+    const { darkMode, setDarkMode, hideQuestions } = props
     const [openDrawer, setOpenDrawer] = useState(false)
 
     //llamar a redux con las preguntas
+    useEffect(() => {
+        if (status == 'idle') {
+            dispatch(fetchQuestions())
+        }
+    }, [status, dispatch])
+
 
 
 
@@ -45,57 +58,63 @@ function UpperBar(props: IUpperBar) {
 
 
     return (
-        <AppBar position="static">
+        <><AppBar position="static">
             <Toolbar>
 
                 <IconButton
-                    size="large"
-                    edge="start"
                     color="inherit"
-                    aria-label="menu"
-                    sx={{ mr: 2 }}
+                    aria-label="open drawer"
+                    edge="start"
                     onClick={handleDrawerOpen}
+                    sx={{ marginRight: '20px' }}
                 >
                     <MenuIcon />
                 </IconButton>
-                <Drawer
-                    sx={{
-                        width: drawerWidth,
-                        flexShrink: 0,
-                        '& .MuiDrawer-paper': {
-                            width: drawerWidth,
-                            boxSizing: 'border-box',
-                        },
-                    }}
-                    variant="persistent"
-                    anchor="left"
-                    open={openDrawer}
-                >
-                    <DrawerHeader>
-                        <IconButton onClick={handleDrawerClose}>
-                            {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-                        </IconButton>
-                    </DrawerHeader>
-                    <Divider />
-                    <List>
-                        {['Pregunta 1', 'Pregunta 2'].map((text, index) => (
-                            <ListItem key={text} disablePadding>
-                                <ListItemButton>
-
-                                    <ListItemText primary={text} />
-                                </ListItemButton>
-                            </ListItem>
-                        ))}
-                    </List>
-                    <Divider />
-
-                </Drawer>
-                <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
                     Interview GPT
                 </Typography>
                 <ToggleButtonDark darkMode={darkMode} handleThemeChange={handleDarkMode} />
+
             </Toolbar>
         </AppBar>
+            <Drawer
+                sx={{
+                    width: drawerWidth,
+                    flexShrink: 0,
+                    '& .MuiDrawer-paper': {
+                        width: drawerWidth,
+                        boxSizing: 'border-box',
+                    },
+                }}
+                variant="persistent"
+                anchor="left"
+                open={openDrawer}
+            >
+                <DrawerHeader>
+                    <IconButton onClick={handleDrawerClose}>
+                        {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
+                    </IconButton>
+                </DrawerHeader>
+                <Divider />
+                {status === "succeeded" && hideQuestions === false?
+                    <List>
+                        {questions.map((question, index) => (
+                            <ListItem key={question.id} disablePadding>
+                                <ListItemButton>
+
+                                    <ListItemText primary={question.text} />
+                                </ListItemButton>
+                            </ListItem>
+                        ))}
+                    </List> : null
+                }
+
+                <Divider />
+
+            </Drawer></>
+
+
+
     )
 }
 

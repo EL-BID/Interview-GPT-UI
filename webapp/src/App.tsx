@@ -11,12 +11,13 @@ import UpperBar from './components/ToggleButtonDark/UpperBar';
 
 function App() {
   const [darkMode, setDarkMode] = useState(false)
+  const [hideQuestions, setHideQuestions] = useState(false)
 
 
   return (
     <ThemeProvider theme={darkMode ? darkTheme: lightTheme }>
       <CssBaseline/>
-      <UpperBar darkMode={darkMode} setDarkMode={setDarkMode} />
+      <UpperBar hideQuestions={hideQuestions} darkMode={darkMode} setDarkMode={setDarkMode} />
       <Container>
       <AppRoutes></AppRoutes>
       </Container>
