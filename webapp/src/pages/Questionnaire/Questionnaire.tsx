@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react'
 import { IQuestion } from '../../models/IQuestion'
-import { Button, TextField } from '@mui/material'
+import { Box, Button, TextField } from '@mui/material'
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
 import { saveAnswer } from '../../store/slices/answerQuestionSlice';
 
+import HeadphonesOutlinedIcon from '@mui/icons-material/HeadphonesOutlined';
+import { Mic, MicOff } from '@mui/icons-material';
+import styles from "./Questionnaire.module.scss";
 
 const questions: IQuestion[] = [{ id: 1, text: 'What did you learn the last year' }, { id: 2, text: 'What did you learn yesterday' }]
 
@@ -15,7 +18,7 @@ function Questions() {
 
 
   const { questionId } = useParams<{ questionId: string }>();
-  const currentQuestionIndex = parseInt(questionId || '' ) - 1;
+  const currentQuestionIndex = parseInt(questionId || '') - 1;
   const currentQuestion = questions[currentQuestionIndex];
 
 
@@ -27,6 +30,7 @@ function Questions() {
 
   const answers = useSelector((state: RootState) => state.interviewAnswer.answers)
   const [answer, setAnswer] = useState(answers[currentQuestion.id] || '')
+  const [recording, setRecording] = useState(false)
 
 
 
@@ -52,19 +56,47 @@ function Questions() {
 
   }
 
+  const goBack = () => {
+    navigate(-1);
+  };
+
+
 
   return (
-    <div>
-      <h2>{questions[currentQuestionIndex].text}</h2>
-      <TextField
-        value={answer}
-        onChange={(e) => setAnswer(e.target.value)}
-        variant='outlined'
-        fullWidth
-      ></TextField>
-      <Button variant='contained' color='primary' onClick={handleNextQuestion}>
-        {currentQuestionIndex < questions.length - 1 ? 'Next' : 'Finish'}
-      </Button>
+    <div className={styles.container}>
+      <div className={styles.container_center}>
+        <div style={{marginBottom: '40px'}}>
+        <p>Question {questions[currentQuestionIndex].id}</p>
+        <h2>{questions[currentQuestionIndex].text} <HeadphonesOutlinedIcon /> </h2>
+        <p>Write or use the microphone to answer</p>
+        <Button variant='text' className={recording ? styles.button_stoprecording : styles.button_recording} onClick={handleNextQuestion}
+          startIcon={recording ? <MicOff className={styles.icon_button} /> : <Mic className={styles.icon_button} />}>
+          {recording ? 'Stop capturing' : 'Capture'}
+        </Button>
+        </div>
+        <TextField
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          variant='outlined'
+          multiline
+          rows={6}
+          inputProps={{ cols: 40 }}
+          fullWidth
+        ></TextField>
+
+        <Box
+          sx={{
+          marginTop: '10',           
+            width: '100%',
+            display: 'flex',
+            justifyContent: 'space-evenly',
+            p: 2
+          }}
+        >
+          <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>Back</Button>
+          <Button variant="contained" onClick={handleNextQuestion}>Next</Button>
+        </Box>
+      </div>
     </div>
   )
 }
