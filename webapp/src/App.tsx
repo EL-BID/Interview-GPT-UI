@@ -6,7 +6,8 @@ import {darkTheme, lightTheme} from './theme';
 import AppRoutes from './routes/AppRoutes';
 import {  Container, CssBaseline } from '@mui/material';
 
-import UpperBar from './components/ToggleButtonDark/UpperBar';
+import UpperBar from './components/UpperBar';
+import BottomBar from './components/BottomBar';
 
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
       <Container>
       <AppRoutes></AppRoutes>
       </Container>
+      <BottomBar/>
     </ThemeProvider>
   );
 }
