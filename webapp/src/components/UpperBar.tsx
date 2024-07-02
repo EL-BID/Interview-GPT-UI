@@ -58,8 +58,7 @@ function UpperBar(props: IUpperBar) {
 
 
     return (
-        <><AppBar position="static" sx={{
-            background: 'white', color:'#4b525f'}}>
+        <><AppBar position="static">
             <Toolbar>
 
                 <IconButton

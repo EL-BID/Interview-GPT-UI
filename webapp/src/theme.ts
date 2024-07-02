@@ -1,19 +1,16 @@
-import { createTheme, ThemeProvider, styled } from "@mui/material/styles";
+import { createTheme, ThemeProvider, styled, PaletteOptions } from "@mui/material/styles";
 
 export const theme = createTheme({
     palette: {
         primary: {
-            main: '#1976d2', // Principal color
+            main: '#27496b', // Principal color
         },
         secondary: {
             main: '#dc004e', // Secondary color
         },
         error: {
             main: '#f44336', // Error color
-        },
-        background: {
-            default: '#f4f6f8', // Brackground color
-        },
+        }
     },
     typography: {
         fontFamily: 'Roboto, Arial, sans-serif',
@@ -46,12 +43,29 @@ export const theme = createTheme({
 });
 
 
+interface CustomPalette extends PaletteOptions {
+    customColors?: {
+        primary: string;
+        secondary: string;
+        textLight: string;
+    };
+}
 
 
 export const lightTheme = createTheme({
 
     palette: {
         mode: 'light'
+        ,
+        primary: {
+            main: '#77A1D3', //test colors, error
+        },
+        secondary: {
+            main: '#79CBCA',
+        },
+        text: {
+            primary: '#27496b',
+        }
     },
     breakpoints: {
         values: {
@@ -63,11 +77,29 @@ export const lightTheme = createTheme({
         },
     },
 
+    typography: {
+        fontFamily: 'Roboto, sans-serif',
+        fontSize: 16,
+        h1: {
+            fontSize: '2.5rem', // Example heading size
+            [theme.breakpoints.down('sm')]: {
+                fontSize: '2rem', // Adjust size for smaller screens
+            },
+        },
+        body1: {
+            fontSize: '1rem', // Example body text size
+            [theme.breakpoints.down('sm')]: {
+                fontSize: '0.875rem', // Adjust size for smaller screens
+            },
+        },
+    },
+
     components: {
         MuiAppBar: {
             styleOverrides: {
                 root: {
-                    background: 'linear-gradient(to right, #77A1D3 0%, #79CBCA  51%, #77A1D3  100%)', // Use the custom gradient background defined in palette
+                    background: 'white',
+                    color: '#27496b'
                 },
             }
         },
@@ -90,12 +122,12 @@ export const lightTheme = createTheme({
                         textDecoration: 'none',
                     },
                     [theme.breakpoints.up('sm')]: {
-
+                        margin: '10px',
                         padding: '15px 45px', // Larger size for desktop
                     },
                     [theme.breakpoints.down('xs')]: {
-
-                        padding: '15px 20px',  // Smaller size for mobile
+                        margin: '10px',
+                        padding: '15px 30px',  // Smaller size for mobile
                     },
                 },
                 contained: {
@@ -114,12 +146,25 @@ export const lightTheme = createTheme({
                         textDecoration: 'none',
                     },
                     [theme.breakpoints.up('sm')]: {
-
+                        margin: '10px',
                         padding: '15px 45px', // Larger size for desktop
                     },
                     [theme.breakpoints.down('xs')]: {
-
-                        padding: '15px 20px',  // Smaller size for mobile
+                        margin: '10px',
+                        padding: '15px 45px',  // Smaller size for mobile
+                    },
+                },
+                text: {
+                    backgroundColor: 'red',
+                    border: 'none',
+                    color: 'white',
+                    [theme.breakpoints.up('sm')]: {
+                        margin: '10px',
+                        padding: '15px 45px', // Larger size for desktop
+                    },
+                    [theme.breakpoints.down('xs')]: {
+                        margin: '10px',
+                        padding: '15px 30px',  // Smaller size for mobile
                     },
                 },
             },
@@ -133,6 +178,7 @@ export const darkTheme = createTheme({
         mode: 'dark'
     },
     components: {
+
         MuiButton: {
             styleOverrides: {
                 outlined: {
@@ -175,6 +221,19 @@ export const darkTheme = createTheme({
                         color: '#fff',
                         textDecoration: 'none',
                     },
+                    [theme.breakpoints.up('sm')]: {
+
+                        padding: '15px 45px', // Larger size for desktop
+                    },
+                    [theme.breakpoints.down('xs')]: {
+
+                        padding: '15px 20px',  // Smaller size for mobile
+                    },
+                },
+                text: {
+                    backgroundColor: 'red',
+                    border: 'none',
+                    color: 'white',
                     [theme.breakpoints.up('sm')]: {
 
                         padding: '15px 45px', // Larger size for desktop
