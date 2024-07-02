@@ -7,7 +7,12 @@ import KeyboardVoiceOutlinedIcon from '@mui/icons-material/KeyboardVoiceOutlined
 
 function PreQuestionnaire() {
     const navigate = useNavigate();
-    const startSurvey = () => {
+
+    const goBack = () => {
+        navigate(-1);
+    };
+
+    const startInterview = () => {
         navigate('/questions/1');
     };
 
@@ -20,7 +25,6 @@ function PreQuestionnaire() {
                     You can listen to the questions by clicking  <HeadphonesOutlinedIcon />    ,   and you will be able to record your answers <KeyboardVoiceOutlinedIcon />   .</p>
                 <Box
                     sx={{
-                       
                         bottom: 0,
                         left: 0,
                         right: 0,
@@ -30,8 +34,8 @@ function PreQuestionnaire() {
                         p: 2
                     }}
                 >
-                    <Button className={styles.buttonBack} variant="outlined">Back</Button>
-                    <Button variant="contained">Next</Button>
+                    <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>Back</Button>
+                    <Button variant="contained" onClick={startInterview}>Next</Button>
                 </Box>
             </div>
         </div>
