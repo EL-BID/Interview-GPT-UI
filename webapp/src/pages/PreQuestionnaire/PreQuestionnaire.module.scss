@@ -1,0 +1,19 @@
+.container{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 90vh; /* Adjust as needed */
+    font-size: 14px;
+
+    @media (min-width: 769px) {
+        font-size: 16px; // Text size for desktop
+      }
+}
+
+.container_center {
+    width: 70%; /* Adjust as needed */
+    height: 70%; /* Adjust as needed */
+    text-align: center
+  }
+
+  
