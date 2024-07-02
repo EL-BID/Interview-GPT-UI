@@ -155,7 +155,7 @@ export const lightTheme = createTheme({
                     },
                 },
                 text: {
-                    backgroundColor: 'red',
+                    backgroundColor: '#ea3535',
                     border: 'none',
                     color: 'white',
                     [theme.breakpoints.up('sm')]: {
@@ -231,7 +231,7 @@ export const darkTheme = createTheme({
                     },
                 },
                 text: {
-                    backgroundColor: 'red',
+                    backgroundColor: '#ea3535',
                     border: 'none',
                     color: 'white',
                     [theme.breakpoints.up('sm')]: {

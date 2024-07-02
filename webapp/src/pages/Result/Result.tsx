@@ -37,14 +37,10 @@ function Result() {
         ></TextField>
         <Box
           sx={{
-
-            bottom: 0,
-            left: 0,
-            right: 0,
-            width: '30%',
+            paddingTop:'12px',
             display: 'flex',
             flexDirection: 'column',
-            p: 2
+          
           }}
         >
           <Button variant="contained" onClick={sendInterview}>Submit</Button>
