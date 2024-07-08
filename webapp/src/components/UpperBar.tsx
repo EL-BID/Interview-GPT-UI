@@ -1,4 +1,4 @@
-import { AppBar, Divider, Drawer, Icon, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, SwipeableDrawer, Toolbar, Typography, styled } from '@mui/material'
+import { AppBar, Divider, Drawer, Icon, IconButton, Link, List, ListItem, ListItemButton, ListItemIcon, ListItemText, SwipeableDrawer, Toolbar, Typography, styled } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import MenuIcon from '@mui/icons-material/Menu';
 import { theme } from '../theme';
@@ -71,7 +71,9 @@ function UpperBar(props: IUpperBar) {
                     <MenuIcon />
                 </IconButton>
                 <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-                    Interview GPT
+                    <a href='/' style={{ textDecoration: 'none', color: 'inherit' }} >
+                        Interview GPT
+                    </a>
                 </Typography>
                 <ToggleButtonDark darkMode={darkMode} handleThemeChange={handleDarkMode} />
 
@@ -96,7 +98,7 @@ function UpperBar(props: IUpperBar) {
                     </IconButton>
                 </DrawerHeader>
                 <Divider />
-                {status === "succeeded" && hideQuestions === false?
+                {status === "succeeded" && hideQuestions === false ?
                     <List>
                         {questions.map((question, index) => (
                             <ListItem key={question.id} disablePadding>

@@ -1,21 +1,23 @@
 .container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 85vh;
-    font-size: 14px;
-  
-  
-    @media (min-width: 769px) {
-      font-size: 16px; // Text size for desktop
-    }
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* height: 85vh; */
+  font-size: 14px;
+
+
+  @media (min-width: 769px) {
+    font-size: 16px; // Text size for desktop
   }
-  
-  .container_center {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 70%;
-    height: 70%;
-    text-align: center
-  }
+}
+
+.container_center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 20px 0px;
+  width: 85%;
+  text-align: center;
+  margin-bottom: 50px
+}

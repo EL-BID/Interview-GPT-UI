@@ -25,15 +25,12 @@ function PreQuestionnaire() {
                     You can listen to the questions by clicking  <HeadphonesOutlinedIcon />    ,   and you will be able to record your answers <KeyboardVoiceOutlinedIcon />   .</p>
                 <Box
                     sx={{
-                        bottom: 0,
-                        left: 0,
-                        right: 0,
-                        width: '100%',
+                        paddingTop: '12px',
                         display: 'flex',
-                        justifyContent: 'space-evenly',
-                        p: 2
-                    }}
-                >
+                        flexDirection: 'row'
+
+
+                    }}>
                     <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>Back</Button>
                     <Button variant="contained" onClick={startInterview}>Next</Button>
                 </Box>

@@ -9,9 +9,12 @@ import { saveAnswer } from "../../store/slices/answerQuestionSlice";
 
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
 import { Mic, MicOff } from "@mui/icons-material";
+
+import SendIcon from '@mui/icons-material/Send';
 import styles from "./Questionnaire.module.scss";
 
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+
 
 const questions: IQuestion[] = [
   { id: 1, text: "What did you learn the last year" },
@@ -30,7 +33,7 @@ function Questions() {
 
   const answers = useSelector((state: RootState) => state.interviewAnswer.answers);
   const [answer, setAnswer] = useState(answers[currentQuestion.id] || "");
-  
+
 
   useEffect(() => {
     setAnswer(answers[currentQuestion.id] || "");
@@ -64,49 +67,55 @@ function Questions() {
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
-        <div style={{ marginBottom: "40px" }}>
-          <p>Question {questions[currentQuestionIndex].id}</p>
-          <h2>
-            {questions[currentQuestionIndex].text} <HeadphonesOutlinedIcon />{" "}
-          </h2>
-          <p>Write or use the microphone to answer</p>
-          <Button
-            variant="text"
-            className={listening ? styles.button_stoprecording : styles.button_recording}
-            onClick={() => {
-              if (!listening) SpeechRecognition.startListening({ continuous: true, language: "es" });
-              else SpeechRecognition.stopListening();
-            }}
-            startIcon={listening ? <MicOff className={styles.icon_button} /> : <Mic className={styles.icon_button} />}
-          >
-            {listening ? "Stop capturing" : "Capture"}
-          </Button>
-        </div>
+        <p>Question {questions[currentQuestionIndex].id}</p>
+        <h2>
+          {questions[currentQuestionIndex].text} <HeadphonesOutlinedIcon />{" "}
+        </h2>
+        <p>Write or use the microphone to answer</p>
+        <Button
+          variant="text"
+          className={listening ? styles.button_stoprecording : styles.button_recording}
+          onClick={() => {
+            if (!listening) SpeechRecognition.startListening({ continuous: true, language: "en" });
+            else SpeechRecognition.stopListening();
+          }}
+          startIcon={listening ? <MicOff className={styles.icon_button} /> : <Mic className={styles.icon_button} />}
+        >
+          {listening ? "Stop capturing" : "Capture"}
+        </Button>
+
         <TextField
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
           variant="outlined"
           multiline
-          rows={6}
+          minRows={5}
+          maxRows={12}
           inputProps={{ cols: 40 }}
           fullWidth
         ></TextField>
 
         <Box
           sx={{
-            marginTop: "10",
-            width: "100%",
-            display: "flex",
-            justifyContent: "space-evenly",
-            p: 2,
-          }}
-        >
+            paddingTop: '12px',
+            display: 'flex',
+            flexDirection: 'row'
+          }}>
           <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>
             Back
           </Button>
-          <Button variant="contained" onClick={handleNextQuestion}>
-            Next
-          </Button>
+          {currentQuestionIndex < questions.length - 1 ?
+            <Button variant="contained" onClick={handleNextQuestion}>
+              Next
+            </Button>
+            : <Button
+              variant="contained"
+              onClick={handleNextQuestion}
+              disabled={answer.length === 0} // Disable button if textValue is empty
+             /*  endIcon={<SendIcon />} */>
+              Generate
+            </Button>}
+
         </Box>
       </div>
     </div>

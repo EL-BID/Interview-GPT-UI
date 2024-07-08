@@ -77,7 +77,8 @@ function Result() {
           onChange={(e) => setAnswerByUser(e.target.value)}
           variant='outlined'
           multiline
-          rows={6}
+          minRows={5}
+          maxRows={20}
           inputProps={{ cols: 40 }}
           fullWidth
         ></TextField>
@@ -85,12 +86,13 @@ function Result() {
           sx={{
             paddingTop: '12px',
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'row'
+            
 
           }}
         >
-          <Button variant="contained" onClick={sendInterview}>Submit</Button>
           <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>Back</Button>
+          <Button variant="contained" onClick={sendInterview}>Submit</Button>
         </Box>
       </div>
     </div>
