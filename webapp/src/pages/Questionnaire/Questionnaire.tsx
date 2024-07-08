@@ -67,23 +67,24 @@ function Questions() {
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
-        <p>Question {questions[currentQuestionIndex].id}</p>
-        <h2>
-          {questions[currentQuestionIndex].text} <HeadphonesOutlinedIcon />{" "}
-        </h2>
-        <p>Write or use the microphone to answer</p>
-        <Button
-          variant="text"
-          className={listening ? styles.button_stoprecording : styles.button_recording}
-          onClick={() => {
-            if (!listening) SpeechRecognition.startListening({ continuous: true, language: "en" });
-            else SpeechRecognition.stopListening();
-          }}
-          startIcon={listening ? <MicOff className={styles.icon_button} /> : <Mic className={styles.icon_button} />}
-        >
-          {listening ? "Stop capturing" : "Capture"}
-        </Button>
-
+        <div style={{ marginBottom: "40px" }}>
+          <p>Question {questions[currentQuestionIndex].id}</p>
+          <h2>
+            {questions[currentQuestionIndex].text} <HeadphonesOutlinedIcon />{" "}
+          </h2>
+          <p>Write or use the microphone to answer</p>
+          <Button
+            variant="text"
+            className={listening ? styles.button_stoprecording : styles.button_recording}
+            onClick={() => {
+              if (!listening) SpeechRecognition.startListening({ continuous: true, language: "en" });
+              else SpeechRecognition.stopListening();
+            }}
+            startIcon={listening ? <MicOff className={styles.icon_button} /> : <Mic className={styles.icon_button} />}
+          >
+            {listening ? "Stop capturing" : "Capture"}
+          </Button>
+        </div>
         <TextField
           value={answer}
           onChange={(e) => setAnswer(e.target.value)}
@@ -100,6 +101,8 @@ function Questions() {
             paddingTop: '12px',
             display: 'flex',
             flexDirection: 'row'
+
+
           }}>
           <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>
             Back
