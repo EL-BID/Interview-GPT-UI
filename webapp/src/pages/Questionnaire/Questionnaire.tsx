@@ -14,12 +14,9 @@ import SendIcon from '@mui/icons-material/Send';
 import styles from "./Questionnaire.module.scss";
 
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+import { questions } from '../../mock/mockQuestions';
 
 
-const questions: IQuestion[] = [
-  { id: 1, text: "What did you learn the last year" },
-  { id: 2, text: "What did you learn yesterday" },
-];
 
 function Questions() {
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
@@ -35,6 +32,7 @@ function Questions() {
   const [answer, setAnswer] = useState(answers[currentQuestion.id] || "");
 
 
+  
   useEffect(() => {
     setAnswer(answers[currentQuestion.id] || "");
   }, [currentQuestion.id, answers]);

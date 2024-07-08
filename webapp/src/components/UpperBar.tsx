@@ -4,7 +4,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { theme } from '../theme';
 import { useDispatch, useSelector } from 'react-redux';
 
-
+import { useNavigate } from 'react-router-dom';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { AppDispatch, RootState } from '../store/store';
@@ -13,6 +13,7 @@ import { IUpperBar } from '../models/IUpperBar';
 import ToggleButtonDark from './ToggleButtonDark';
 
 function UpperBar(props: IUpperBar) {
+    const navigate = useNavigate();
     const dispatch = useDispatch<AppDispatch>();
     const questions = useSelector((state: RootState) => state.questionnaire.questions);
     const status = useSelector((state: RootState) => state.questionnaire.status);
@@ -55,7 +56,9 @@ function UpperBar(props: IUpperBar) {
         justifyContent: 'flex-end',
     }))
 
-
+    const goQuestion =(id:number)=>{
+        navigate(`/questions/${id}`);
+    }
 
     return (
         <><AppBar position="sticky">
@@ -102,8 +105,7 @@ function UpperBar(props: IUpperBar) {
                     <List>
                         {questions.map((question, index) => (
                             <ListItem key={question.id} disablePadding>
-                                <ListItemButton>
-
+                                <ListItemButton onClick={() => goQuestion(question.id)}>
                                     <ListItemText primary={question.text} />
                                 </ListItemButton>
                             </ListItem>

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 
 import './App.css';
-import {  ThemeProvider} from "@mui/material/styles";
-import {darkTheme, lightTheme} from './theme';
+import { ThemeProvider } from "@mui/material/styles";
+import { darkTheme, lightTheme } from './theme';
 import AppRoutes from './routes/AppRoutes';
-import {  Container, CssBaseline } from '@mui/material';
+import { Container, CssBaseline } from '@mui/material';
 
 import UpperBar from './components/UpperBar';
 import BottomBar from './components/BottomBar';
@@ -23,13 +23,12 @@ function App() {
 
 
   return (
-    <ThemeProvider theme={darkMode ? darkTheme: lightTheme }>
-      <CssBaseline/>
-      <UpperBar hideQuestions={hideQuestions} darkMode={darkMode} setDarkMode={setDarkMode} />
+    <ThemeProvider theme={darkMode ? darkTheme : lightTheme}>
+      <CssBaseline />
       <MainContent >
-      <AppRoutes></AppRoutes>
+        <AppRoutes hideQuestions={hideQuestions} darkMode={darkMode} setDarkMode={setDarkMode}></AppRoutes>
       </MainContent>
-      <BottomBar/>
+
     </ThemeProvider>
   );
 }

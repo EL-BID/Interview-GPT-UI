@@ -6,19 +6,31 @@ import Home from '../pages/Home/Home';
 import Questions from '../pages/Questionnaire/Questionnaire';
 import Result from '../pages/Result/Result';
 import PreQuestionnaire from '../pages/PreQuestionnaire/PreQuestionnaire';
+import UpperBar from '../components/UpperBar';
+import BottomBar from '../components/BottomBar';
 
+interface AppRoutesProps {
+    hideQuestions: boolean;
+    darkMode: boolean;
+    setDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
+}
 
-const AppRoutes: React.FC = () => {
+const AppRoutes: React.FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkMode }) => {
     return (
+
         <Router>
+            <UpperBar hideQuestions={hideQuestions} darkMode={darkMode} setDarkMode={setDarkMode} />
+
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/introduction" element={<PreQuestionnaire />} />
-                
+
                 <Route path="/questions/:questionId" element={<Questions />} />
                 <Route path="/result" element={<Result />} />
             </Routes>
+            <BottomBar />
         </Router>
+
     );
 };
 
