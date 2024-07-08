@@ -158,6 +158,12 @@ export const lightTheme = createTheme({
                     backgroundColor: '#ea3535',
                     border: 'none',
                     color: 'white',
+                    '&:hover': {
+                        backgroundPosition: 'right center', /* change the direction of the change here */
+                        textDecoration: 'none',
+                        color: 'white',
+                        backgroundColor: '#ea3535d1',
+                    },
                     [theme.breakpoints.up('sm')]: {
                         margin: '10px',
                         padding: '15px 45px', // Larger size for desktop
@@ -234,6 +240,12 @@ export const darkTheme = createTheme({
                     backgroundColor: '#ea3535',
                     border: 'none',
                     color: 'white',
+                    '&:hover': {
+                        backgroundPosition: 'right center', /* change the direction of the change here */
+                        textDecoration: 'none',
+                        color: 'white',
+                        backgroundColor: '#ea3535d1',
+                    },
                     [theme.breakpoints.up('sm')]: {
 
                         padding: '15px 45px', // Larger size for desktop
