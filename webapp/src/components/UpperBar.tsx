@@ -58,7 +58,7 @@ function UpperBar(props: IUpperBar) {
 
 
     return (
-        <><AppBar position="static">
+        <><AppBar position="sticky">
             <Toolbar>
 
                 <IconButton
