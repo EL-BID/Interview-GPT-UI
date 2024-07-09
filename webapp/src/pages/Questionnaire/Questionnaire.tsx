@@ -4,7 +4,7 @@ import { Box, Button, TextField } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../store/store";
+import { AppDispatch, RootState } from "../../store/store";
 import { saveAnswer } from "../../store/slices/answerQuestionSlice";
 
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
@@ -14,43 +14,59 @@ import SendIcon from '@mui/icons-material/Send';
 import styles from "./Questionnaire.module.scss";
 
 import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
-import { questions } from '../../mock/mockQuestions';
-
+import { fetchQuestions } from "../../store/slices/questionsSlice";
+import { IInterviewState } from "../../models/IInterviewState";
 
 
 function Questions() {
-  const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
 
-  const { questionId } = useParams<{ questionId: string }>();
-  const currentQuestionIndex = parseInt(questionId || "") - 1;
-  const currentQuestion = questions[currentQuestionIndex];
+
 
   const navigate = useNavigate();
-  const dispatch = useDispatch();
+  const dispatch = useDispatch<AppDispatch>();
+
+
+  const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
+  const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
+  const { questionId } = useParams<{ questionId: string }>();
 
   const answers = useSelector((state: RootState) => state.interviewAnswer.answers);
-  const [answer, setAnswer] = useState(answers[currentQuestion.id] || "");
 
 
-  
+  const currentQuestionIndex = parseInt(questionId || "") - 1;
+  const currentQuestion: IQuestion | undefined = data?.Questions[currentQuestionIndex];
+
+  const [answer, setAnswer] = useState<string>("");
+
+
   useEffect(() => {
-    setAnswer(answers[currentQuestion.id] || "");
-  }, [currentQuestion.id, answers]);
+    dispatch(fetchQuestions());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (currentQuestion && currentQuestion.Id !== undefined) {
+      setAnswer(answers[currentQuestion.Id] || "");
+    }
+  }, [currentQuestion, answers]);
+
+
+
 
   useEffect(() => {
     setAnswer(transcript);
   }, [transcript]);
 
   const handleNextQuestion = () => {
+    if (!currentQuestion) return;
     resetTranscript();
     dispatch(
       saveAnswer({
-        questionId: currentQuestion.id,
+        questionId: currentQuestion.Id,
         answer,
       })
     );
 
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < (data?.Questions.length || 0) - 1) {
       navigate(`/questions/${currentQuestionIndex + 2}`);
     } else {
       navigate("/Result");
@@ -66,9 +82,9 @@ function Questions() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div style={{ marginBottom: "40px" }}>
-          <p>Question {questions[currentQuestionIndex].id}</p>
+          <p>Question {data?.Questions[currentQuestionIndex].Id}</p>
           <h2>
-            {questions[currentQuestionIndex].text} <HeadphonesOutlinedIcon />{" "}
+            {data?.Questions[currentQuestionIndex].QuestionText} <HeadphonesOutlinedIcon />{" "}
           </h2>
           <p>Write or use the microphone to answer</p>
           <Button
@@ -105,7 +121,7 @@ function Questions() {
           <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>
             Back
           </Button>
-          {currentQuestionIndex < questions.length - 1 ?
+          {currentQuestionIndex < (data?.Questions.length || 0) - 1 ?
             <Button variant="contained" onClick={handleNextQuestion}>
               Next
             </Button>

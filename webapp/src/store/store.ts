@@ -5,7 +5,7 @@ import answerQuestionReducer from './slices/answerQuestionSlice' //exported by d
 
 const store = configureStore({
     reducer: {
-        questionnaire : questionnaireReducer, //questions
+        interview : questionnaireReducer, //questions
         interviewAnswer : answerQuestionReducer  //answers
     }
 })

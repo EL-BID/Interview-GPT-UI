@@ -17,6 +17,7 @@ function Result() {
   //[q:question1 /n a:answer1, q:question2 /n a:answer2}]
   // te dejo las respuestas en un array
 
+
   const sendInterview = () => {
     //post
   };
