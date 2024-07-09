@@ -158,6 +158,11 @@ export const lightTheme = createTheme({
                     backgroundColor: '#ea3535',
                     border: 'none',
                     color: 'white',
+                    margin: '10px',
+                    transition: '0.5s',
+                    backgroundSize: '200% auto',
+                    borderRadius: '10px',
+                    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)',
                     '&:hover': {
                         backgroundPosition: 'right center', /* change the direction of the change here */
                         textDecoration: 'none',
@@ -240,6 +245,11 @@ export const darkTheme = createTheme({
                     backgroundColor: '#ea3535',
                     border: 'none',
                     color: 'white',
+                    margin: '10px',
+                    transition: '0.5s',
+                    backgroundSize: '200% auto',
+                    borderRadius: '10px',
+                    boxShadow: '0px 4px 10px rgba(0, 0, 0, 0.2)',
                     '&:hover': {
                         backgroundPosition: 'right center', /* change the direction of the change here */
                         textDecoration: 'none',
