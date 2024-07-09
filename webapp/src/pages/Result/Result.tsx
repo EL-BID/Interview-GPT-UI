@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import styles from "./Result.module.scss";
-import { Box, Button, TextField } from '@mui/material';
+import { Box, Button, TextField, CircularProgress } from "@mui/material";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
 import { useSelector } from "react-redux";
@@ -15,6 +15,7 @@ function Result() {
   );
   const [answerByUser, setAnswerByUser] = useState("");
   const [responseInterview, setResponseInterview] = useState<string>("");
+  const [showLoader, setShowLoader] = useState<boolean>(false);
 
   const answers = useSelector(
     (state: RootState) => state.interviewAnswer.answers
@@ -25,29 +26,29 @@ function Result() {
     (state: { interview: IInterviewState }) => state.interview
   );
 
-  // pregunta y respuesta
-  //prguntas sobre segumiento de operaciones del sector social, ambiental
-  //[q:question1 /n a:answer1, q:question2 /n a:answer2]
-  // te dejo las respuestas en un array
-
   const sendInterview = () => {
     //post
   };
 
   useEffect(() => {
-    const userInterviewData = data!.Questions.map(
-      (quest, index) =>
-        `\n${index + 1}-quest:${quest.QuestionText}\n ans:${answers[quest.Id]}`
-    );
+    if (data !== null && answers !== null) {
+      const userInterviewData = data!.Questions.map(
+        (quest, index) =>
+          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${
+            answers[quest.Id]
+          }`
+      );
 
-    const prompt = `${data!.Prompt}\n ${userInterviewData}`;
-    console.log("prompt", prompt);
+      const prompt = `${data!.Prompt}\n ${userInterviewData}`;
+      console.log("prompt", prompt);
 
-    const openFunc = async () => {
-      await generateInterviewGPT(prompt, setResponseInterview);
-    };
+      const openFunc = async () => {
+        setShowLoader(true);
+        await generateInterviewGPT(prompt, setResponseInterview, setShowLoader);
+      };
 
-    openFunc();
+      openFunc();
+    }
   }, [data, answers]);
 
   const goBack = () => {
@@ -59,6 +60,13 @@ function Result() {
       <div className={styles.container_center}>
         <h1>You are done!</h1>
         <p>Everything is set for download</p>
+        {showLoader ? (
+          <Box sx={{ display: "flex", marginBottom: 5 }}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <></>
+        )}
         <TextField
           value={responseInterview}
           onChange={(e) => setAnswerByUser(e.target.value)}

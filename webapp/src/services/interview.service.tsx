@@ -16,7 +16,11 @@ export async function getInterview(uuid:string) {
 }
 
 
-export async function generateInterviewGPT(prompt: string, setResponse: any) {
+export async function generateInterviewGPT(
+  prompt: string,
+  setResponse: any,
+  setLoader: any
+) {
   try {
     const response = await fetch(
       `https://af-tl-np-openai.azurewebsites.net/api/interview-gpt-openai?`,
@@ -33,6 +37,7 @@ export async function generateInterviewGPT(prompt: string, setResponse: any) {
     );
 
     if (response.body !== null) {
+      setLoader(false);
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let done = false;
