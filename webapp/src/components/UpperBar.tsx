@@ -11,22 +11,24 @@ import { AppDispatch, RootState } from '../store/store';
 import { fetchQuestions } from '../store/slices/questionsSlice';
 import { IUpperBar } from '../models/IUpperBar';
 import ToggleButtonDark from './ToggleButtonDark';
+import SettingsIcon from '@mui/icons-material/Settings';
+
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import { IInterviewState } from '../models/IInterviewState';
 
 function UpperBar(props: IUpperBar) {
     const navigate = useNavigate();
     const dispatch = useDispatch<AppDispatch>();
-    const questions = useSelector((state: RootState) => state.questionnaire.questions);
-    const status = useSelector((state: RootState) => state.questionnaire.status);
-
+    const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
+ 
     const { darkMode, setDarkMode, hideQuestions } = props
     const [openDrawer, setOpenDrawer] = useState(false)
 
     //llamar a redux con las preguntas
     useEffect(() => {
-        if (status == 'idle') {
-            dispatch(fetchQuestions())
-        }
-    }, [status, dispatch])
+        dispatch(fetchQuestions())
+    }, [dispatch])
 
 
 
@@ -56,12 +58,22 @@ function UpperBar(props: IUpperBar) {
         justifyContent: 'flex-end',
     }))
 
-    const goQuestion =(id:number)=>{
+    const goQuestion = (id: number) => {
         navigate(`/questions/${id}`);
     }
 
+    const handleSettingsClick = () => {
+        // Handle settings click
+        console.log('Settings clicked');
+    };
+
     return (
-        <><AppBar position="sticky">
+        <><AppBar position="sticky" sx={{
+            fontSize: '14px',
+            '@media (min-width: 769px)': {
+                fontSize: '16px',
+            },
+        }}>
             <Toolbar>
 
                 <IconButton
@@ -82,6 +94,7 @@ function UpperBar(props: IUpperBar) {
 
             </Toolbar>
         </AppBar>
+
             <Drawer
                 sx={{
                     width: drawerWidth,
@@ -101,19 +114,35 @@ function UpperBar(props: IUpperBar) {
                     </IconButton>
                 </DrawerHeader>
                 <Divider />
-                {status === "succeeded" && hideQuestions === false ?
-                    <List>
-                        {questions.map((question, index) => (
-                            <ListItem key={question.id} disablePadding>
-                                <ListItemButton onClick={() => goQuestion(question.id)}>
-                                    <ListItemText primary={question.text} />
+                
+                    <List style={{ flex: 1, overflowY: 'auto' }}>
+                        {data?.Questions.map((question, index) => (
+                            <ListItem key={question.Id} disablePadding>
+                                <ListItemButton onClick={() => goQuestion(question.Id)}>
+                                    <ListItemText primary={question.QuestionText} />
+                                    <ListItemIcon>
+                                        {true ? <CheckCircleOutlineIcon /> : <RadioButtonUncheckedIcon />}
+                                    </ListItemIcon>
                                 </ListItemButton>
                             </ListItem>
                         ))}
-                    </List> : null
-                }
 
-                <Divider />
+
+
+                    </List> 
+
+
+                <List>
+                    <ListItem disablePadding style={{ borderTop: '1px solid #ccc' }}>
+                        <ListItemButton onClick={handleSettingsClick}>
+                            <ListItemIcon>
+                                <SettingsIcon />
+                            </ListItemIcon>
+                            <ListItemText primary="Settings" />
+                        </ListItemButton>
+                    </ListItem>
+
+                </List>
 
             </Drawer></>
 

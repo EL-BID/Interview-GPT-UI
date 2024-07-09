@@ -1,12 +1,22 @@
 export interface IQuestion {
-  id: number;
-  text: string;
+  Id: number,
+  InterviewId: number,
+  QuestionText: string,
+  QuestionOrder: number,
+  IsRequired: boolean
 }
 
 
 //meaning of idle: period of inactivity or a pause in participation
-export interface IQuestionnaire {
-  questions: IQuestion[];
-  status: 'idle' | 'pending' | 'succeeded'| 'failed';
-  error: string | null
+export interface IInterview {
+  Id: number,
+  Title: string,
+  Description: string,
+  CreatedAt: string,
+  CreatedBy: string,
+  Prompt: string,
+  Model: string,
+  Uuid: string,
+  Questions: IQuestion[],
+  Invites?: null
 }
