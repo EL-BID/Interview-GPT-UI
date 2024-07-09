@@ -2,67 +2,53 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import styles from "./Result.module.scss";
 import { Box, Button, TextField } from '@mui/material';
+import { IInterviewState } from "../../models/IInterviewState";
+import { AppDispatch, RootState } from "../../store/store";
+import { useSelector } from "react-redux";
+import { generateInterviewGPT } from "../../services/interview.service";
 
 function Result() {
-
   const navigate = useNavigate();
 
+  const [answerModel, setAnswerModel] = useState(
+    "Response using model GPT - 4, the summary of your answers are the following"
+  );
+  const [answerByUser, setAnswerByUser] = useState("");
+  const [responseInterview, setResponseInterview] = useState<string>("");
 
-  const [answerModel, setAnswerModel] = useState('Response using model GPT - 4, the summary of your answers are the following')
-  const [answerByUser, setAnswerByUser] = useState('')
-  const [responseLessonSave, setResponseLessonSave] = useState<string>('')
+  const answers = useSelector(
+    (state: RootState) => state.interviewAnswer.answers
+  );
+  // answers = {1: "resp1", 2: "resp2"}
+
+  const { data } = useSelector(
+    (state: { interview: IInterviewState }) => state.interview
+  );
 
   // pregunta y respuesta
   //prguntas sobre segumiento de operaciones del sector social, ambiental
-  //[q:question1 /n a:answer1, q:question2 /n a:answer2}]
+  //[q:question1 /n a:answer1, q:question2 /n a:answer2]
   // te dejo las respuestas en un array
-
 
   const sendInterview = () => {
     //post
   };
 
   useEffect(() => {
+    const userInterviewData = data!.Questions.map(
+      (quest, index) =>
+        `\n${index + 1}-quest:${quest.QuestionText}\n ans:${answers[quest.Id]}`
+    );
+
+    const prompt = `${data!.Prompt}\n ${userInterviewData}`;
+    console.log("prompt", prompt);
 
     const openFunc = async () => {
+      await generateInterviewGPT(prompt, setResponseInterview);
+    };
 
-      try {
-        const response = await fetch(`https://af-tl-np-openai.azurewebsites.net/api/interview-gpt-openai?`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ temperature: 0.2, prompt: "define las teorias de la fisica cuantica" }),
-        })
-
-        if(response.body !== null){
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let done = false;
-          
-  
-          while(!done) {
-            const { value,done: doneReading } = await reader.read(); 
-            done = doneReading; 
-            const chunk = decoder.decode(value, {stream: true });       
-            setResponseLessonSave(prevData =>prevData + chunk);
-            
-          }
-  
-        }
-        
-
-      }
-      catch (e) {
-        console.error('Error while streaming:', e);
-      }
-
-    }
-
-    openFunc()
-
-  }, [])
-
+    openFunc();
+  }, [data, answers]);
 
   const goBack = () => {
     navigate(-1);
@@ -72,11 +58,11 @@ function Result() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         <h1>You are done!</h1>
-        <p>Everything is set for  download</p>
+        <p>Everything is set for download</p>
         <TextField
-          value={responseLessonSave}
+          value={responseInterview}
           onChange={(e) => setAnswerByUser(e.target.value)}
-          variant='outlined'
+          variant="outlined"
           multiline
           minRows={5}
           maxRows={20}
@@ -85,19 +71,25 @@ function Result() {
         ></TextField>
         <Box
           sx={{
-            paddingTop: '12px',
-            display: 'flex',
-            flexDirection: 'row'
-            
-
+            paddingTop: "12px",
+            display: "flex",
+            flexDirection: "row",
           }}
         >
-          <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>Back</Button>
-          <Button variant="contained" onClick={sendInterview}>Submit</Button>
+          <Button
+            className={styles.buttonBack}
+            variant="outlined"
+            onClick={goBack}
+          >
+            Back
+          </Button>
+          <Button variant="contained" onClick={sendInterview}>
+            Submit
+          </Button>
         </Box>
       </div>
     </div>
-  )
+  );
 }
 
 export default Result

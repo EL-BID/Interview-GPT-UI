@@ -14,3 +14,38 @@ export async function getInterview(uuid:string) {
     throw error;
   }
 }
+
+
+export async function generateInterviewGPT(prompt: string, setResponse: any) {
+  try {
+    const response = await fetch(
+      `https://af-tl-np-openai.azurewebsites.net/api/interview-gpt-openai?`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          temperature: 0.5,
+          prompt: prompt,
+        }),
+      }
+    );
+
+    if (response.body !== null) {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
+
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+        done = doneReading;
+        const chunk = decoder.decode(value, { stream: true });
+        setResponse((prevData: string) => prevData + chunk);
+      }
+    }
+  } catch (error) {
+    console.error("Error while streaming:", error);
+    throw error;
+  }
+}
