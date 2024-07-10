@@ -8,6 +8,8 @@ import Result from '../pages/Result/Result';
 import PreQuestionnaire from '../pages/PreQuestionnaire/PreQuestionnaire';
 import UpperBar from '../components/UpperBar';
 import BottomBar from '../components/BottomBar';
+import FetchUuid from '../components/FetchUuid';
+import NoPage from '../pages/NogPage/NoPage';
 
 interface AppRoutesProps {
     hideQuestions: boolean;
@@ -20,13 +22,23 @@ const AppRoutes: React.FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkM
 
         <Router>
             <UpperBar hideQuestions={hideQuestions} darkMode={darkMode} setDarkMode={setDarkMode} />
-
             <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/introduction" element={<PreQuestionnaire />} />
+                <Route path="" element={<NoPage />} />
+                <Route
+                    path="/:uuid/*"
+                    element={
+                        <FetchUuid>
+                            <Routes>
+                                <Route path="" element={<Home />} />
+                                <Route path="introduction" element={<PreQuestionnaire />} />
+                                <Route path="questions/:questionId" element={<Questions />} />
+                                <Route path="result" element={<Result />} />
 
-                <Route path="/questions/:questionId" element={<Questions />} />
-                <Route path="/result" element={<Result />} />
+                            </Routes>
+                        </FetchUuid>
+                    }
+                />
+
             </Routes>
             <BottomBar />
         </Router>

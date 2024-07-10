@@ -3,19 +3,21 @@ import React from 'react'
 import { useNavigate } from 'react-router-dom';
 import styles from "./Home.module.scss";
 import AnimationComponent from '../../components/AnimationComponent/AnimationComponent';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 
 function Home() {
 
   const navigate = useNavigate();
+  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
   const startInterview = () => {
-    navigate('/introduction');
+    navigate(`/${uuid}/introduction`);
   };
 
   const style = 'right'
   return (
     <div className={styles.container}>
-       
       <div className={styles.container_center}>
         <div className={styles.textWithBlur}>
         <h1>Welcome</h1>
