@@ -24,7 +24,7 @@ function Questions() {
 
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-
+  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
   const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
@@ -37,11 +37,10 @@ function Questions() {
   const currentQuestion: IQuestion | undefined = data?.Questions[currentQuestionIndex];
 
   const [answer, setAnswer] = useState<string>("");
-
-
+/* 
   useEffect(() => {
     dispatch(fetchQuestions());
-  }, [dispatch]);
+  }, [dispatch]); */
 
   useEffect(() => {
     if (currentQuestion && currentQuestion.Id !== undefined) {
@@ -67,9 +66,9 @@ function Questions() {
     );
 
     if (currentQuestionIndex < (data?.Questions.length || 0) - 1) {
-      navigate(`/questions/${currentQuestionIndex + 2}`);
+      navigate(`/${uuid}/questions/${currentQuestionIndex + 2}`);
     } else {
-      navigate("/Result");
+      navigate(`/${uuid}/Result`);
     }
   };
 
@@ -82,7 +81,7 @@ function Questions() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div style={{ marginBottom: "40px" }}>
-          <p>Question {data?.Questions[currentQuestionIndex].Id}</p>
+          <p>Question {currentQuestionIndex+ 1}{/* {data?.Questions[currentQuestionIndex].Id} */}</p>
           <h2>
             {data?.Questions[currentQuestionIndex].QuestionText} <HeadphonesOutlinedIcon />{" "}
           </h2>

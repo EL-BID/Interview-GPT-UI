@@ -4,16 +4,20 @@ import { useNavigate } from 'react-router-dom';
 import styles from "./PreQuestionnaire.module.scss";
 import HeadphonesOutlinedIcon from '@mui/icons-material/HeadphonesOutlined';
 import KeyboardVoiceOutlinedIcon from '@mui/icons-material/KeyboardVoiceOutlined';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../store/store';
 
 function PreQuestionnaire() {
     const navigate = useNavigate();
+    
+  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
     const goBack = () => {
         navigate(-1);
     };
 
     const startInterview = () => {
-        navigate('/questions/1');
+        navigate(`/${uuid}/questions/1`);
     };
 
     return (
