@@ -24,11 +24,12 @@ function UpperBar(props: IUpperBar) {
  
     const { darkMode, setDarkMode, hideQuestions } = props
     const [openDrawer, setOpenDrawer] = useState(false)
+    const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
     //llamar a redux con las preguntas
-    useEffect(() => {
+   /*  useEffect(() => {
         dispatch(fetchQuestions())
-    }, [dispatch])
+    }, [dispatch]) */
 
 
 
@@ -59,7 +60,7 @@ function UpperBar(props: IUpperBar) {
     }))
 
     const goQuestion = (id: number) => {
-        navigate(`/questions/${id}`);
+        navigate(`${uuid}/questions/${id}`);
     }
 
     const handleSettingsClick = () => {
@@ -86,7 +87,7 @@ function UpperBar(props: IUpperBar) {
                     <MenuIcon />
                 </IconButton>
                 <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-                    <a href='/' style={{ textDecoration: 'none', color: 'inherit' }} >
+                    <a href={`/${uuid}`} style={{ textDecoration: 'none', color: 'inherit' }} >
                         Interview GPT
                     </a>
                 </Typography>

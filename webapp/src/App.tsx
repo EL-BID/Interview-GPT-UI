@@ -5,10 +5,6 @@ import { ThemeProvider } from "@mui/material/styles";
 import { darkTheme, lightTheme } from './theme';
 import AppRoutes from './routes/AppRoutes';
 import { Container, CssBaseline } from '@mui/material';
-
-import UpperBar from './components/UpperBar';
-import BottomBar from './components/BottomBar';
-
 import { styled } from '@mui/material/styles';
 
 function App() {
