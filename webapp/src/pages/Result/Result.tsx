@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import styles from "./Result.module.scss";
 import { Box, Button, TextField, CircularProgress } from "@mui/material";
+import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
 import { useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
-
 
 function Result() {
   const navigate = useNavigate();
@@ -17,6 +17,7 @@ function Result() {
   const [answerByUser, setAnswerByUser] = useState("");
   const [responseInterview, setResponseInterview] = useState<string>("");
   const [showLoader, setShowLoader] = useState<boolean>(false);
+  const [finalPrompt, setFinalPrompt] = useState<string>("");
 
   const answers = useSelector(
     (state: RootState) => state.interviewAnswer.answers
@@ -30,6 +31,20 @@ function Result() {
     //post
   };
 
+  const regenerateResponse = () => {
+    const iaGeneration = async () => {
+      setShowLoader(true);
+      setResponseInterview("");
+      await generateInterviewGPT(
+        finalPrompt,
+        setResponseInterview,
+        setShowLoader
+      );
+    };
+
+    iaGeneration();
+  };
+
   useEffect(() => {
     if (data !== null && answers !== null) {
       const userInterviewData = data!.Questions.map(
@@ -39,8 +54,11 @@ function Result() {
           }`
       );
 
-      const prompt = `${data!.Prompt}\n ${userInterviewData}`;
+      const prompt = `${
+        data!.Prompt
+      }. The content to be generated should not exceed 3 paragraphs. \n ${userInterviewData}`;
       console.log("prompt", prompt);
+      setFinalPrompt(prompt);
 
       const openFunc = async () => {
         setShowLoader(true);
@@ -90,6 +108,14 @@ function Result() {
             onClick={goBack}
           >
             Back
+          </Button>
+          <Button
+            variant="contained"
+            sx={{ display: "flex", justifyContent: "center" }}
+            onClick={regenerateResponse}
+          >
+            Regenerate
+            <AutorenewIcon sx={{ marginLeft: 0.5 }} />
           </Button>
           <Button variant="contained" onClick={sendInterview}>
             Submit

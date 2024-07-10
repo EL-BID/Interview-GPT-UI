@@ -7,7 +7,7 @@ import styles from "./AnimationComponent.module.scss";
 
 const AnimationComponent: React.FC = () => {
 
-    const circleBlue = Array(170).fill(null);
+    const circleBlue = Array(200).fill(null);
 
 
     return (

@@ -1,5 +1,5 @@
 .container {
-    width: 24%;
+    width: 40%;
     height: 100%;
     overflow: hidden;
     position: absolute;
@@ -7,7 +7,7 @@
   }
 
 .circle_container {
-    $particleNum: 200;
+    $particleNum: 500;
     $particleColor: hsl(180, 61%, 29%);
     position: absolute;
     transform: translateY(-10vh);
@@ -20,7 +20,7 @@
         height: 100%;
         border-radius: 50%;
         mix-blend-mode: screen;
-        background-image: radial-gradient(#0dc8cc, #2dc8d2,
+        background-image: radial-gradient(#0dc9cc3d, #2dc7d23b,
         hsla(180, 81%, 45%, 0) 35%);
 
         animation: fadein-frames 200ms infinite, scale-frames 2s infinite;
@@ -54,7 +54,7 @@
         }
     }
 
-    $particleBaseSize: 8;
+    $particleBaseSize: 60;
 
     @for $i from 1 through $particleNum {
         &:nth-child(#{$i}) {
@@ -62,7 +62,7 @@
             width: $circleSize + px;
             height: $circleSize + px;
 
-            $startPositionY: random(10) + 100;
+            $startPositionY: random(40) + 100;
             $framesName: "move-frames-" + $i;
             $moveDuration: 28000 + random(9000) + ms;
 
