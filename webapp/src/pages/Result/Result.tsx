@@ -20,7 +20,6 @@ function Result() {
   const answers = useSelector(
     (state: RootState) => state.interviewAnswer.answers
   );
-  // answers = {1: "resp1", 2: "resp2"}
 
   const { data } = useSelector(
     (state: { interview: IInterviewState }) => state.interview
