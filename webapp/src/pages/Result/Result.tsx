@@ -7,6 +7,7 @@ import { AppDispatch, RootState } from "../../store/store";
 import { useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
 
+
 function Result() {
   const navigate = useNavigate();
 

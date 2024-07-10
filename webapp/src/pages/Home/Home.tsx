@@ -2,6 +2,7 @@ import { Box, Button } from '@mui/material';
 import React from 'react'
 import { useNavigate } from 'react-router-dom';
 import styles from "./Home.module.scss";
+import AnimationComponent from '../../components/AnimationComponent/AnimationComponent';
 
 function Home() {
 
@@ -11,11 +12,15 @@ function Home() {
     navigate('/introduction');
   };
 
+  const style = 'right'
   return (
     <div className={styles.container}>
+       
       <div className={styles.container_center}>
+        <div className={styles.textWithBlur}>
         <h1>Welcome</h1>
         <p>This questionnaire plays a strategic rol in accurate process to gather data on real time</p>
+        </div>
         <Box
           sx={{
             paddingTop: '12px',
@@ -29,6 +34,7 @@ function Home() {
         </Button>
         </Box>
       </div>
+      <AnimationComponent></AnimationComponent>
     </div>
   )
 }
