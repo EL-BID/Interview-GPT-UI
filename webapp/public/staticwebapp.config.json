@@ -1,0 +1,35 @@
+{
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/static/media/*.{jpg,gif,png,svg}", "/static/css/*"]
+  },
+  "responseOverrides": {
+    "404": {
+      "rewrite": "/404.html"
+    },
+    "400": {
+      "rewrite": "/invalid-invitation-error.html"
+    },
+    "401": {
+      "rewrite": "/login.html",
+      "statusCode": 302
+    },
+    "403": {
+      "rewrite": "/custom-forbiden-page.html"
+    }
+  },
+  "platformErrorOverrides": [
+    {
+      "errorType": "NotFound",
+      "serve": "/404"
+    },
+    {
+      "errorType": "Unauthenticated",
+      "statusCode": 302,
+      "serve": "/login"
+    }
+  ],
+  "mimeTypes": {
+    "json": "application/json"
+  }
+}
