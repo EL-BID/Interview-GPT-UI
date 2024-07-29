@@ -19,4 +19,8 @@ export interface IInterview {
   Uuid: string,
   Questions: IQuestion[],
   Invites?: null
+  edit?:null
+  delete:null
 }
+
+

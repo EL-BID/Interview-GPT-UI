@@ -10,6 +10,8 @@ import UpperBar from '../components/UpperBar';
 import BottomBar from '../components/BottomBar';
 import FetchUuid from '../components/FetchUuid';
 import NoPage from '../pages/NogPage/NoPage';
+import DashboardAdmin from '../pages/Dashboard/DashboardAdmin';
+import Login from '../pages/Login/Login';
 
 interface AppRoutesProps {
     hideQuestions: boolean;
@@ -23,7 +25,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkM
         <Router>
             <UpperBar hideQuestions={hideQuestions} darkMode={darkMode} setDarkMode={setDarkMode} />
             <Routes>
-                <Route path="" element={<NoPage />} />
+               {/*  <Route path="" element={<NoPage />} /> */}
                 <Route
                     path="/:uuid/*"
                     element={
@@ -38,6 +40,8 @@ const AppRoutes: React.FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkM
                         </FetchUuid>
                     }
                 />
+                <Route path="" element={<Login/>} />
+                <Route path="my-dashboard" element={<DashboardAdmin/>}/>
 
             </Routes>
             <BottomBar />
