@@ -12,6 +12,7 @@ import FetchUuid from '../components/FetchUuid';
 import NoPage from '../pages/NogPage/NoPage';
 import DashboardAdmin from '../pages/Dashboard/DashboardAdmin';
 import Login from '../pages/Login/Login';
+import CreateInterview from '../pages/CreateInterview/CreateInterview';
 
 interface AppRoutesProps {
     hideQuestions: boolean;
@@ -42,6 +43,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkM
                 />
                 <Route path="" element={<Login/>} />
                 <Route path="my-dashboard" element={<DashboardAdmin/>}/>
+                <Route path="create-interview" element={<CreateInterview/>}/>
 
             </Routes>
             <BottomBar />
