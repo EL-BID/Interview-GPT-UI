@@ -16,24 +16,19 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import { IInterviewState } from '../models/IInterviewState';
+import { IQuestion } from '../models/IQuestion';
 
 function UpperBar(props: IUpperBar) {
     const navigate = useNavigate();
     const dispatch = useDispatch<AppDispatch>();
     const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
- 
+    const answers = useSelector((state: RootState) => state.interviewAnswer.answers);
+    const [isAnswered, setIsAnswered] = useState(false)
     const { darkMode, setDarkMode, hideQuestions } = props
     const [openDrawer, setOpenDrawer] = useState(false)
     const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
-    //llamar a redux con las preguntas
-   /*  useEffect(() => {
-        dispatch(fetchQuestions())
-    }, [dispatch]) */
-
-
-
-
+ 
 
     const drawerWidth = 240;
 
@@ -59,8 +54,9 @@ function UpperBar(props: IUpperBar) {
         justifyContent: 'flex-end',
     }))
 
-    const goQuestion = (id: number) => {
+    const goQuestion = (id: number, question: IQuestion) => {
         navigate(`${uuid}/questions/${id}`);
+        setIsAnswered(answers[question.Id] !=='')
     }
 
     const handleSettingsClick = () => {
@@ -119,10 +115,10 @@ function UpperBar(props: IUpperBar) {
                     <List style={{ flex: 1, overflowY: 'auto' }}>
                         {data?.Questions.map((question, index) => (
                             <ListItem key={question.Id} disablePadding>
-                                <ListItemButton onClick={() => goQuestion(question.Id)}>
+                                <ListItemButton onClick={() => goQuestion(question.QuestionOrder, question)}>
                                     <ListItemText primary={question.QuestionText} />
                                     <ListItemIcon>
-                                        {true ? <CheckCircleOutlineIcon /> : <RadioButtonUncheckedIcon />}
+                                        {isAnswered ?  <CheckCircleOutlineIcon /> :   <RadioButtonUncheckedIcon />  }
                                     </ListItemIcon>
                                 </ListItemButton>
                             </ListItem>
