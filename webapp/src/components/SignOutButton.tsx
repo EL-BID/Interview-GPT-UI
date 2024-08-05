@@ -15,11 +15,8 @@ const SignOutButton: React.FC = () => {
 
   return (
     <Tooltip title="Sign out">
-      <IconButton>
-        <LogoutIcon
-          sx={{ marginLeft: "10px", color: "secondary" }}
-          onClick={handleLogout}
-        >
+      <IconButton onClick={handleLogout}>
+        <LogoutIcon sx={{ marginLeft: "10px", color: "secondary" }}>
           Sign Out
         </LogoutIcon>
       </IconButton>
