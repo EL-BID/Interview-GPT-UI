@@ -11,10 +11,10 @@ const initialState: IInterviewState = {
   error: null,
 };
 
-export const fetchQuestions = createAsyncThunk<IInterview, string>(
+export const fetchQuestions = createAsyncThunk<IInterview, {uuid:string, accessToken: string}>(
   "get/interview",
-  async (uuid, thunkAPI) => {
-    const accessToken = useAuthToken();
+  async ({uuid, accessToken}, thunkAPI) => {
+    
     try {
       const options = {
         endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interview?Uuid=${uuid}`,

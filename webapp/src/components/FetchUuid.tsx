@@ -8,11 +8,11 @@ import { setUuid } from '../store/slices/uuidSlice';
 const FetchUuid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { uuid } = useParams<{ uuid: string }>();
   const dispatch = useDispatch();
-
+ const accestoken = 'hola'
 
   useEffect(() => {
     if (uuid) {
-      dispatch(fetchQuestions(uuid));
+      dispatch(fetchQuestions({uuid, accestoken}));
       dispatch(setUuid(uuid))
     }
   }, [uuid, dispatch]);
