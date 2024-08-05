@@ -3,41 +3,54 @@ import styles from "./Login.module.scss";
 import { Box, Button } from '@mui/material';
 import AnimationComponent from '../../components/AnimationComponent/AnimationComponent';
 import { useNavigate } from 'react-router-dom';
-
+import {
+  AuthenticatedTemplate,
+  UnauthenticatedTemplate,
+} from "@azure/msal-react";
+import { useMsal } from "@azure/msal-react";
+import { loginRequest } from "../../authConfig";
 
 function Login() {
-    const navigate = useNavigate();
-    
-    const authentication =()=> {
-        //connect with JDs api
+  const navigate = useNavigate();
+  const { instance } = useMsal();
+
+  function handleLogin() {
+    instance
+      .loginPopup(loginRequest)
+      .then((response: any) => {
+        console.log(response);
         navigate(`/my-dashboard`);
-    }
+      })
+      .catch((e: any) => {
+        console.error(e);
+      });
+  }
 
-
-    return (
-        <div className={styles.container}>
-            <div className={styles.container_center}>
-                <div className={styles.textWithBlur}>
-                    <h1>Welcome</h1>
-                    <p>This questionnaire plays a strategic rol in accurate process to gather data on real time</p>
-                </div>
-                <Box
-                    sx={{
-                        paddingTop: '12px',
-                        display: 'flex',
-                        flexDirection: 'row'
-
-
-                    }}>
-                    
-                    <Button variant="contained" color="primary" onClick={authentication}>
-                        Authenticate
-                    </Button>
-                </Box>
-            </div>
-            <AnimationComponent></AnimationComponent>
+  return (
+    <div className={styles.container}>
+      <div className={styles.container_center}>
+        <div className={styles.textWithBlur}>
+          <h1>Admin Login</h1>
+          <p>
+            This questionnaire plays a strategic rol in accurate process to
+            gather data on real time
+          </p>
         </div>
-    )
+        <Box
+          sx={{
+            paddingTop: "12px",
+            display: "flex",
+            flexDirection: "row",
+          }}
+        >
+          <Button variant="contained" color="primary" onClick={handleLogin}>
+            Authenticate
+          </Button>
+        </Box>
+      </div>
+      <AnimationComponent></AnimationComponent>
+    </div>
+  );
 }
 
 export default Login

@@ -1,20 +1,35 @@
-const BASE_URL = 'https://fa-np-tl-interviewai.azurewebsites.net/api/';
+const BASE_URL = "https://fa-np-tl-interviewai.azurewebsites.net/api/";
 
-export async function getInterview(uuid:string) {
-  const url = `${BASE_URL}interview?Uuid=${uuid}`;
-  
+interface CallApiParams {
+  accessToken: string | null;
+  endpoint: string;
+  method?: string;
+  body?: any;
+}
+
+export async function callAPI(params: CallApiParams) {
+  const { accessToken, endpoint, method = "GET", body = null } = params;
+
+  const options = {
+    method: method,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: body ? JSON.stringify(body) : null,
+  };
+
   try {
-    const response = await fetch(url);
+    const response = await fetch(endpoint, options);
     if (!response.ok) {
-      throw new Error('Network response was not ok');
+      throw new Error("Network response was not ok");
     }
     return await response.json();
   } catch (error) {
-    console.error('Error fetching data:', error);
+    console.error("Error fetching data:", error);
     throw error;
   }
 }
-
 
 export async function generateInterviewGPT(
   prompt: string,

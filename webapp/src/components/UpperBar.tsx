@@ -1,151 +1,163 @@
 import { AppBar, Divider, Drawer, Icon, IconButton, Link, List, ListItem, ListItemButton, ListItemIcon, ListItemText, SwipeableDrawer, Toolbar, Typography, styled } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import MenuIcon from '@mui/icons-material/Menu';
-import { theme } from '../theme';
-import { useDispatch, useSelector } from 'react-redux';
+import { theme } from "../theme";
+import { useDispatch, useSelector } from "react-redux";
 
-import { useNavigate } from 'react-router-dom';
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import { AppDispatch, RootState } from '../store/store';
-import { fetchQuestions } from '../store/slices/questionsSlice';
-import { IUpperBar } from '../models/IUpperBar';
-import ToggleButtonDark from './ToggleButtonDark';
-import SettingsIcon from '@mui/icons-material/Settings';
+import { useNavigate } from "react-router-dom";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import { AppDispatch, RootState } from "../store/store";
+import { fetchQuestions } from "../store/slices/questionsSlice";
+import { IUpperBar } from "../models/IUpperBar";
+import ToggleButtonDark from "./ToggleButtonDark";
+import SignOutButton from "../components/SignOutButton";
+import Tooltip from "@mui/material/Tooltip";
+import SettingsIcon from "@mui/icons-material/Settings";
 
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
-import { IInterviewState } from '../models/IInterviewState';
-import { IQuestion } from '../models/IQuestion';
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
+import { IInterviewState } from "../models/IInterviewState";
+import { IQuestion } from "../models/IQuestion";
 
 function UpperBar(props: IUpperBar) {
-    const navigate = useNavigate();
-    const dispatch = useDispatch<AppDispatch>();
-    const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
-    const answers = useSelector((state: RootState) => state.interviewAnswer.answers);
-    const [isAnswered, setIsAnswered] = useState(false)
-    const { darkMode, setDarkMode, hideQuestions } = props
-    const [openDrawer, setOpenDrawer] = useState(false)
-    const uuid = useSelector((state: RootState) => state.uuidData.uuid);
+  const navigate = useNavigate();
+  const dispatch = useDispatch<AppDispatch>();
+  const { data, loading, error } = useSelector(
+    (state: { interview: IInterviewState }) => state.interview
+  );
+  const answers = useSelector(
+    (state: RootState) => state.interviewAnswer.answers
+  );
+  const [isAnswered, setIsAnswered] = useState(false);
+  const { darkMode, setDarkMode, hideQuestions } = props;
+  const [openDrawer, setOpenDrawer] = useState(false);
+  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
- 
+  const drawerWidth = 240;
 
-    const drawerWidth = 240;
+  const handleDarkMode = () => {
+    setDarkMode(!darkMode);
+  };
 
+  const handleDrawerOpen = () => {
+    setOpenDrawer(true);
+  };
 
-    const handleDarkMode = () => {
-        setDarkMode(!darkMode)
+  const handleDrawerClose = () => {
+    setOpenDrawer(false);
+  };
 
-    }
+  const DrawerHeader = styled("div")(() => ({
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  }));
 
+  const goQuestion = (id: number, question: IQuestion) => {
+    navigate(`${uuid}/questions/${id}`);
+    setIsAnswered(answers[question.Id] !== "");
+  };
 
-    const handleDrawerOpen = () => {
-        setOpenDrawer(true)
-    }
+  const handleSettingsClick = () => {
+    // Handle settings click
+    console.log("Settings clicked");
+  };
 
-    const handleDrawerClose = () => {
-        setOpenDrawer(false)
-    }
-
-
-    const DrawerHeader = styled('div')(() => ({
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'flex-end',
-    }))
-
-    const goQuestion = (id: number, question: IQuestion) => {
-        navigate(`${uuid}/questions/${id}`);
-        setIsAnswered(answers[question.Id] !=='')
-    }
-
-    const handleSettingsClick = () => {
-        // Handle settings click
-        console.log('Settings clicked');
-    };
-
-    return (
-        <><AppBar position="sticky" sx={{
-            fontSize: '14px',
-            '@media (min-width: 769px)': {
-                fontSize: '16px',
-            },
-        }}>
-            <Toolbar>
-
-                <IconButton
-                    color="inherit"
-                    aria-label="open drawer"
-                    edge="start"
-                    onClick={handleDrawerOpen}
-                    sx={{ marginRight: '20px' }}
-                >
-                    <MenuIcon />
-                </IconButton>
-                <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-                    <a href={`/${uuid}`} style={{ textDecoration: 'none', color: 'inherit' }} >
-                        Interview GPT
-                    </a>
-                </Typography>
-                <ToggleButtonDark darkMode={darkMode} handleThemeChange={handleDarkMode} />
-
-            </Toolbar>
-        </AppBar>
-
-            <Drawer
-                sx={{
-                    width: drawerWidth,
-                    flexShrink: 0,
-                    '& .MuiDrawer-paper': {
-                        width: drawerWidth,
-                        boxSizing: 'border-box',
-                    },
-                }}
-                variant="persistent"
-                anchor="left"
-                open={openDrawer}
+  return (
+    <>
+      <AppBar
+        position="sticky"
+        sx={{
+          fontSize: "14px",
+          "@media (min-width: 769px)": {
+            fontSize: "16px",
+          },
+        }}
+      >
+        <Toolbar>
+          <IconButton
+            color="inherit"
+            aria-label="open drawer"
+            edge="start"
+            onClick={handleDrawerOpen}
+            sx={{ marginRight: "20px" }}
+          >
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
+            <a
+              href={`/${uuid}`}
+              style={{ textDecoration: "none", color: "inherit" }}
             >
-                <DrawerHeader>
-                    <IconButton onClick={handleDrawerClose}>
-                        {theme.direction === 'ltr' ? <ChevronLeftIcon /> : <ChevronRightIcon />}
-                    </IconButton>
-                </DrawerHeader>
-                <Divider />
-                
-                    <List style={{ flex: 1, overflowY: 'auto' }}>
-                        {data?.Questions.map((question, index) => (
-                            <ListItem key={question.Id} disablePadding>
-                                <ListItemButton onClick={() => goQuestion(question.QuestionOrder, question)}>
-                                    <ListItemText primary={question.QuestionText} />
-                                    <ListItemIcon>
-                                        {isAnswered ?  <CheckCircleOutlineIcon /> :   <RadioButtonUncheckedIcon />  }
-                                    </ListItemIcon>
-                                </ListItemButton>
-                            </ListItem>
-                        ))}
+              Interview GPT
+            </a>
+          </Typography>
+          <ToggleButtonDark
+            darkMode={darkMode}
+            handleThemeChange={handleDarkMode}
+          />
 
+          <SignOutButton />
+        </Toolbar>
+      </AppBar>
 
+      <Drawer
+        sx={{
+          width: drawerWidth,
+          flexShrink: 0,
+          "& .MuiDrawer-paper": {
+            width: drawerWidth,
+            boxSizing: "border-box",
+          },
+        }}
+        variant="persistent"
+        anchor="left"
+        open={openDrawer}
+      >
+        <DrawerHeader>
+          <IconButton onClick={handleDrawerClose}>
+            {theme.direction === "ltr" ? (
+              <ChevronLeftIcon />
+            ) : (
+              <ChevronRightIcon />
+            )}
+          </IconButton>
+        </DrawerHeader>
+        <Divider />
 
-                    </List> 
+        <List style={{ flex: 1, overflowY: "auto" }}>
+          {data?.Questions.map((question, index) => (
+            <ListItem key={question.Id} disablePadding>
+              <ListItemButton
+                onClick={() => goQuestion(question.QuestionOrder, question)}
+              >
+                <ListItemText primary={question.QuestionText} />
+                <ListItemIcon>
+                  {isAnswered ? (
+                    <CheckCircleOutlineIcon />
+                  ) : (
+                    <RadioButtonUncheckedIcon />
+                  )}
+                </ListItemIcon>
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
 
-
-                <List>
-                    <ListItem disablePadding style={{ borderTop: '1px solid #ccc' }}>
-                        <ListItemButton onClick={handleSettingsClick}>
-                            <ListItemIcon>
-                                <SettingsIcon />
-                            </ListItemIcon>
-                            <ListItemText primary="Settings" />
-                        </ListItemButton>
-                    </ListItem>
-
-                </List>
-
-            </Drawer></>
-
-
-
-    )
+        <List>
+          <ListItem disablePadding style={{ borderTop: "1px solid #ccc" }}>
+            <ListItemButton onClick={handleSettingsClick}>
+              <ListItemIcon>
+                <SettingsIcon />
+              </ListItemIcon>
+              <ListItemText primary="Settings" />
+            </ListItemButton>
+          </ListItem>
+        </List>
+      </Drawer>
+    </>
+  );
 }
 
 export default UpperBar

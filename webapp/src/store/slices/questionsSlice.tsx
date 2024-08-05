@@ -1,29 +1,33 @@
 
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { IInterview, IQuestion } from '../../models/IQuestion';
-import { getInterview } from '../../services/interview.service';
-import { IInterviewState } from '../../models/IInterviewState';
-
-
-
+import { callAPI } from "../../services/interview.service";
+import { useAuthToken } from "../../hooks/useAuthToken";
+import { IInterviewState } from "../../models/IInterviewState";
 
 const initialState: IInterviewState = {
-    data: null,
-    loading: false,
-    error: null,
+  data: null,
+  loading: false,
+  error: null,
 };
 
-
 export const fetchQuestions = createAsyncThunk<IInterview, string>(
-    'get/interview',
-    async (uuid,thunkAPI) => {
-        try {
-            const response = await getInterview(uuid);
-            return response;
-        } catch (error) {
-            console.error('Error fetching interview data:', error);
-        }
+  "get/interview",
+  async (uuid, thunkAPI) => {
+    const accessToken = useAuthToken();
+    try {
+      const options = {
+        endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interview?Uuid=${uuid}`,
+        accessToken,
+        method: "GET",
+      };
+      const response = await callAPI(options);
+      console.log("response", response);
+      return response;
+    } catch (error) {
+      console.error("Error fetching interview data:", error);
     }
+  }
 );
 
 

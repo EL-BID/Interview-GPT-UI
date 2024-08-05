@@ -3,19 +3,21 @@ import ReactDOM from 'react-dom';
 import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
+import { msalInstance } from "./authConfig";
 
-import { Provider } from 'react-redux';
-import store from './store/store';
-
-
+import { Provider } from "react-redux";
+import { MsalProvider } from "@azure/msal-react";
+import store from "./store/store";
 
 ReactDOM.render(
   <Provider store={store}>
-  <React.StrictMode>
-    <App/>
-  </React.StrictMode>
+    <React.StrictMode>
+      <MsalProvider instance={msalInstance}>
+        <App />
+      </MsalProvider>
+    </React.StrictMode>
   </Provider>,
-  document.getElementById('root')
+  document.getElementById("root")
 );
 
 // If you want to start measuring performance in your app, pass a function
