@@ -1,6 +1,6 @@
 const BASE_URL = 'https://fa-np-tl-interviewai.azurewebsites.net/api/';
 
-export async function getInterview(uuid:string) {
+export async function getInterview(uuid:string, accestoken:string) {
   const url = `${BASE_URL}interview?Uuid=${uuid}`;
   
   try {
@@ -8,6 +8,7 @@ export async function getInterview(uuid:string) {
     if (!response.ok) {
       throw new Error('Network response was not ok');
     }
+    console.log('accestoken', accestoken)
     return await response.json();
   } catch (error) {
     console.error('Error fetching data:', error);

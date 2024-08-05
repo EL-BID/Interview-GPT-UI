@@ -14,11 +14,12 @@ const initialState: IInterviewState = {
 };
 
 
-export const fetchQuestions = createAsyncThunk<IInterview, string>(
+export const fetchQuestions = createAsyncThunk<IInterview, {uuid: string, accestoken:string}>(
     'get/interview',
-    async (uuid,thunkAPI) => {
+    async ({uuid,accestoken },  thunkAPI) => {
         try {
-            const response = await getInterview(uuid);
+   
+            const response = await getInterview(uuid, accestoken);
             return response;
         } catch (error) {
             console.error('Error fetching interview data:', error);
