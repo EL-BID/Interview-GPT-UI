@@ -2,7 +2,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { IInterview, IQuestion } from '../../models/IQuestion';
 import { callAPI } from "../../services/interview.service";
-import { useAuthToken } from "../../hooks/useAuthToken";
 import { IInterviewState } from "../../models/IInterviewState";
 
 const initialState: IInterviewState = {
@@ -11,14 +10,12 @@ const initialState: IInterviewState = {
   error: null,
 };
 
-export const fetchQuestions = createAsyncThunk<IInterview, {uuid:string, accessToken: string}>(
+export const fetchQuestions = createAsyncThunk<IInterview, { uuid: string }>(
   "get/interview",
-  async ({uuid, accessToken}, thunkAPI) => {
-    
+  async ({ uuid }, thunkAPI) => {
     try {
       const options = {
-        endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interview?Uuid=${uuid}`,
-        accessToken,
+        endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/public/interview?Uuid=${uuid}`,
         method: "GET",
       };
       const response = await callAPI(options);

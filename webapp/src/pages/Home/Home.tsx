@@ -11,7 +11,6 @@ import { useAuthToken } from "../../hooks/useAuthToken";
 function Home() {
   const navigate = useNavigate();
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
-  const accessToken = useAuthToken();
 
   const startInterview = () => {
     navigate(`/${uuid}/introduction`);
@@ -19,22 +18,19 @@ function Home() {
 
   useEffect(() => {
     const fetchInterviewData = async () => {
-      if (accessToken) {
-        try {
-          const options = {
-            endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interview?Uuid=705022aa-0120-4a64-be20-3d2f67d83f92`,
-            accessToken,
-            method: "GET",
-          };
-          const response = await callAPI(options);
-          console.log("response", response);
-        } catch (error) {
-          console.error("Error fetching data from API:", error);
-        }
+      try {
+        const options = {
+          endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/public/interview?Uuid=705022aa-0120-4a64-be20-3d2f67d83f92`,
+          method: "GET",
+        };
+        const response = await callAPI(options);
+        console.log("response", response);
+      } catch (error) {
+        console.error("Error fetching data from API:", error);
       }
     };
     fetchInterviewData();
-  }, [accessToken]);
+  }, []);
 
   const style = "right";
   return (

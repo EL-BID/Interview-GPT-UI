@@ -3,20 +3,18 @@ import React, { useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { fetchQuestions } from '../store/slices/questionsSlice';
-import { setUuid } from '../store/slices/uuidSlice';
-import { useAuthToken } from "../hooks/useAuthToken";
+import { setUuid } from "../store/slices/uuidSlice";
 
 const FetchUuid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { uuid } = useParams<{ uuid: string }>();
   const dispatch = useDispatch();
-  const accessToken = useAuthToken();
 
   useEffect(() => {
-    if (uuid && accessToken) {
-      dispatch(fetchQuestions({ uuid, accessToken }));
+    if (uuid) {
+      dispatch(fetchQuestions({ uuid }));
       dispatch(setUuid(uuid));
     }
-  }, [uuid, accessToken, dispatch]);
+  }, [uuid, dispatch]);
 
   return <>{children}</>;
 };

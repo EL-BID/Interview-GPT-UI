@@ -1,7 +1,7 @@
 const BASE_URL = "https://fa-np-tl-interviewai.azurewebsites.net/api/";
 
 interface CallApiParams {
-  accessToken: string | null;
+  accessToken?: string | null;
   endpoint: string;
   method?: string;
   body?: any;
@@ -10,12 +10,17 @@ interface CallApiParams {
 export async function callAPI(params: CallApiParams) {
   const { accessToken, endpoint, method = "GET", body = null } = params;
 
+  const headers = new Headers();
+  headers.append("Content-Type", "application/json");
+  if (accessToken) {
+    headers.append("Authorization", `Bearer ${accessToken}`);
+  }
+
+  console.log("headers", headers);
+
   const options = {
     method: method,
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${accessToken}`,
-    },
+    headers,
     body: body ? JSON.stringify(body) : null,
   };
 
@@ -24,7 +29,7 @@ export async function callAPI(params: CallApiParams) {
     if (!response.ok) {
       throw new Error("Network response was not ok");
     }
-  
+
     return await response.json();
   } catch (error) {
     console.error("Error fetching data:", error);
