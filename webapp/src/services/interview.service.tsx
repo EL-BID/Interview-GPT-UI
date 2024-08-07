@@ -16,8 +16,6 @@ export async function callAPI(params: CallApiParams) {
     headers.append("Authorization", `Bearer ${accessToken}`);
   }
 
-  console.log("headers", headers);
-
   const options = {
     method: method,
     headers,

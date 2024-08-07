@@ -6,7 +6,6 @@ import AnimationComponent from "../../components/AnimationComponent/AnimationCom
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { callAPI } from "../../services/interview.service";
-import { useAuthToken } from "../../hooks/useAuthToken";
 
 function Home() {
   const navigate = useNavigate();
@@ -15,22 +14,6 @@ function Home() {
   const startInterview = () => {
     navigate(`/${uuid}/introduction`);
   };
-
-  useEffect(() => {
-    const fetchInterviewData = async () => {
-      try {
-        const options = {
-          endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/public/interview?Uuid=705022aa-0120-4a64-be20-3d2f67d83f92`,
-          method: "GET",
-        };
-        const response = await callAPI(options);
-        console.log("response", response);
-      } catch (error) {
-        console.error("Error fetching data from API:", error);
-      }
-    };
-    fetchInterviewData();
-  }, []);
 
   const style = "right";
   return (
