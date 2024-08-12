@@ -8,6 +8,7 @@ interface CallApiParams {
 }
 
 export async function callAPI(params: CallApiParams) {
+  console.log("params", params);
   const { accessToken, endpoint, method = "GET", body = null } = params;
 
   const headers = new Headers();
@@ -21,6 +22,8 @@ export async function callAPI(params: CallApiParams) {
     headers,
     body: body ? JSON.stringify(body) : null,
   };
+
+  console.log("options", options);
 
   try {
     const response = await fetch(endpoint, options);

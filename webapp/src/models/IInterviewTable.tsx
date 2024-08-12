@@ -1,13 +1,20 @@
 import { IInterview } from "./IQuestion";
 
-  export interface IInterviewItem{
-    Id: number, 
-    Title: string,
-    CreatedAt: string,
-    CreatedBy: string,
-    Quantity: number,
-    progress?:number
-  }
+type Status = "active" | "inactive";
+
+export interface IInterviewItem {
+  Id: number;
+  Title: string;
+  Description: string;
+  CreatedAt: string;
+  CreatedBy: string;
+  Prompt: string;
+  Model: string;
+  Uuid: string;
+  Status: Status;
+  Questions?: string[];
+  Invitations?: string[];
+}
   
   export interface HeadTable {
     disablePadding: boolean;

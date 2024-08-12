@@ -14,91 +14,105 @@ import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgr
 
 type Order = 'asc' | 'desc';
 
+interface TableInterviewProps {
+  interviews: IInterviewItem[];
+}
+
 const rows = [
-  { Id: 1, Title: 'Interview 1', CreatedAt: 'test1', CreatedBy: 'prompt1', Quantity:2, progress:30 },
-  { Id: 2, Title: 'Interview 1', CreatedAt: 'test1', CreatedBy: 'prompt1',Quantity:12, progress:100 }
-]
+  {
+    Id: 1,
+    Title: "Interview 1",
+    CreatedAt: "test1",
+    CreatedBy: "prompt1",
+    Quantity: 2,
+    progress: 30,
+  },
+  {
+    Id: 2,
+    Title: "Interview 1",
+    CreatedAt: "test1",
+    CreatedBy: "prompt1",
+    Quantity: 12,
+    progress: 100,
+  },
+];
 
-
-function TableInterview() {
-
-  const [order, setOrder] = React.useState<Order>('asc');
-  const [orderBy, setOrderBy] = React.useState<keyof IInterviewItem>('Id');
+function TableInterview({ interviews }: TableInterviewProps) {
+  const [order, setOrder] = React.useState<Order>("asc");
+  const [orderBy, setOrderBy] = React.useState<keyof IInterviewItem>("Id");
   const [selected, setSelected] = React.useState<readonly number[]>([]);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
 
+  interface EnhancedTableToolbarProps {
+    numSelected: number;
+  }
 
-  
-interface EnhancedTableToolbarProps {
-  numSelected: number;
-}
+  function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
+    const { numSelected } = props;
 
-function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
-  const { numSelected } = props;
-
-  return (
-    <Toolbar
-      sx={{
-        pl: { sm: 2 },
-        pr: { xs: 1, sm: 1 }
-      }}
-    >
-      {numSelected > 0 ? (
-        <Typography
-          sx={{ flex: '1 1 100%' }}
-          color="inherit"
-          variant="subtitle1"
-          component="div"
-        >
-          {numSelected} selected
-        </Typography>
-      ) : (
-        <Typography
-          sx={{ flex: '1 1 100%' }}
-          id="tableTitle"
-          component="div"
-        >
-          
-        </Typography>
-      )}
-      {numSelected > 0 ? (
-        <Tooltip title="Delete">
-          <IconButton>
-            <DeleteIcon />
-          </IconButton>
-        </Tooltip>
-      ) : (
-        <Tooltip title="Filter list">
-          <IconButton>
-            <FilterAltOutlinedIcon />
-          </IconButton>
-        </Tooltip>
-      )}
-    </Toolbar>
-  );
-}
-
+    return (
+      <Toolbar
+        sx={{
+          pl: { sm: 2 },
+          pr: { xs: 1, sm: 1 },
+        }}
+      >
+        {numSelected > 0 ? (
+          <Typography
+            sx={{ flex: "1 1 100%" }}
+            color="inherit"
+            variant="subtitle1"
+            component="div"
+          >
+            {numSelected} selected
+          </Typography>
+        ) : (
+          <Typography
+            sx={{ flex: "1 1 100%" }}
+            id="tableTitle"
+            component="div"
+          ></Typography>
+        )}
+        {numSelected > 0 ? (
+          <Tooltip title="Delete">
+            <IconButton>
+              <DeleteIcon />
+            </IconButton>
+          </Tooltip>
+        ) : (
+          <Tooltip title="Filter list">
+            <IconButton>
+              <FilterAltOutlinedIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+      </Toolbar>
+    );
+  }
 
   const handleRequestSort = (
     event: React.MouseEvent<unknown>,
-    property: keyof IInterviewItem,
+    property: keyof IInterviewItem
   ) => {
-    const isAsc = orderBy === property && order === 'asc';
-    setOrder(isAsc ? 'desc' : 'asc');
+    const isAsc = orderBy === property && order === "asc";
+    setOrder(isAsc ? "desc" : "asc");
     setOrderBy(property);
   };
 
   const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked) {
-      const newSelected = rows.map((n) => n.Id);
+      const newSelected = interviews.map((n) => n.Id);
       setSelected(newSelected);
       return;
     }
     setSelected([]);
   };
 
-  function stableSort<T>(array: readonly T[], comparator: (a: T, b: T) => number) {
+  function stableSort<T>(
+    array: readonly T[],
+    comparator: (a: T, b: T) => number
+  ) {
     const stabilizedThis = array.map((el, index) => [el, index] as [T, number]);
     stabilizedThis.sort((a, b) => {
       const order = comparator(a[0], b[0]);
@@ -110,7 +124,6 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
     return stabilizedThis.map((el) => el[0]);
   }
 
-
   function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
     if (b[orderBy] < a[orderBy]) {
       return -1;
@@ -121,16 +134,14 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
     return 0;
   }
 
-
-
   function getComparator<Key extends keyof any>(
     order: Order,
-    orderBy: Key,
+    orderBy: Key
   ): (
     a: { [key in Key]: number | string },
-    b: { [key in Key]: number | string },
+    b: { [key in Key]: number | string }
   ) => number {
-    return order === 'desc'
+    return order === "desc"
       ? (a, b) => descendingComparator(a, b, orderBy)
       : (a, b) => -descendingComparator(a, b, orderBy);
   }
@@ -138,10 +149,6 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
   const handleChangePage = (event: unknown, newPage: number) => {
     setPage(newPage);
   };
-
-
-
-
 
   const handleClick = (event: React.MouseEvent<unknown>, id: number) => {
     const selectedIndex = selected.indexOf(id);
@@ -156,50 +163,46 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
     } else if (selectedIndex > 0) {
       newSelected = newSelected.concat(
         selected.slice(0, selectedIndex),
-        selected.slice(selectedIndex + 1),
+        selected.slice(selectedIndex + 1)
       );
     }
     setSelected(newSelected);
   };
 
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChangeRowsPerPage = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     setRowsPerPage(parseInt(event.target.value, 10));
     setPage(0);
   };
 
-
   const isSelected = (id: number) => selected.indexOf(id) !== -1;
 
-  // Avoid a layout jump when reaching the last page with empty rows.
   const emptyRows =
     page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
 
   const visibleRows = React.useMemo(
     () =>
-      stableSort(rows, getComparator(order, orderBy)).slice(
+      stableSort(interviews, getComparator(order, orderBy)).slice(
         page * rowsPerPage,
-        page * rowsPerPage + rowsPerPage,
+        page * rowsPerPage + rowsPerPage
       ),
-    [order, orderBy, page, rowsPerPage],
+    [order, orderBy, page, rowsPerPage, interviews]
   );
 
   return (
-    <Box sx={{ width: '100%' }}>
-      <Paper sx={{ width: '100%', mb: 2 }}>
+    <Box sx={{ width: "100%" }}>
+      <Paper sx={{ width: "100%", mb: 2 }}>
         <EnhancedTableToolbar numSelected={selected.length} />
         <TableContainer>
-          <Table
-            sx={{ minWidth: 750 }}
-            aria-labelledby="tableTitle"
-          >
+          <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
             <HeadTableComponent
               numSelected={selected.length}
               order={order}
               orderBy={orderBy}
               onSelectAllClick={handleSelectAllClick}
               onRequestSort={handleRequestSort}
-              rowCount={rows.length}
+              rowCount={interviews.length}
             />
             <TableBody>
               {visibleRows.map((row, index) => {
@@ -215,14 +218,14 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
                     tabIndex={-1}
                     key={row.Id}
                     selected={isItemSelected}
-                    sx={{ cursor: 'pointer' }}
+                    sx={{ cursor: "pointer" }}
                   >
                     <TableCell padding="checkbox">
                       <Checkbox
                         color="primary"
                         checked={isItemSelected}
                         inputProps={{
-                          'aria-labelledby': labelId,
+                          "aria-labelledby": labelId,
                         }}
                       />
                     </TableCell>
@@ -232,13 +235,21 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
                       scope="row"
                       padding="none"
                     >
-                      {row.Id}
+                      {row.Title}
                     </TableCell>
-                    <TableCell align="right">{row.Title}</TableCell>
+                    <TableCell align="right">{row.Description}</TableCell>
+                    <TableCell align="right">{row.Status}</TableCell>
                     <TableCell align="right">{row.CreatedAt}</TableCell>
                     <TableCell align="right">{row.CreatedBy}</TableCell>
-                    <TableCell align="right">{row.Quantity }</TableCell>
-                    <TableCell align="right"><LinearProgress variant="determinate" value={row.progress} /></TableCell>
+                    <TableCell align="right">
+                      {row.Invitations ? row.Invitations.join(",") : ""}
+                    </TableCell>
+                    {/* <TableCell align="right">
+                      <LinearProgress
+                        variant="determinate"
+                        value={row.progress}
+                      />
+                    </TableCell> */}
                   </TableRow>
                 );
               })}
@@ -264,12 +275,8 @@ function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-      
     </Box>
   );
-
- 
-
 }
 
 export default TableInterview

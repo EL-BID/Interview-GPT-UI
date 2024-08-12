@@ -1,41 +1,81 @@
-import React from 'react'
-
+import React, { useState, useEffect } from "react";
 import styles from "./DashboardAdmin.module.scss";
-import TableInterview from '../../components/TableInterview';
-import { Button, Chip } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import TableInterview from "../../components/TableInterview";
+import { Button, Chip } from "@mui/material";
+import { useNavigate } from "react-router-dom";
+import { callAPI } from "../../services/interview.service";
+import { useAuthToken } from "../../hooks/useAuthToken";
 
 function DashboardAdmin() {
+  const [interviews, setInterviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const accessToken = useAuthToken();
 
   const navigate = useNavigate();
 
-  const createNewInterview = () => {
-    navigate("/create-interview")
+  useEffect(() => {
+    const fetchInterviews = async () => {
+      try {
+        const options = {
+          accessToken,
+          endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interviews`,
+          method: "GET",
+        };
+        if (accessToken) {
+          const response = await callAPI(options);
+          console.log("response", response);
+          setInterviews(response.data);
+          setLoading(false);
+          return response;
+        }
+      } catch (err) {
+        console.error("Error getting interviews:", err);
+        //setError(err.text)
+        setLoading(false);
+      }
+    };
 
+    fetchInterviews();
+  }, []);
+
+  const createNewInterview = () => {
+    navigate("/create-interview");
+  };
+
+  if (loading) {
+    return <div>Loading...</div>;
   }
+
+  if (error) {
+    return <div>Error loading data</div>;
+  }
+
   return (
     <div className={styles.container}>
       <h2>Dashboard administrador</h2>
       <div className={styles.summary}>
         <div className={styles.summarygroup}>
           <div></div>
-          <Button variant="contained" color="primary" onClick={createNewInterview}>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={createNewInterview}
+          >
             + New interview
           </Button>
         </div>
-        <div >
-
-          <div className={styles.summarycount} >12</div>
-          <div className={styles.statusbuttons} >
-            <Chip label="4 active" variant="outlined" />
-            <Chip label="7 incompleted" variant="outlined" />
+        <div>
+          <div className={styles.summarycount}>{interviews.length}</div>
+          <div className={styles.statusbuttons}>
+            <Chip variant="outlined" />
+            <Chip variant="outlined" />
           </div>
         </div>
-        <TableInterview />
+        <TableInterview interviews={interviews} />
       </div>
     </div>
-
-  )
+  );
 }
 
-export default DashboardAdmin
+export default DashboardAdmin;
