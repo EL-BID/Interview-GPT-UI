@@ -27,7 +27,7 @@ function Questions() {
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
   const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
-  const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
+  const { data} = useSelector((state: { interview: IInterviewState }) => state.interview);
   const { questionId } = useParams<{ questionId: string }>();
 
   const answers = useSelector((state: RootState) => state.interviewAnswer.answers);
@@ -37,10 +37,7 @@ function Questions() {
   const currentQuestion: IQuestion | undefined = data?.Questions[currentQuestionIndex];
 
   const [answer, setAnswer] = useState<string>("");
-/* 
-  useEffect(() => {
-    dispatch(fetchQuestions());
-  }, [dispatch]); */
+
 
   useEffect(() => {
     if (currentQuestion && currentQuestion.Id !== undefined) {
