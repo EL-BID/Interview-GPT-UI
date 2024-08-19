@@ -51,10 +51,7 @@ function Questions() {
   const [storedAnswers, setStoredAnswers] = useState<{ [key: number]: any }>(
     {}
   );
-  /* 
-  useEffect(() => {
-    dispatch(fetchQuestions());
-  }, [dispatch]); */
+
 
   useEffect(() => {
     setAnswer(transcript);
