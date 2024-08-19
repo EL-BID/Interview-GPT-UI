@@ -19,31 +19,30 @@ function DashboardAdmin() {
       try {
         const options = {
           accessToken,
-          endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interviews`,
+          endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interviews?All=yes`,
           method: "GET",
         };
+
         if (accessToken) {
           const response = await callAPI(options);
           console.log("response", response);
-          setInterviews(response.data);
+          setInterviews(response);
           setLoading(false);
-          return response;
         }
       } catch (err) {
         console.error("Error getting interviews:", err);
         //setError(err.text)
-        setLoading(false);
       }
     };
 
     fetchInterviews();
-  }, []);
+  }, [accessToken]);
 
   const createNewInterview = () => {
-    navigate("/create-interview");
+    navigate("/create-edit-interview");
   };
 
-  if (loading) {
+  if (!accessToken) {
     return <div>Loading...</div>;
   }
 
@@ -56,7 +55,6 @@ function DashboardAdmin() {
       <h2>Dashboard administrador</h2>
       <div className={styles.summary}>
         <div className={styles.summarygroup}>
-          <div></div>
           <Button
             variant="contained"
             color="primary"
@@ -66,13 +64,19 @@ function DashboardAdmin() {
           </Button>
         </div>
         <div>
-          <div className={styles.summarycount}>{interviews.length}</div>
+          <div className={styles.summarycount}>
+            {interviews ? interviews.length : 0}
+          </div>
           <div className={styles.statusbuttons}>
-            <Chip variant="outlined" />
-            <Chip variant="outlined" />
+            <Chip label={`Active`} variant="outlined" />
           </div>
         </div>
-        <TableInterview interviews={interviews} />
+
+        {interviews.length > 0 ? (
+          <TableInterview interviews={interviews} />
+        ) : (
+          <div>Loading interviews...</div>
+        )}
       </div>
     </div>
   );

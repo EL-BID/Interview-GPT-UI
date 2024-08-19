@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { IQuestion } from "../../models/IQuestion";
 import { Box, Button, TextField } from "@mui/material";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../store/store";
@@ -10,54 +10,139 @@ import { saveAnswer } from "../../store/slices/answerQuestionSlice";
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
 import { Mic, MicOff } from "@mui/icons-material";
 
-import SendIcon from '@mui/icons-material/Send';
+import SendIcon from "@mui/icons-material/Send";
 import styles from "./Questionnaire.module.scss";
 
-import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+import SpeechRecognition, {
+  useSpeechRecognition,
+} from "react-speech-recognition";
 import { fetchQuestions } from "../../store/slices/questionsSlice";
 import { IInterviewState } from "../../models/IInterviewState";
-
+import { callAPI } from "../../services/interview.service";
 
 function Questions() {
-
-
-
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
+  const [searchParams] = useSearchParams();
+  const invitationCode = searchParams.get("invitationCode");
+  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
-  const { transcript, listening, resetTranscript, browserSupportsSpeechRecognition } = useSpeechRecognition();
-  const { data, loading, error } = useSelector((state: { interview: IInterviewState }) => state.interview);
+  const {
+    transcript,
+    listening,
+    resetTranscript,
+    browserSupportsSpeechRecognition,
+  } = useSpeechRecognition();
+  const { data, loading, error } = useSelector(
+    (state: { interview: IInterviewState }) => state.interview
+  );
   const { questionId } = useParams<{ questionId: string }>();
 
-  const answers = useSelector((state: RootState) => state.interviewAnswer.answers);
-
+  const answers = useSelector(
+    (state: RootState) => state.interviewAnswer.answers
+  );
 
   const currentQuestionIndex = parseInt(questionId || "") - 1;
-  const currentQuestion: IQuestion | undefined = data?.Questions[currentQuestionIndex];
+  const currentQuestion: IQuestion | undefined =
+    data?.Questions[currentQuestionIndex];
 
   const [answer, setAnswer] = useState<string>("");
-/* 
+  const [storedAnswers, setStoredAnswers] = useState<{ [key: number]: any }>(
+    {}
+  );
+  /* 
   useEffect(() => {
     dispatch(fetchQuestions());
   }, [dispatch]); */
 
   useEffect(() => {
-    if (currentQuestion && currentQuestion.Id !== undefined) {
-      setAnswer(answers[currentQuestion.Id] || "");
-    }
-  }, [currentQuestion, answers]);
-
-
-
-
-  useEffect(() => {
     setAnswer(transcript);
   }, [transcript]);
 
-  const handleNextQuestion = () => {
+  useEffect(() => {
+    const fetchStoredAnswers = async () => {
+      try {
+        const response = await callAPI({
+          method: "GET",
+          endpoint: `${endpoint}/public/responses?InvitationCode=${invitationCode}`,
+        });
+
+        console.log("responseGET", response);
+        const answersData = response.reduce((acc: any, ans: any) => {
+          acc[ans.InterviewQuestionId] = ans;
+          return acc;
+        }, {});
+
+        setStoredAnswers(answersData);
+      } catch (error) {
+        console.error("Error fetching stored answers:", error);
+      }
+    };
+
+    fetchStoredAnswers();
+  }, [invitationCode, endpoint]);
+
+  useEffect(() => {
+    if (currentQuestion && currentQuestion.Id !== undefined) {
+      const storedAnswer = storedAnswers[currentQuestion.Id];
+      const reduxAnswer = answers[currentQuestion.Id];
+
+      // Prioridad de respuestas:
+      // 1. Respuesta modificada (Redux)
+      // 2. Respuesta almacenada (API)
+      if (reduxAnswer !== undefined) {
+        setAnswer(reduxAnswer);
+      } else if (storedAnswer) {
+        setAnswer(storedAnswer.ResponseText);
+        dispatch(
+          saveAnswer({
+            questionId: currentQuestion.Id,
+            answer: storedAnswer.ResponseText,
+          })
+        );
+      } else {
+        setAnswer("");
+      }
+    }
+  }, [currentQuestion, answers, storedAnswers, dispatch]);
+
+  const saveAllAnswers = async (
+    currentAnswer: string,
+    currentQuestionId: number
+  ) => {
+    const updatedAnswers = {
+      ...answers,
+      [currentQuestionId]: currentAnswer,
+    };
+    try {
+      for (const questionId in updatedAnswers) {
+        const responseText = updatedAnswers[questionId];
+        const storedAnswer = storedAnswers[questionId];
+        const responseBody = {
+          InvitationCode: invitationCode || "",
+          InterviewQuestionId: parseInt(questionId),
+          ResponseText: responseText,
+          ...(storedAnswer?.Id && { Id: storedAnswer.Id }),
+        };
+
+        await callAPI({
+          method: "PUT",
+          endpoint: `${endpoint}/public/response`,
+          body: responseBody,
+        });
+      }
+
+      console.log("All answers saved successfully.");
+    } catch (error) {
+      console.error("Error saving answers:", error);
+    }
+  };
+
+  const handleNextQuestion = async () => {
     if (!currentQuestion) return;
     resetTranscript();
+
     dispatch(
       saveAnswer({
         questionId: currentQuestion.Id,
@@ -66,34 +151,60 @@ function Questions() {
     );
 
     if (currentQuestionIndex < (data?.Questions.length || 0) - 1) {
-      navigate(`/${uuid}/questions/${currentQuestionIndex + 2}`);
+      navigate(
+        `/${uuid}/questions/${
+          currentQuestionIndex + 2
+        }?invitationCode=${invitationCode}`
+      );
     } else {
-      navigate(`/${uuid}/Result`);
+      await saveAllAnswers(answer, currentQuestion.Id);
+      navigate(`/${uuid}/Result?invitationCode=${invitationCode}`);
     }
   };
 
   const goBack = () => {
+    dispatch(
+      saveAnswer({
+        questionId: currentQuestion?.Id!,
+        answer,
+      })
+    );
     navigate(-1);
   };
-
 
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div style={{ marginBottom: "40px" }}>
-          <p>Question {currentQuestionIndex+ 1}{/* {data?.Questions[currentQuestionIndex].Id} */}</p>
+          <p>
+            Question {currentQuestionIndex + 1}
+            {/* {data?.Questions[currentQuestionIndex].Id} */}
+          </p>
           <h2>
-            {data?.Questions[currentQuestionIndex].QuestionText} <HeadphonesOutlinedIcon />{" "}
+            {data?.Questions[currentQuestionIndex].QuestionText}{" "}
+            <HeadphonesOutlinedIcon />{" "}
           </h2>
           <p>Write or use the microphone to answer</p>
           <Button
             variant="text"
-            className={listening ? styles.button_stoprecording : styles.button_recording}
+            className={
+              listening ? styles.button_stoprecording : styles.button_recording
+            }
             onClick={() => {
-              if (!listening) SpeechRecognition.startListening({ continuous: true, language: "en" });
+              if (!listening)
+                SpeechRecognition.startListening({
+                  continuous: true,
+                  language: "en",
+                });
               else SpeechRecognition.stopListening();
             }}
-            startIcon={listening ? <MicOff className={styles.icon_button} /> : <Mic className={styles.icon_button} />}
+            startIcon={
+              listening ? (
+                <MicOff className={styles.icon_button} />
+              ) : (
+                <Mic className={styles.icon_button} />
+              )
+            }
           >
             {listening ? "Stop capturing" : "Capture"}
           </Button>
@@ -111,27 +222,32 @@ function Questions() {
 
         <Box
           sx={{
-            paddingTop: '12px',
-            display: 'flex',
-            flexDirection: 'row'
-
-
-          }}>
-          <Button className={styles.buttonBack} variant="outlined" onClick={goBack}>
+            paddingTop: "12px",
+            display: "flex",
+            flexDirection: "row",
+          }}
+        >
+          <Button
+            className={styles.buttonBack}
+            variant="outlined"
+            onClick={goBack}
+          >
             Back
           </Button>
-          {currentQuestionIndex < (data?.Questions.length || 0) - 1 ?
+          {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
             <Button variant="contained" onClick={handleNextQuestion}>
               Next
             </Button>
-            : <Button
+          ) : (
+            <Button
               variant="contained"
               onClick={handleNextQuestion}
               disabled={answer.length === 0} // Disable button if textValue is empty
-             /*  endIcon={<SendIcon />} */>
+              /*  endIcon={<SendIcon />} */
+            >
               Generate
-            </Button>}
-
+            </Button>
+          )}
         </Box>
       </div>
     </div>

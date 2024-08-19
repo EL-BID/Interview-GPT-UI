@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
 import { Box, Button, TextField, CircularProgress } from "@mui/material";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
@@ -7,6 +7,7 @@ import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
 import { useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
+import { callAPI } from "../../services/interview.service";
 
 function Result() {
   const navigate = useNavigate();
@@ -18,6 +19,9 @@ function Result() {
   const [responseInterview, setResponseInterview] = useState<string>("");
   const [showLoader, setShowLoader] = useState<boolean>(false);
   const [finalPrompt, setFinalPrompt] = useState<string>("");
+  const [searchParams] = useSearchParams();
+  const invitationCode = searchParams.get("invitationCode");
+  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
   const answers = useSelector(
     (state: RootState) => state.interviewAnswer.answers
@@ -27,17 +31,42 @@ function Result() {
     (state: { interview: IInterviewState }) => state.interview
   );
 
-  const sendInterview = () => {
-    //post
+  const sendInterview = async () => {
+    try {
+      const ResultUser = answerByUser !== responseInterview ? answerByUser : "";
+      const ResultAi = responseInterview;
+      const resultBody = {
+        InvitationCode: invitationCode || "",
+        ResultUser: ResultUser,
+        ResultAi: ResultAi,
+      };
+
+      const response = await callAPI({
+        method: "PUT",
+        endpoint: `${endpoint}/public/result`,
+        body: resultBody,
+      });
+
+      console.log("All answers saved successfully.", response);
+    } catch (error) {
+      console.error("Error saving answers:", error);
+    }
   };
 
   const regenerateResponse = () => {
+    setShowLoader(true);
+    setResponseInterview(""); // Resetear la respuesta mientras se genera una nueva
+    setAnswerByUser("");
+
     const iaGeneration = async () => {
       setShowLoader(true);
       setResponseInterview("");
       await generateInterviewGPT(
         finalPrompt,
-        setResponseInterview,
+        (response: any) => {
+          setResponseInterview(response);
+          setAnswerByUser(response);
+        },
         setShowLoader
       );
     };
@@ -62,7 +91,14 @@ function Result() {
 
       const openFunc = async () => {
         setShowLoader(true);
-        await generateInterviewGPT(prompt, setResponseInterview, setShowLoader);
+        await generateInterviewGPT(
+          prompt,
+          (response: any) => {
+            setResponseInterview(response);
+            setAnswerByUser(response);
+          },
+          setShowLoader
+        );
       };
 
       openFunc();
@@ -86,7 +122,7 @@ function Result() {
           <></>
         )}
         <TextField
-          value={responseInterview}
+          value={answerByUser}
           onChange={(e) => setAnswerByUser(e.target.value)}
           variant="outlined"
           multiline

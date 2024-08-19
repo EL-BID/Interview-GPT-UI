@@ -1,41 +1,42 @@
 
 import React from 'react'
 import HeadTableComponent from './HeadTableComponent'
-import { Box, Checkbox, FormControlLabel, IconButton, Paper, Switch, Table, TableBody, TableCell, TableContainer, TablePagination, TableRow, Toolbar, Tooltip, Typography } from '@mui/material';
+import {
+  Box,
+  Checkbox,
+  FormControlLabel,
+  IconButton,
+  Paper,
+  Switch,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TablePagination,
+  TableRow,
+  Toolbar,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import DeleteIcon from "@mui/icons-material/Delete";
+import EditIcon from "@mui/icons-material/Edit";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
+import { IInterviewItem } from "../models/IInterviewTable";
+import { format } from "date-fns";
+import { callAPI } from "../services/interview.service";
+import { useAuthToken } from "../hooks/useAuthToken";
+import { useNavigate } from "react-router-dom";
 
-import DeleteIcon from '@mui/icons-material/Delete';
-import FilterAltOutlinedIcon from '@mui/icons-material/FilterAltOutlined';
-import { IInterviewItem } from '../models/IInterviewTable';
+import LinearProgress, {
+  linearProgressClasses,
+} from "@mui/material/LinearProgress";
 
-import LinearProgress, { linearProgressClasses } from '@mui/material/LinearProgress';
-
-
-
-
-type Order = 'asc' | 'desc';
+type Order = "asc" | "desc";
 
 interface TableInterviewProps {
   interviews: IInterviewItem[];
 }
-
-const rows = [
-  {
-    Id: 1,
-    Title: "Interview 1",
-    CreatedAt: "test1",
-    CreatedBy: "prompt1",
-    Quantity: 2,
-    progress: 30,
-  },
-  {
-    Id: 2,
-    Title: "Interview 1",
-    CreatedAt: "test1",
-    CreatedBy: "prompt1",
-    Quantity: 12,
-    progress: 100,
-  },
-];
 
 function TableInterview({ interviews }: TableInterviewProps) {
   const [order, setOrder] = React.useState<Order>("asc");
@@ -43,6 +44,13 @@ function TableInterview({ interviews }: TableInterviewProps) {
   const [selected, setSelected] = React.useState<readonly number[]>([]);
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
+  const [selectedUuid, setSelectedUuid] = React.useState<string | null>(null);
+  const [selectedInterviewId, setSelectedInterviewId] = React.useState<
+    number | null
+  >(null);
+  const accessToken = useAuthToken();
+  const navigate = useNavigate();
+  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
   interface EnhancedTableToolbarProps {
     numSelected: number;
@@ -50,6 +58,12 @@ function TableInterview({ interviews }: TableInterviewProps) {
 
   function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
     const { numSelected } = props;
+
+    const handleEdit = () => {
+      if (selectedInterviewId) {
+        navigate(`/create-edit-interview?interviewId=${selectedInterviewId}`);
+      }
+    };
 
     return (
       <Toolbar
@@ -74,22 +88,99 @@ function TableInterview({ interviews }: TableInterviewProps) {
             component="div"
           ></Typography>
         )}
-        {numSelected > 0 ? (
-          <Tooltip title="Delete">
-            <IconButton>
-              <DeleteIcon />
-            </IconButton>
-          </Tooltip>
+        {numSelected === 1 ? (
+          <>
+            <Tooltip title="Edit">
+              <IconButton onClick={handleEdit}>
+                <EditIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Delete">
+              <IconButton onClick={deleteInterview}>
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          </>
         ) : (
-          <Tooltip title="Filter list">
-            <IconButton>
-              <FilterAltOutlinedIcon />
-            </IconButton>
-          </Tooltip>
+          numSelected > 1 && (
+            <Tooltip title="Delete">
+              <IconButton onClick={deleteInterview}>
+                <DeleteIcon />
+              </IconButton>
+            </Tooltip>
+          )
         )}
       </Toolbar>
     );
   }
+
+  const deleteInterview = async () => {
+    if (!selectedUuid) {
+      console.error("No interview selected for deletion");
+      return;
+    }
+
+    const interview = interviews.find(
+      (interview) => interview.Uuid === selectedUuid
+    );
+
+    if (!interview) {
+      console.error("Interview not found");
+      return;
+    }
+    const { Uuid, Questions, Invitations } = interview;
+
+    try {
+      for (const invitation of Invitations || []) {
+        for (const response of invitation.Responses || []) {
+          await callAPI({
+            method: "DELETE",
+            endpoint: `${endpoint}/public/response`,
+            body: { Id: response.Id },
+          });
+        }
+
+        for (const result of invitation.Results || []) {
+          await callAPI({
+            method: "DELETE",
+            endpoint: `${endpoint}/public/result`,
+            body: { Id: result.Id },
+          });
+        }
+
+        await callAPI({
+          accessToken,
+          method: "DELETE",
+          endpoint: `${endpoint}/invitation`,
+          body: { Id: invitation.Id },
+        });
+      }
+
+      for (const question of Questions || []) {
+        await callAPI({
+          accessToken,
+          method: "DELETE",
+          endpoint: `${endpoint}/question`,
+          body: { Id: question.Id },
+        });
+      }
+
+      await callAPI({
+        accessToken,
+        method: "DELETE",
+        endpoint: `${endpoint}/interview`,
+        body: { Uuid },
+      });
+
+      console.log(
+        `Interview ${interview.Title} and all related data deleted successfully`
+      );
+
+      navigate("/my-dashboard");
+    } catch (error) {
+      console.error("Error deleting interview:", error);
+    }
+  };
 
   const handleRequestSort = (
     event: React.MouseEvent<unknown>,
@@ -104,24 +195,25 @@ function TableInterview({ interviews }: TableInterviewProps) {
     if (event.target.checked) {
       const newSelected = interviews.map((n) => n.Id);
       setSelected(newSelected);
+      setSelectedUuid(null);
       return;
     }
     setSelected([]);
+    setSelectedUuid(null);
   };
 
-  function stableSort<T>(
-    array: readonly T[],
-    comparator: (a: T, b: T) => number
-  ) {
-    const stabilizedThis = array.map((el, index) => [el, index] as [T, number]);
-    stabilizedThis.sort((a, b) => {
+  function stableSort<T>(array: any, comparator: (a: T, b: T) => number) {
+    const stabilizedThis = array.map(
+      (el: any, index: any) => [el, index] as [T, number]
+    );
+    stabilizedThis.sort((a: any, b: any) => {
       const order = comparator(a[0], b[0]);
       if (order !== 0) {
         return order;
       }
       return a[1] - b[1];
     });
-    return stabilizedThis.map((el) => el[0]);
+    return stabilizedThis.map((el: any) => el[0]);
   }
 
   function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
@@ -150,21 +242,33 @@ function TableInterview({ interviews }: TableInterviewProps) {
     setPage(newPage);
   };
 
-  const handleClick = (event: React.MouseEvent<unknown>, id: number) => {
+  const handleClick = (
+    event: React.MouseEvent<unknown>,
+    id: number,
+    uuid: string
+  ) => {
     const selectedIndex = selected.indexOf(id);
     let newSelected: readonly number[] = [];
 
     if (selectedIndex === -1) {
       newSelected = newSelected.concat(selected, id);
+      setSelectedUuid(uuid);
+      setSelectedInterviewId(id);
     } else if (selectedIndex === 0) {
       newSelected = newSelected.concat(selected.slice(1));
+      setSelectedUuid(null);
+      setSelectedInterviewId(null);
     } else if (selectedIndex === selected.length - 1) {
       newSelected = newSelected.concat(selected.slice(0, -1));
+      setSelectedUuid(null);
+      setSelectedInterviewId(null);
     } else if (selectedIndex > 0) {
       newSelected = newSelected.concat(
         selected.slice(0, selectedIndex),
         selected.slice(selectedIndex + 1)
       );
+      setSelectedUuid(null);
+      setSelectedInterviewId(null);
     }
     setSelected(newSelected);
   };
@@ -179,16 +283,37 @@ function TableInterview({ interviews }: TableInterviewProps) {
   const isSelected = (id: number) => selected.indexOf(id) !== -1;
 
   const emptyRows =
-    page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
+    page > 0 ? Math.max(0, (1 + page) * rowsPerPage - interviews.length) : 0;
 
   const visibleRows = React.useMemo(
     () =>
-      stableSort(interviews, getComparator(order, orderBy)).slice(
-        page * rowsPerPage,
-        page * rowsPerPage + rowsPerPage
-      ),
+      stableSort(
+        interviews.map((interview) => ({
+          ...interview,
+          Questions: interview.Questions ? interview.Questions.join(", ") : "",
+          InvitationsEmails: interview.Invitations
+            ? interview.Invitations.map((invite) => invite.Email).join(", ")
+            : "",
+          InvitationsCodes: interview.Invitations
+            ? interview.Invitations.map((invite) => ({
+                email: invite.Email,
+                code: invite.InvitationCode,
+              }))
+            : [],
+        })),
+        getComparator(order, orderBy)
+      ).slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
     [order, orderBy, page, rowsPerPage, interviews]
   );
+
+  const handleCopyInvitationLink = (
+    invitationCode: string,
+    interviewUuid: string
+  ) => {
+    const invitationLink = `http://localhost:3000/${interviewUuid}?invitationCode=${invitationCode}`;
+    navigator.clipboard.writeText(invitationLink);
+    console.log(`Copied to clipboard: ${invitationLink}`);
+  };
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -205,14 +330,14 @@ function TableInterview({ interviews }: TableInterviewProps) {
               rowCount={interviews.length}
             />
             <TableBody>
-              {visibleRows.map((row, index) => {
+              {visibleRows.map((row: any, index: any) => {
                 const isItemSelected = isSelected(row.Id);
                 const labelId = `enhanced-table-checkbox-${index}`;
 
                 return (
                   <TableRow
                     hover
-                    onClick={(event) => handleClick(event, row.Id)}
+                    onClick={(event) => handleClick(event, row.Id, row.Uuid)}
                     role="checkbox"
                     aria-checked={isItemSelected}
                     tabIndex={-1}
@@ -237,13 +362,37 @@ function TableInterview({ interviews }: TableInterviewProps) {
                     >
                       {row.Title}
                     </TableCell>
-                    <TableCell align="right">{row.Description}</TableCell>
-                    <TableCell align="right">{row.Status}</TableCell>
-                    <TableCell align="right">{row.CreatedAt}</TableCell>
-                    <TableCell align="right">{row.CreatedBy}</TableCell>
-                    <TableCell align="right">
-                      {row.Invitations ? row.Invitations.join(",") : ""}
+                    <TableCell align="left">{row.Description}</TableCell>
+                    <TableCell align="left">{row.Status}</TableCell>
+                    <TableCell align="left">
+                      {format(new Date(row.CreatedAt), "dd-MM-yyyy")}
                     </TableCell>
+                    <TableCell align="left">{row.CreatedBy}</TableCell>
+                    <TableCell align="left">
+                      {row.InvitationsCodes.map((invite: any, i: number) => (
+                        <div
+                          key={i}
+                          style={{
+                            display: "inline-flex",
+                            alignItems: "center",
+                            marginRight: "10px",
+                          }}
+                        >
+                          <span>{invite.email}</span>
+                          <Tooltip title="Copy invitation link">
+                            <IconButton
+                              onClick={() =>
+                                handleCopyInvitationLink(invite.code, row.Uuid)
+                              }
+                              size="small"
+                            >
+                              <ContentCopyIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        </div>
+                      ))}
+                    </TableCell>
+
                     {/* <TableCell align="right">
                       <LinearProgress
                         variant="determinate"
@@ -268,7 +417,7 @@ function TableInterview({ interviews }: TableInterviewProps) {
         <TablePagination
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
-          count={rows.length}
+          count={interviews.length}
           rowsPerPage={rowsPerPage}
           page={page}
           onPageChange={handleChangePage}

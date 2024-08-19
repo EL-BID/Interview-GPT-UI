@@ -1,6 +1,6 @@
 import { Box, Button } from '@mui/material';
 import React, { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Home.module.scss";
 import AnimationComponent from "../../components/AnimationComponent/AnimationComponent";
 import { useDispatch, useSelector } from "react-redux";
@@ -10,9 +10,11 @@ import { callAPI } from "../../services/interview.service";
 function Home() {
   const navigate = useNavigate();
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
+  const [searchParams] = useSearchParams();
+  const invitationCode = searchParams.get("invitationCode");
 
   const startInterview = () => {
-    navigate(`/${uuid}/introduction`);
+    navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
   };
 
   const style = "right";

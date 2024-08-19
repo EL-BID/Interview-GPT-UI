@@ -1,4 +1,4 @@
-import { IInterview } from "./IQuestion";
+import { IInterview, IQuestion, IInvitations } from "./IQuestion";
 
 type Status = "active" | "inactive";
 
@@ -12,14 +12,13 @@ export interface IInterviewItem {
   Model: string;
   Uuid: string;
   Status: Status;
-  Questions?: string[];
-  Invitations?: string[];
+  Questions?: IQuestion[];
+  Invitations?: IInvitations[];
 }
-  
-  export interface HeadTable {
-    disablePadding: boolean;
-    id: keyof IInterviewItem;
-    label: string;
-    numeric: boolean
-  }
-  
+
+export interface HeadTable {
+  disablePadding: boolean;
+  id: string;
+  label: string;
+  numeric: boolean;
+}

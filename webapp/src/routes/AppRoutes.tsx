@@ -53,7 +53,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
         <Route path="" element={<Login />} />
         <Route element={<ProtectedRoute />}>
           <Route path="my-dashboard" element={<DashboardAdmin />} />
-          <Route path="create-interview" element={<CreateInterview />} />
+          <Route path="create-edit-interview" element={<CreateInterview />} />
         </Route>
       </Routes>
       <BottomBar />

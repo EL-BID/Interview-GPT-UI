@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styles from "./CreateInterview.module.scss";
 import {
   Box,
@@ -14,10 +14,12 @@ import { IQuestion } from "../../models/IQuestion";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+import SaveIcon from "@mui/icons-material/Save";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -27,7 +29,55 @@ function CreateInterview() {
   const [interviewName, setInterviewName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [prompt, setPrompt] = useState<string>("");
+  const [emails, setEmails] = useState<string>("");
+  const [existingInvitations, setExistingInvitations] = useState<any[]>([]);
+  const [interviewUuid, setInterviewUuid] = useState<string | null>(null);
+  const [existingQuestions, setExistingQuestions] = useState<IQuestion[]>([]);
+  const [editQuestionId, setEditQuestionId] = useState<number | null>(null);
+  const [editedQuestionText, setEditedQuestionText] = useState<string>("");
   const accessToken = useAuthToken();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const interviewId = searchParams.get("interviewId");
+  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
+
+  useEffect(() => {
+    const fetchInterviews = async () => {
+      if (interviewId) {
+        try {
+          const options = {
+            accessToken,
+            method: "GET",
+            endpoint: `${endpoint}/interviews?All=yes`,
+          };
+          const response = await callAPI(options);
+
+          const interview = response.find(
+            (item: any) => item.Id.toString() === interviewId
+          );
+
+          if (interview) {
+            setInterviewName(interview.Title);
+            setDescription(interview.Description);
+            setPrompt(interview.Prompt);
+            setQuestions(interview.Questions || []);
+            setEmails(
+              interview.Invitations.map((invite: any) => invite.Email).join(
+                ", "
+              )
+            );
+            setInterviewUuid(interview.Uuid);
+            setExistingInvitations(interview.Invitations || []);
+            setExistingQuestions(interview.Questions || []);
+          }
+        } catch (error) {
+          console.error("Error fetching interviews:", error);
+        }
+      }
+    };
+
+    fetchInterviews();
+  }, [interviewId, accessToken, endpoint]);
 
   const handleAddQuestion = () => {
     setShowQuestionField(true);
@@ -48,79 +98,208 @@ function CreateInterview() {
     }
   };
 
+  const saveAllQuestions = async (interviewId: number) => {
+    try {
+      const existingQuestionIds = existingQuestions.map((q) => q.Id);
+
+      for (const existingQuestion of existingQuestions) {
+        if (!questions.some((q) => q.Id === existingQuestion.Id)) {
+          await callAPI({
+            accessToken,
+            endpoint: `${endpoint}/question`,
+            method: "DELETE",
+            body: { Id: existingQuestion.Id },
+          });
+          console.log(`Deleted question with Id: ${existingQuestion.Id}`);
+        }
+      }
+
+      for (const question of questions) {
+        const isExistingQuestion = existingQuestionIds.includes(question.Id);
+        const questionData: any = {
+          InterviewId: interviewId,
+          QuestionText: question.QuestionText,
+          QuestionOrder: question.QuestionOrder,
+          IsRequired: question.IsRequired,
+        };
+
+        if (isExistingQuestion) {
+          questionData.Id = question.Id;
+        }
+
+        console.log("questionData", questionData);
+
+        const options = {
+          accessToken,
+          endpoint: `${endpoint}/question`,
+          method: "PUT",
+          body: questionData,
+        };
+        console.log("optionsQuestions", options);
+
+        const responseQuestion = await callAPI(options);
+        console.log("responseQuestion", responseQuestion);
+      }
+    } catch (error) {
+      console.error("Error saving questions:", error);
+    }
+  };
+
+  const saveInvitations = async (interviewId: number, Uuid: string) => {
+    try {
+      const emailList = Array.from(
+        new Set(
+          emails
+            .split(",")
+            .map((email) => email.trim())
+            .filter((email) => email !== "")
+        )
+      );
+
+      if (emailList.length === 0) {
+        console.log("No emails provided, skipping invitations step.");
+        return;
+      }
+
+      const existingEmails = existingInvitations.map(
+        (invite: any) => invite.Email
+      );
+
+      for (const email of emailList) {
+        if (!existingEmails.includes(email)) {
+          const invitationData = {
+            InvitationStatus: "sent",
+            InterviewId: interviewId,
+            Email: email,
+          };
+
+          const options = {
+            accessToken,
+            endpoint: `${endpoint}/invitation`,
+            method: "PUT",
+            body: invitationData,
+          };
+
+          const response = await callAPI(options);
+          const invitationCode = response.InvitationCode;
+          console.log("Added new invitation:", response);
+          const link = `http://localhost:3000/${Uuid}?invitationCode=${invitationCode}`;
+          console.log("Generated invitation link:", link);
+        }
+      }
+
+      for (const existingInvite of existingInvitations) {
+        if (!emailList.includes(existingInvite.Email)) {
+          await callAPI({
+            accessToken,
+            endpoint: `${endpoint}/invitation`,
+            method: "DELETE",
+            body: { Id: existingInvite.Id },
+          });
+          console.log(`Deleted invitation with Id: ${existingInvite.Id}`);
+        }
+      }
+    } catch (error) {
+      console.error("Error saving invitations:", error);
+    }
+  };
+
   const handleSaveInterview = async () => {
-    const interviewData = {
+    const interviewData: any = {
       Title: interviewName,
       Description: description,
       Prompt: prompt,
       Model: "gpt-4o",
       Status: "active",
     };
+    if (interviewUuid) {
+      interviewData.Uuid = interviewUuid;
+    }
     try {
       const options = {
         accessToken,
-        endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interview`,
+        endpoint: `${endpoint}/interview`,
         method: "PUT",
         body: interviewData,
       };
       console.log("accessToken", accessToken);
       if (accessToken) {
         const response = await callAPI(options);
+
+        const interviewId = response.Id;
+        const interviewUuid = response.Uuid;
+
         console.log("response", response);
-        return response;
+
+        await saveAllQuestions(interviewId);
+
+        await saveInvitations(interviewId, interviewUuid);
+
+        navigate("/my-dashboard");
       }
     } catch (error) {
       console.error("Error saving interview:", error);
     }
   };
 
-  const handleEditQuestion = (questionId: number) => {};
+  const handleEditQuestion = (questionId: any) => {
+    const questionToEdit = questions.find((q) => q.Id === questionId);
+    if (questionToEdit) {
+      setEditQuestionId(questionId);
+      setEditedQuestionText(questionToEdit.QuestionText);
+    }
+  };
 
-  const handleDeleteQuestion = (questionId: number) => {
+  const handleSaveEditedQuestion = (questionId: number) => {
+    setQuestions((prevQuestions) =>
+      prevQuestions.map((question) =>
+        question.Id === questionId
+          ? { ...question, QuestionText: editedQuestionText }
+          : question
+      )
+    );
+    setEditQuestionId(null);
+    setEditedQuestionText("");
+  };
+
+  const handleCancelEdit = () => {
+    setEditQuestionId(null);
+    setEditedQuestionText("");
+  };
+
+  const handleDeleteQuestion = (questionId: any) => {
     setQuestions(questions.filter((question) => question.Id !== questionId));
   };
 
-  const handleMoveQuestion = (questionId: number, action: string) => {
+  const handleMoveQuestion = (questionId: any, action: string) => {
     setQuestions((prevQuestions) => {
-      // Clonamos las preguntas para evitar mutaciones directas
-      const updatedQuestions = [...prevQuestions];
+      const index = prevQuestions.findIndex((q) => q.Id === questionId);
 
-      // Encontrar el índice y la pregunta correspondiente
-      const index = updatedQuestions.findIndex(
-        (question) => question.Id === questionId
-      );
-      if (index === -1) return updatedQuestions;
+      if (index === -1) return prevQuestions;
 
-      if (action === "up" && updatedQuestions[index].QuestionOrder > 1) {
-        // Buscar la pregunta anterior en el orden
-        const previousQuestion = updatedQuestions.find(
-          (q) => q.QuestionOrder === updatedQuestions[index].QuestionOrder - 1
-        );
-        if (previousQuestion) {
-          // Intercambiar los valores de QuestionOrder
-          previousQuestion.QuestionOrder += 1;
-          updatedQuestions[index].QuestionOrder -= 1;
-        }
-      } else if (action === "down") {
-        // Buscar la pregunta siguiente en el orden
-        const nextQuestion = updatedQuestions.find(
-          (q) => q.QuestionOrder === updatedQuestions[index].QuestionOrder + 1
-        );
-        if (nextQuestion) {
-          // Intercambiar los valores de QuestionOrder
-          nextQuestion.QuestionOrder -= 1;
-          updatedQuestions[index].QuestionOrder += 1;
-        }
+      const newQuestions = [...prevQuestions];
+
+      if (action === "up" && index > 0) {
+        const temp = newQuestions[index - 1];
+        newQuestions[index - 1] = newQuestions[index];
+        newQuestions[index] = temp;
+      } else if (action === "down" && index < newQuestions.length - 1) {
+        const temp = newQuestions[index + 1];
+        newQuestions[index + 1] = newQuestions[index];
+        newQuestions[index] = temp;
       }
 
-      return updatedQuestions;
+      return newQuestions.map((q, idx) => ({
+        ...q,
+        QuestionOrder: idx + 1,
+      }));
     });
   };
 
   return (
     <div className={styles.container}>
       <div>
-        <h2>Create a new interview</h2>
+        <h2>{interviewId ? "Edit Interview" : "Create a new interview"}</h2>
       </div>
 
       <Box className={styles.formContainer}>
@@ -188,15 +367,43 @@ function CreateInterview() {
             .map((question, index) => (
               <Paper key={question.Id} className={styles.questionItem}>
                 <DragIndicatorIcon className={styles.dragIcon} />
-                <Typography variant="body1" className={styles.questionText}>
-                  {question.QuestionText}
-                </Typography>
-                <IconButton onClick={() => handleEditQuestion(question.Id)}>
-                  <EditIcon />
-                </IconButton>
-                <IconButton onClick={() => handleDeleteQuestion(question.Id)}>
-                  <DeleteIcon />
-                </IconButton>
+                {editQuestionId === question.Id ? (
+                  <TextField
+                    value={editedQuestionText}
+                    onChange={(e) => setEditedQuestionText(e.target.value)}
+                    variant="outlined"
+                    fullWidth
+                    margin="normal"
+                    className={styles.textField}
+                  />
+                ) : (
+                  <Typography variant="body1" className={styles.questionText}>
+                    {question.QuestionText}
+                  </Typography>
+                )}
+                {editQuestionId === question.Id ? (
+                  <>
+                    <IconButton
+                      onClick={() => handleSaveEditedQuestion(question.Id)}
+                    >
+                      <SaveIcon />
+                    </IconButton>
+                    <IconButton onClick={handleCancelEdit}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </>
+                ) : (
+                  <>
+                    <IconButton onClick={() => handleEditQuestion(question.Id)}>
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton
+                      onClick={() => handleDeleteQuestion(question.Id)}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </>
+                )}
                 <IconButton
                   onClick={() => handleMoveQuestion(question.Id, "up")}
                   disabled={index === 0}
@@ -211,6 +418,20 @@ function CreateInterview() {
                 </IconButton>
               </Paper>
             ))}
+          <Box className={styles.questionContainer}>
+            <Typography variant="h6" className={styles.title}>
+              Invitation Emails
+            </Typography>
+            <TextField
+              label="Emails (separated by commas)"
+              variant="outlined"
+              fullWidth
+              margin="normal"
+              className={styles.textField}
+              value={emails}
+              onChange={(e) => setEmails(e.target.value)}
+            />
+          </Box>
           <Button
             variant="contained"
             color="primary"

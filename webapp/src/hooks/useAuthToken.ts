@@ -5,6 +5,7 @@ import { acquireToken } from "../utils/authUtils";
 export const useAuthToken = () => {
   const { instance, accounts, inProgress } = useMsal();
   const account = useAccount(accounts[0]);
+
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   const getToken = useCallback(async () => {
