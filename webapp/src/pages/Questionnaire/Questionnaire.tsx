@@ -51,6 +51,13 @@ function Questions() {
   const [storedAnswers, setStoredAnswers] = useState<{ [key: number]: any }>(
     {}
   );
+  const [isDisabled, setIsDisabled] = useState(true);
+
+
+  const handleToggle = () => {
+    setIsDisabled(!isDisabled);
+  };
+
 
 
   useEffect(() => {
@@ -232,15 +239,24 @@ function Questions() {
             Back
           </Button>
           {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
-            <Button variant="contained" onClick={handleNextQuestion}>
+            <Button variant="contained"  onClick={handleNextQuestion} disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :true} sx={{
+              backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
+              '&:hover': {
+                backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
+              },
+            }}>
               Next
             </Button>
           ) : (
             <Button
               variant="contained"
               onClick={handleNextQuestion}
-              disabled={answer.length === 0} // Disable button if textValue is empty
-              /*  endIcon={<SendIcon />} */
+              disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :true} sx={{
+                backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
+                '&:hover': {
+                  backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
+                },
+              }}
             >
               Generate
             </Button>
