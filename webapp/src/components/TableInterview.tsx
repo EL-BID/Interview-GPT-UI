@@ -131,52 +131,110 @@ function TableInterview({ interviews }: TableInterviewProps) {
     const { Uuid, Questions, Invitations } = interview;
 
     try {
-      for (const invitation of Invitations || []) {
-        for (const response of invitation.Responses || []) {
-          await callAPI({
-            method: "DELETE",
-            endpoint: `${endpoint}/public/response`,
-            body: { Id: response.Id },
-          });
-        }
+      if (Invitations && Invitations.length > 0) {
+        for (const invitation of Invitations || []) {
+          if (invitation.Responses && invitation.Responses.length > 0) {
+            for (const response of invitation.Responses || []) {
+              console.log("Id", response.Id);
+              try {
+                const deleteResponse = await callAPI({
+                  method: "DELETE",
+                  endpoint: `${endpoint}/public/response`,
+                  body: { Id: response.Id },
+                });
 
-        for (const result of invitation.Results || []) {
-          await callAPI({
-            method: "DELETE",
-            endpoint: `${endpoint}/public/result`,
-            body: { Id: result.Id },
-          });
-        }
+                console.log("deleteResponse", deleteResponse);
+              } catch (error) {
+                console.error(
+                  `Failed to delete response with Id ${response.Id}:`,
+                  error
+                );
+              }
+            }
+          } else {
+            console.log("No responses to delete for this invitation");
+          }
 
-        await callAPI({
-          accessToken,
-          method: "DELETE",
-          endpoint: `${endpoint}/invitation`,
-          body: { Id: invitation.Id },
-        });
+          if (invitation.Results && invitation.Results.length > 0) {
+            for (const result of invitation.Results || []) {
+              try {
+                const deleteresult = await callAPI({
+                  method: "DELETE",
+                  endpoint: `${endpoint}/public/result`,
+                  body: {
+                    Id: result.Id,
+                    InvitationCode: invitation.InvitationCode,
+                  },
+                });
+                console.log("deleteresult", deleteresult);
+              } catch (error) {
+                console.error(
+                  `Failed to delete result with Id ${result.Id}:`,
+                  error
+                );
+              }
+            }
+          } else {
+            console.log("No results to delete for this invitation");
+          }
+
+          try {
+            const deleteinvitation = await callAPI({
+              accessToken,
+              method: "DELETE",
+              endpoint: `${endpoint}/invitation`,
+              body: { Id: invitation.Id },
+            });
+            console.log("deleteinvitation", deleteinvitation);
+          } catch (error) {
+            console.error(
+              `Failed to delete invitation with Id ${invitation.Id}:`,
+              error
+            );
+          }
+        }
+      } else {
+        console.log("No invitations to delete");
       }
 
-      for (const question of Questions || []) {
-        await callAPI({
-          accessToken,
-          method: "DELETE",
-          endpoint: `${endpoint}/question`,
-          body: { Id: question.Id },
-        });
+      if (Questions && Questions.length > 0) {
+        for (const question of Questions || []) {
+          try {
+            const deleteQuestion = await callAPI({
+              accessToken,
+              method: "DELETE",
+              endpoint: `${endpoint}/question`,
+              body: { Id: question.Id },
+            });
+            console.log("deleteQuestion", deleteQuestion);
+          } catch (error) {
+            console.error(
+              `Failed to delete question with Id ${question.Id}:`,
+              error
+            );
+          }
+        }
+      } else {
+        console.log("No questions to delete");
       }
 
-      await callAPI({
-        accessToken,
-        method: "DELETE",
-        endpoint: `${endpoint}/interview`,
-        body: { Uuid },
-      });
+      try {
+        const deleteInterview = await callAPI({
+          accessToken,
+          method: "DELETE",
+          endpoint: `${endpoint}/interview`,
+          body: { Uuid },
+        });
+        console.log("deleteInterview", deleteInterview);
 
-      console.log(
-        `Interview ${interview.Title} and all related data deleted successfully`
-      );
+        console.log(
+          `Interview ${interview.Title} and all related data deleted successfully`
+        );
 
-      navigate("/my-dashboard");
+        navigate("/my-dashboard");
+      } catch (error) {
+        console.error(`Failed to delete interview with Uuid ${Uuid}:`, error);
+      }
     } catch (error) {
       console.error("Error deleting interview:", error);
     }

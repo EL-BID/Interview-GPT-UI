@@ -31,7 +31,13 @@ export async function callAPI(params: CallApiParams) {
       throw new Error("Network response was not ok");
     }
 
-    return await response.json();
+    const contentType = response.headers.get("Content-Type");
+
+    if (contentType && contentType.includes("application/json")) {
+      return await response.json();
+    } else {
+      return null;
+    }
   } catch (error) {
     console.error("Error fetching data:", error);
     throw error;
