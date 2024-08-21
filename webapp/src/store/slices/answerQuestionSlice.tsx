@@ -1,34 +1,10 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { IAnswer } from '../../models/IAnswer';
+import { loadState, saveState } from '../../utils/localstorage';
 
 
-//load state to localstorage to make it persistant
-const loadState = () =>{
-    try{
-        const dataStore = localStorage.getItem('questionAnswer')
-        if(dataStore === null){
-            return undefined
-        } 
-        return JSON.parse(dataStore)
-    }
-    catch(err){
-        return undefined
-    }
-}
 
-//load state to localstorage to make it persistant
-const saveState = (answer:IAnswer)=>{
-    try{
-        const dataStore = JSON.stringify(answer)
-        localStorage.setItem('questionAnswer', dataStore)
-    }
-    catch(err){
-        return undefined
-    }
-}
-
-
-const initialState: IAnswer = loadState() || {
+const initialState: IAnswer = loadState('questionAnswer') || {
     answers: {},
 };
 
@@ -41,7 +17,7 @@ const answerQuestionSlice = createSlice({
             const { questionId, answer } = action.payload
             state.answers[questionId] = answer
 
-            saveState(state)
+            saveState('questionAnswer', state)
         }
     }
 

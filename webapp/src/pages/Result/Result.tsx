@@ -5,7 +5,7 @@ import { Box, Button, TextField, CircularProgress, Alert } from "@mui/material";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
 import confeti from '../../assets/confeti.png'
@@ -26,6 +26,9 @@ function Result() {
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
+
+  const dispatch = useDispatch<AppDispatch>();
+  const responseAI = useSelector((state: RootState) => state.interviewResult.responseText);
 
   const answers = useSelector(
     (state: RootState) => state.interviewAnswer.answers

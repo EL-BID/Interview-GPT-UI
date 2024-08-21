@@ -1,3 +1,5 @@
+import { createAsyncThunk } from "@reduxjs/toolkit";
+
 const BASE_URL = "https://fa-np-tl-interviewai.azurewebsites.net/api/";
 
 interface CallApiParams {
@@ -82,3 +84,45 @@ export async function generateInterviewGPT(
     throw error;
   }
 }
+
+export const  generateInterviewGPTo = createAsyncThunk(
+  "post/response",
+  async (prompt:string, { rejectWithValue }) => {
+    try {
+      const response = await fetch(
+        `https://af-tl-np-openai.azurewebsites.net/api/interview-gpt-openai?`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            temperature: 0.5,
+            prompt: prompt,
+          }),
+        }
+      );
+
+      if (response.body !== null) {
+
+        const reader = response.body.getReader();
+
+        const decoder = new TextDecoder();
+        let done = false;
+        let chunk =''
+
+        while (!done) {
+          const { value, done: doneReading } = await reader.read();
+
+          done = doneReading;
+          chunk = decoder.decode(value, { stream: true });    
+        }
+        return chunk
+      }
+    } catch (error: any) {
+      rejectWithValue(error.message)
+      console.error("Error fetching interview data:", error);
+    }
+  }
+);
+
