@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
-import { Box, Button, TextField, CircularProgress } from "@mui/material";
+import { Box, Button, TextField, CircularProgress, Alert } from "@mui/material";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
 import { useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
+import confeti from '../../assets/confeti.png'
 
 function Result() {
   const navigate = useNavigate();
@@ -17,8 +18,11 @@ function Result() {
   );
   const [answerByUser, setAnswerByUser] = useState("");
   const [responseInterview, setResponseInterview] = useState<string>("");
+  const [congratulations, setCongratulations] = useState(false)
   const [showLoader, setShowLoader] = useState<boolean>(false);
   const [finalPrompt, setFinalPrompt] = useState<string>("");
+  const [messageError, setMessageError] = useState<boolean>(false)
+
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
@@ -46,7 +50,14 @@ function Result() {
         endpoint: `${endpoint}/public/result`,
         body: resultBody,
       });
-
+      if (response !== null) {
+        setCongratulations(true)
+        setMessageError(false)
+      }
+      else {
+        setMessageError(true)
+        setCongratulations(false)
+      }
       console.log("All answers saved successfully.", response);
     } catch (error) {
       console.error("Error saving answers:", error);
@@ -78,14 +89,12 @@ function Result() {
     if (data !== null && answers !== null) {
       const userInterviewData = data!.Questions.map(
         (quest, index) =>
-          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${
-            answers[quest.Id]
+          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${answers[quest.Id]
           }`
       );
 
-      const prompt = `${
-        data!.Prompt
-      }. The content to be generated should not exceed 3 paragraphs. \n ${userInterviewData}`;
+      const prompt = `${data!.Prompt
+        }. The content to be generated should not exceed 3 paragraphs. \n ${userInterviewData}`;
       console.log("prompt", prompt);
       setFinalPrompt(prompt);
 
@@ -112,51 +121,60 @@ function Result() {
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
-        <h1>You are done!</h1>
-        <p>Everything is set for download</p>
-        {showLoader ? (
-          <Box sx={{ display: "flex", marginBottom: 5 }}>
-            <CircularProgress />
-          </Box>
-        ) : (
-          <></>
-        )}
-        <TextField
-          value={answerByUser}
-          onChange={(e) => setAnswerByUser(e.target.value)}
-          variant="outlined"
-          multiline
-          minRows={5}
-          maxRows={20}
-          inputProps={{ cols: 40 }}
-          fullWidth
-        ></TextField>
-        <Box
-          sx={{
-            paddingTop: "12px",
-            display: "flex",
-            flexDirection: "row",
-          }}
-        >
-          <Button
-            className={styles.buttonBack}
-            variant="outlined"
-            onClick={goBack}
-          >
-            Back
-          </Button>
-          <Button
-            variant="contained"
-            sx={{ display: "flex", justifyContent: "center" }}
-            onClick={regenerateResponse}
-          >
-            Regenerate
-            <AutorenewIcon sx={{ marginLeft: 0.5 }} />
-          </Button>
-          <Button variant="contained" onClick={sendInterview}>
-            Submit
-          </Button>
-        </Box>
+        {messageError ? <Alert severity="warning" onClose={() => setMessageError(false)}>
+        Invalid Invitation code 
+      </Alert> : null}
+
+        {congratulations ? <> <h1>You are done!</h1> <img src={confeti} alt="My Image Description" style={{ width: '5%', height: 'auto' }} ></img></> :
+          (
+            <>
+              <h1>You are done!</h1>
+              <p>Everything is set for download</p>
+              {showLoader ?
+                (<Box sx={{ display: "flex", marginBottom: 5 }}>
+                  <CircularProgress />
+                </Box>) : null}
+              <TextField
+                value={answerByUser}
+                onChange={(e) => setAnswerByUser(e.target.value)}
+                variant="outlined"
+                multiline
+                minRows={5}
+                maxRows={20}
+                inputProps={{ cols: 40 }}
+                fullWidth
+              ></TextField>
+              <Box
+                sx={{
+                  paddingTop: "12px",
+                  display: "flex",
+                  flexDirection: "row",
+                }}
+              >
+                <Button
+                  className={styles.buttonBack}
+                  variant="outlined"
+                  onClick={goBack}
+                >
+                  Back
+                </Button>
+                <Button
+                  variant="contained"
+                  sx={{ display: "flex", justifyContent: "center" }}
+                  onClick={regenerateResponse}
+                >
+                  Regenerate
+                  <AutorenewIcon sx={{ marginLeft: 0.5 }} />
+                </Button>
+                <Button variant="contained" onClick={sendInterview}>
+                  Submit
+                </Button>
+              </Box>
+            </>
+          )}
+
+
+
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
-import { Box, Button } from '@mui/material';
-import React, { useEffect } from "react";
+import { Box, Button, Snackbar, TextField } from '@mui/material';
+import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Home.module.scss";
 import AnimationComponent from "../../components/AnimationComponent/AnimationComponent";
@@ -13,9 +13,22 @@ function Home() {
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
 
+  const [invitationcodevalue, setInvitationcodevalue] = useState<string>('')
+  const [openSnackbar, setOpenSnackbar] = useState<boolean>(false)
+
   const startInterview = () => {
-    navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
+    if (invitationCode === null) {
+      navigate(`/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
+      setOpenSnackbar(true)
+    }
+    else {
+      navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
+    }
   };
+
+  const handleCloseSnackbar = () => {
+    setOpenSnackbar(false)
+  }
 
   const style = "right";
   return (
@@ -28,6 +41,12 @@ function Home() {
             gather data on real time
           </p>
         </div>
+        <Snackbar
+          open={openSnackbar}
+          autoHideDuration={6000}
+          onClose={handleCloseSnackbar}
+          message="Note archived"
+        />
         <Box
           sx={{
             paddingTop: "12px",
@@ -35,9 +54,41 @@ function Home() {
             flexDirection: "row",
           }}
         >
-          <Button variant="contained" color="primary" onClick={startInterview}>
-            Click to begin
-          </Button>
+          {invitationCode ?
+            <Button variant="contained" color="primary" onClick={startInterview}>
+              Click to begin
+            </Button>
+            :
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <TextField
+                placeholder='Enter invitation code'
+                value={invitationcodevalue}
+                InputProps={{
+                  sx: {
+                    textAlignLast: 'center',
+                    '&::placeholder': {
+                      textAlignLast: 'center',
+                    },
+                  },
+                }}
+                onChange={(e) => setInvitationcodevalue(e.target.value)}
+                variant="outlined"
+                fullWidth
+              ></TextField>
+              <br />
+              <Button variant="contained" color="primary" onClick={startInterview} disabled={invitationcodevalue.length > 0 ? false : true} sx={{
+                backgroundColor: invitationcodevalue.length > 0 ? 'lightgray' : 'primary.main',
+                '&:hover': {
+                  backgroundColor: invitationcodevalue.length > 0 ? 'lightgray' : 'primary.dark',
+                },
+              }}>
+                Click to begin
+              </Button>
+
+
+            </div>
+          }
+
         </Box>
       </div>
       <AnimationComponent></AnimationComponent>

@@ -239,7 +239,7 @@ function Questions() {
             Back
           </Button>
           {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
-            <Button variant="contained"  onClick={handleNextQuestion} disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :true} sx={{
+            <Button variant="contained"  onClick={handleNextQuestion} disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :false} sx={{
               backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
               '&:hover': {
                 backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
@@ -251,7 +251,7 @@ function Questions() {
             <Button
               variant="contained"
               onClick={handleNextQuestion}
-              disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :true} sx={{
+              disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :false} sx={{
                 backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
                 '&:hover': {
                   backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
