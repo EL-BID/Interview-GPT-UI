@@ -10,22 +10,22 @@ const initialState: IInterviewState = {
   error: null,
 };
 
-export const fetchQuestions = createAsyncThunk<IInterview, { uuid: string }>(
-  "get/interview",
-  async ({ uuid }, thunkAPI) => {
-    try {
-      const options = {
-        endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/public/interview?Uuid=${uuid}`,
-        method: "GET",
-      };
-      const response = await callAPI(options);
-      console.log("response", response);
-      return response;
-    } catch (error) {
-      console.error("Error fetching interview data:", error);
-    }
+export const fetchQuestions = createAsyncThunk<
+  IInterview,
+  { uuid: string; invitationCode: string }
+>("get/interview", async ({ uuid, invitationCode }, thunkAPI) => {
+  try {
+    const options = {
+      endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/public/interview?Uuid=${uuid}&InvitationCode=${invitationCode}`,
+      method: "GET",
+    };
+    const response = await callAPI(options);
+    console.log("response", response);
+    return response;
+  } catch (error) {
+    console.error("Error fetching interview data:", error);
   }
-);
+});
 
 
 

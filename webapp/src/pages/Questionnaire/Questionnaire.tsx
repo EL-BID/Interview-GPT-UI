@@ -119,6 +119,8 @@ function Questions() {
       ...answers,
       [currentQuestionId]: currentAnswer,
     };
+
+    console.log("updatedAnswers", updatedAnswers);
     try {
       for (const questionId in updatedAnswers) {
         const responseText = updatedAnswers[questionId];
