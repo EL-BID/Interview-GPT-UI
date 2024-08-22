@@ -30,6 +30,9 @@
       }
   
       .summarycount { 
+        display: flex;
+        flex-direction: column;
+        text-align: center;
         font-weight: bold;
         font-size: 3rem;
         margin-right: 1rem;
