@@ -10,6 +10,7 @@ function DashboardAdmin() {
   const [interviews, setInterviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [updateTable, setUpdateTable] = useState(false);
   const accessToken = useAuthToken();
 
   const navigate = useNavigate();
@@ -23,20 +24,22 @@ function DashboardAdmin() {
           method: "GET",
         };
 
-        if (accessToken) {
+        if (accessToken || updateTable) {
           const response = await callAPI(options);
           console.log("response", response);
           setInterviews(response);
           setLoading(false);
+          setUpdateTable(false);
         }
       } catch (err) {
         console.error("Error getting interviews:", err);
+        setUpdateTable(false);
         //setError(err.text)
       }
     };
 
     fetchInterviews();
-  }, [accessToken]);
+  }, [accessToken, updateTable]);
 
   const createNewInterview = () => {
     navigate("/create-edit-interview");
@@ -73,7 +76,10 @@ function DashboardAdmin() {
         </div>
 
         {interviews.length > 0 ? (
-          <TableInterview interviews={interviews} />
+          <TableInterview
+            interviews={interviews}
+            setUpdateTable={setUpdateTable}
+          />
         ) : (
           <div>Loading interviews...</div>
         )}
