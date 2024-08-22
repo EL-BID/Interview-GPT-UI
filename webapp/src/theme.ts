@@ -103,6 +103,17 @@ export const lightTheme = createTheme({
                 },
             }
         },
+        MuiFab: {
+            styleOverrides: {
+                root: {
+                    background: 'white',
+                    color: '#27496b',
+                    '&:hover': {
+                        background: 'revert'
+                    },
+                },
+            }
+        },
         MuiButton: {
             styleOverrides: {
                 outlined: {

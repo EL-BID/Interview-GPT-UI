@@ -364,14 +364,7 @@ function TableInterview({ interviews }: TableInterviewProps) {
     [order, orderBy, page, rowsPerPage, interviews]
   );
 
-  const handleCopyInvitationLink = (
-    invitationCode: string,
-    interviewUuid: string
-  ) => {
-    const invitationLink = `http://localhost:3000/${interviewUuid}?invitationCode=${invitationCode}`;
-    navigator.clipboard.writeText(invitationLink);
-    console.log(`Copied to clipboard: ${invitationLink}`);
-  };
+ 
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -427,28 +420,11 @@ function TableInterview({ interviews }: TableInterviewProps) {
                     </TableCell>
                     <TableCell align="left">{row.CreatedBy}</TableCell>
                     <TableCell align="left">
-                      {row.InvitationsCodes.map((invite: any, i: number) => (
-                        <div
-                          key={i}
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            marginRight: "10px",
-                          }}
-                        >
-                          <span>{invite.email}</span>
-                          <Tooltip title="Copy invitation link">
-                            <IconButton
-                              onClick={() =>
-                                handleCopyInvitationLink(invite.code, row.Uuid)
-                              }
-                              size="small"
-                            >
-                              <ContentCopyIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-                        </div>
-                      ))}
+                    <Tooltip title={
+                      row.Invitations.map((e:any) => `${e.Email}, ` )}>
+                    <p>{`${row.Invitations[0].Email},...`}</p>
+                    </Tooltip>
+                  
                     </TableCell>
 
                     {/* <TableCell align="right">

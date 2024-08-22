@@ -8,7 +8,7 @@ import { useAuthToken } from "../../hooks/useAuthToken";
 
 function DashboardAdmin() {
   const [interviews, setInterviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const accessToken = useAuthToken();
 
@@ -24,10 +24,15 @@ function DashboardAdmin() {
         };
 
         if (accessToken) {
+          setLoading(true);
           const response = await callAPI(options);
-          console.log("response", response);
-          setInterviews(response);
-          setLoading(false);
+
+          if (response) {
+            setLoading(false);
+            console.log("response", response);
+            setInterviews(response);
+          }
+
         }
       } catch (err) {
         console.error("Error getting interviews:", err);
@@ -55,27 +60,25 @@ function DashboardAdmin() {
       <h2>Dashboard administrador</h2>
       <div className={styles.summary}>
         <div className={styles.summarygroup}>
+          
+        <div className={styles.summarycount}>
+            {interviews ? interviews.length : 0}
+            <Chip label={`Active`} variant="outlined" />
+          </div>
           <Button
             variant="contained"
             color="primary"
+            style={{margin: "25px 9px"}}
             onClick={createNewInterview}
           >
             + New interview
           </Button>
+    
         </div>
-        <div>
-          <div className={styles.summarycount}>
-            {interviews ? interviews.length : 0}
-          </div>
-          <div className={styles.statusbuttons}>
-            <Chip label={`Active`} variant="outlined" />
-          </div>
-        </div>
-
-        {interviews.length > 0 ? (
-          <TableInterview interviews={interviews} />
+        <br/>
+        {loading ? (<div>Loading interviews...</div>
         ) : (
-          <div>Loading interviews...</div>
+          <TableInterview interviews={interviews} />
         )}
       </div>
     </div>

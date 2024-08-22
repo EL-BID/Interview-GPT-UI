@@ -8,6 +8,13 @@ import {
   TextField,
   Typography,
   Button,
+  TableContainer,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Tooltip,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { IQuestion } from "../../models/IQuestion";
@@ -20,6 +27,8 @@ import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import { createData } from "../../utils/tableUtil";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -55,6 +64,7 @@ function CreateInterview() {
           const interview = response.find(
             (item: any) => item.Id.toString() === interviewId
           );
+          console.log('interview', interview)
 
           if (interview) {
             setInterviewName(interview.Title);
@@ -296,12 +306,21 @@ function CreateInterview() {
     });
   };
 
+
+  const handleCopyInvitationLink = (
+    invitationCode: string,
+    interviewUuid: string
+  ) => {
+    const invitationLink = `http://localhost:3000/${interviewUuid}?invitationCode=${invitationCode}`;
+    navigator.clipboard.writeText(invitationLink);
+    console.log(`Copied to clipboard: ${invitationLink}`);
+  };
+
   return (
     <div className={styles.container}>
       <div>
         <h2>{interviewId ? "Edit Interview" : "Create a new interview"}</h2>
       </div>
-
       <Box className={styles.formContainer}>
         <Typography variant="h6" className={styles.title}>
           Interview name
@@ -341,12 +360,13 @@ function CreateInterview() {
             Questions
           </Typography>
           <Fab
+            size="small"
             color="primary"
             aria-label="add"
-            className={styles.addButton}
+            sx={{ margin: '20px' }}
             onClick={handleAddQuestion}
           >
-            <AddIcon />
+            <AddIcon className={styles.addButton} />
           </Fab>
         </Box>
         {showQuestionField && (
@@ -422,7 +442,7 @@ function CreateInterview() {
             <Typography variant="h6" className={styles.title}>
               Invitation Emails
             </Typography>
-            <TextField
+              <TextField
               label="Emails (separated by commas)"
               variant="outlined"
               fullWidth
@@ -432,6 +452,53 @@ function CreateInterview() {
               onChange={(e) => setEmails(e.target.value)}
             />
           </Box>
+            <br/>
+            {interviewId ? 
+            <TableContainer component={Paper}>
+            <Table sx={{ minWidth: 650 }} aria-label="simple table">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Email</TableCell>
+                  <TableCell align="right">Status</TableCell>
+                  <TableCell align="right">Link</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {existingInvitations.map((invitation) => (
+                  <TableRow
+                    key={invitation.id}
+                    sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
+                  >
+                    <TableCell component="th" scope="row">
+                      {invitation.Email}
+                    </TableCell>
+                    <TableCell align="right">{invitation.InvitationStatus}</TableCell>
+                    <TableCell align="right">
+                  
+                          <Tooltip title="Copy invitation link">
+                            <IconButton
+                              onClick={() =>
+                                handleCopyInvitationLink(invitation.InvitationCode, interviewUuid || '')
+                              }
+                              size="small"
+                            >
+                              <ContentCopyIcon fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+       
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+            
+            
+            
+            
+            : null}
+          <br/>
+          <div style={{display: "flex", alignItems: "center",  width: "100%",   justifyContent: "center", marginBottom:"30px"}}>
           <Button
             variant="contained"
             color="primary"
@@ -439,6 +506,7 @@ function CreateInterview() {
           >
             Save
           </Button>
+          </div>
         </Box>
       </Box>
     </div>
