@@ -182,7 +182,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         XLSX.utils.book_append_sheet(workbook, worksheet, interview.Title);
       }
 
-      // Generar el archivo Excel y descargarlo
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",
         type: "array",
