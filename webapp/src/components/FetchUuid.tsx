@@ -16,7 +16,7 @@ const FetchUuid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
       dispatch(fetchQuestions({ uuid, invitationCode }));
       dispatch(setUuid(uuid));
     }
-  }, [uuid, dispatch]);
+  }, [uuid, invitationCode, dispatch]);
 
   return <>{children}</>;
 };

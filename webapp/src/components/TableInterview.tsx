@@ -19,6 +19,7 @@ import {
   Typography,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
+import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
@@ -27,6 +28,8 @@ import { format } from "date-fns";
 import { callAPI } from "../services/interview.service";
 import { useAuthToken } from "../hooks/useAuthToken";
 import { useNavigate } from "react-router-dom";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 import LinearProgress, {
   linearProgressClasses,
@@ -36,9 +39,10 @@ type Order = "asc" | "desc";
 
 interface TableInterviewProps {
   interviews: IInterviewItem[];
+  setUpdateTable: any;
 }
 
-function TableInterview({ interviews }: TableInterviewProps) {
+function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [order, setOrder] = React.useState<Order>("asc");
   const [orderBy, setOrderBy] = React.useState<keyof IInterviewItem>("Id");
   const [selected, setSelected] = React.useState<readonly number[]>([]);
@@ -100,12 +104,17 @@ function TableInterview({ interviews }: TableInterviewProps) {
                 <DeleteIcon />
               </IconButton>
             </Tooltip>
+            <Tooltip title="Download interview(s)">
+              <IconButton onClick={downloadInterview}>
+                <DownloadIcon />
+              </IconButton>
+            </Tooltip>
           </>
         ) : (
           numSelected > 1 && (
-            <Tooltip title="Delete">
-              <IconButton onClick={deleteInterview}>
-                <DeleteIcon />
+            <Tooltip title="Download interview(s)">
+              <IconButton onClick={downloadInterview}>
+                <DownloadIcon />
               </IconButton>
             </Tooltip>
           )
@@ -113,6 +122,86 @@ function TableInterview({ interviews }: TableInterviewProps) {
       </Toolbar>
     );
   }
+
+  const downloadInterview = () => {
+    const selectedInterviews = interviews.filter((interview) =>
+      selected.includes(interview.Id)
+    );
+  
+    if (selectedInterviews.length === 0) {
+      console.error("No interviews selected for download");
+      return;
+    }
+
+    try {
+      const csvData = [];
+
+      for (const interview of selectedInterviews) {
+        console.log("interview", interview);
+        for (const invitation of interview.Invitations || []) {
+          for (const question of interview.Questions || []) {
+            const response = invitation.Responses?.find(
+              (resp) => resp.InterviewQuestionId === question.Id
+            );
+            const result = invitation.Results?.[0];
+
+            csvData.push({
+              InterviewId: interview.Id,
+              Title: interview.Title,
+              Description: interview.Description,
+              CreatedAt: interview.CreatedAt,
+              Prompt: interview.Prompt,
+              Model: interview.Model,
+              Uuid: interview.Uuid,
+              Status: interview.Status,
+              Email: invitation.Email,
+              Question: question.QuestionText,
+              Response: response ? response.ResponseText : "",
+              ResultAi: result ? result.ResultAi : "",
+              ResultUser: result ? result.ResultUser : "",
+              ResultCreatedAt: result ? result.CreatedAt : "",
+              ResultUpdatedAt: result ? result.UpdatedAt : "",
+            });
+          }
+        }
+      }
+
+      const csvHeaders = [
+        "InterviewId",
+        "Title",
+        "Description",
+        "CreatedAt",
+        "Prompt",
+        "Model",
+        "Uuid",
+        "Status",
+        "Email",
+        "Question",
+        "Response",
+        "ResultAi",
+        "ResultUser",
+        "ResultCreatedAt",
+        "ResultUpdatedAt",
+      ];
+
+      const worksheet = XLSX.utils.json_to_sheet(csvData, {
+        header: csvHeaders,
+      });
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Interviews");
+
+      const excelBuffer = XLSX.write(workbook, {
+        bookType: "xlsx",
+        type: "array",
+      });
+      const blob = new Blob([excelBuffer], {
+        type: "application/octet-stream",
+      });
+      saveAs(blob, `interviews_${new Date().toISOString()}.xlsx`);
+    } catch (error) {
+      console.error("Error generating Excel file:", error);
+    }
+  };
 
   const deleteInterview = async () => {
     if (!selectedUuid) {
@@ -230,6 +319,8 @@ function TableInterview({ interviews }: TableInterviewProps) {
         console.log(
           `Interview ${interview.Title} and all related data deleted successfully`
         );
+
+        setUpdateTable(true);
 
         navigate("/my-dashboard");
       } catch (error) {
