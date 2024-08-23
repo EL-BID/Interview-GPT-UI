@@ -127,60 +127,68 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     const selectedInterviews = interviews.filter((interview) =>
       selected.includes(interview.Id)
     );
-
+  
     if (selectedInterviews.length === 0) {
       console.error("No interviews selected for download");
       return;
     }
 
     try {
-      const workbook = XLSX.utils.book_new();
+      const csvData = [];
 
       for (const interview of selectedInterviews) {
-        const sheetData: any[] = [];
-
-        sheetData.push(["Interview Information"]);
-        sheetData.push(["Id", interview.Id]);
-        sheetData.push(["Title", interview.Title]);
-        sheetData.push(["Description", interview.Description]);
-        sheetData.push(["CreatedAt", interview.CreatedAt]);
-        sheetData.push(["Prompt", interview.Prompt]);
-        sheetData.push(["Model", interview.Model]);
-        sheetData.push(["Uuid", interview.Uuid]);
-        sheetData.push(["Status", interview.Status]);
-        sheetData.push([]);
-
-        sheetData.push(["Email", "Question", "Response"]);
-
+        console.log("interview", interview);
         for (const invitation of interview.Invitations || []) {
-          for (const response of invitation.Responses || []) {
-            const question = interview.Questions?.find(
-              (q) => q.Id === response.InterviewQuestionId
+          for (const question of interview.Questions || []) {
+            const response = invitation.Responses?.find(
+              (resp) => resp.InterviewQuestionId === question.Id
             );
+            const result = invitation.Results?.[0];
 
-            if (question) {
-              sheetData.push([
-                invitation.Email,
-                question.QuestionText,
-                response.ResponseText,
-              ]);
-            }
+            csvData.push({
+              InterviewId: interview.Id,
+              Title: interview.Title,
+              Description: interview.Description,
+              CreatedAt: interview.CreatedAt,
+              Prompt: interview.Prompt,
+              Model: interview.Model,
+              Uuid: interview.Uuid,
+              Status: interview.Status,
+              Email: invitation.Email,
+              Question: question.QuestionText,
+              Response: response ? response.ResponseText : "",
+              ResultAi: result ? result.ResultAi : "",
+              ResultUser: result ? result.ResultUser : "",
+              ResultCreatedAt: result ? result.CreatedAt : "",
+              ResultUpdatedAt: result ? result.UpdatedAt : "",
+            });
           }
-
-          sheetData.push([]);
-          sheetData.push(["Results"]);
-          for (const result of invitation.Results || []) {
-            sheetData.push(["Result User", result.ResultUser]);
-            sheetData.push(["Result AI", result.ResultAi]);
-            sheetData.push(["Result CreatedAt", result.CreatedAt]);
-            sheetData.push(["Result UpdatedAt", result.UpdatedAt]);
-          }
-          sheetData.push([]);
         }
-
-        const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
-        XLSX.utils.book_append_sheet(workbook, worksheet, interview.Title);
       }
+
+      const csvHeaders = [
+        "InterviewId",
+        "Title",
+        "Description",
+        "CreatedAt",
+        "Prompt",
+        "Model",
+        "Uuid",
+        "Status",
+        "Email",
+        "Question",
+        "Response",
+        "ResultAi",
+        "ResultUser",
+        "ResultCreatedAt",
+        "ResultUpdatedAt",
+      ];
+
+      const worksheet = XLSX.utils.json_to_sheet(csvData, {
+        header: csvHeaders,
+      });
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Interviews");
 
       const excelBuffer = XLSX.write(workbook, {
         bookType: "xlsx",

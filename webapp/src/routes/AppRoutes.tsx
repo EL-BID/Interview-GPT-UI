@@ -1,8 +1,7 @@
 // src/routes/AppRoutes.tsx
 
 import React from 'react';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { useIsAuthenticated } from "@azure/msal-react";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "../pages/Home/Home";
 import Questions from "../pages/Questionnaire/Questionnaire";
 import Result from "../pages/Result/Result";
@@ -27,7 +26,6 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
   darkMode,
   setDarkMode,
 }) => {
-  const isAuthenticated = useIsAuthenticated();
   return (
     <Router>
       <UpperBar
