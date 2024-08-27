@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { IQuestion } from "../../models/IQuestion";
-import { Box, Button, TextField } from "@mui/material";
+import { Box, Button, IconButton, TextField } from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -178,6 +178,17 @@ function Questions() {
     navigate(-1);
   };
 
+  const handleSpeak = (text:string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang="es-419"
+      window.speechSynthesis.speak(utterance);
+      return null
+    } else {
+      alert('Lo siento, tu navegador no soporta esta característica.');
+    }
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
@@ -188,7 +199,10 @@ function Questions() {
           </p>
           <h2>
             {data?.Questions[currentQuestionIndex].QuestionText}{" "}
+            <IconButton onClick={()=>handleSpeak(data?.Questions[currentQuestionIndex].QuestionText || '')}>
             <HeadphonesOutlinedIcon />{" "}
+            </IconButton> 
+          
           </h2>
           <p>Write or use the microphone to answer</p>
           <Button
