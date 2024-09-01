@@ -178,7 +178,7 @@ function CreateInterview() {
       for (const email of emailList) {
         if (!existingEmails.includes(email)) {
           const invitationData = {
-            InvitationStatus: "sent",
+            InvitationStatus: "pending",
             InterviewId: interviewId,
             Email: email,
           };
@@ -193,7 +193,13 @@ function CreateInterview() {
           const response = await callAPI(options);
           const invitationCode = response.InvitationCode;
           console.log("Added new invitation:", response);
-          const link = `http://localhost:3000/${Uuid}?invitationCode=${invitationCode}`;
+          const link = `${window.location.origin}/${Uuid}?invitationCode=${invitationCode}`;
+
+          const mailtoLink = `mailto:${email}?subject=Invitation to participate in a new Interview&body=You have been invited to participate in an interview. Please use the following link to start: ${link}`;
+          console.log("mailtoLink", mailtoLink);
+
+          window.location.href = mailtoLink;
+
           console.log("Generated invitation link:", link);
         }
       }

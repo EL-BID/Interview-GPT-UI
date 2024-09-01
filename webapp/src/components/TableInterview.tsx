@@ -13,12 +13,15 @@ import {
   TableCell,
   TableContainer,
   TablePagination,
+  CircularProgress,
   TableRow,
   Toolbar,
   Tooltip,
   Typography,
+  Modal,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
+import AssistantIcon from "@mui/icons-material/Assistant";
 import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -30,6 +33,7 @@ import { useAuthToken } from "../hooks/useAuthToken";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
+import { generateInterviewGPT } from "../services/interview.service";
 
 import LinearProgress, {
   linearProgressClasses,
@@ -49,6 +53,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [page, setPage] = React.useState(0);
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [selectedUuid, setSelectedUuid] = React.useState<string | null>(null);
+  const [response, setResponse] = React.useState<string | null>(null);
+  const [loader, setLoader] = React.useState<boolean>(false);
+  const [modalOpen, setModalOpen] = React.useState(false);
   const [selectedInterviewId, setSelectedInterviewId] = React.useState<
     number | null
   >(null);
@@ -66,6 +73,33 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     const handleEdit = () => {
       if (selectedInterviewId) {
         navigate(`/create-edit-interview?interviewId=${selectedInterviewId}`);
+      }
+    };
+
+    const handleGenerateResponsesSummary = async () => {
+      if (selectedInterviewId) {
+        const interview = interviews.find(
+          (interview) => interview.Id === selectedInterviewId
+        );
+        if (interview) {
+          let promptText = "";
+          interview.Invitations!.forEach((invitation) => {
+            invitation.Responses.forEach((response) => {
+              const question = interview.Questions!.find(
+                (q) => q.Id === response.InterviewQuestionId
+              );
+              if (question) {
+                promptText += `Generate a summary report based on the following questions and answers:\n\nQuestion: ${question.QuestionText}\nAnswer: ${response.ResponseText}\n\n`;
+              }
+            });
+          });
+
+          setLoader(true);
+          setResponse("");
+          handleOpenModal();
+
+          await generateInterviewGPT(promptText, setResponse, setLoader);
+        }
       }
     };
 
@@ -109,6 +143,11 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 <DownloadIcon />
               </IconButton>
             </Tooltip>
+            <Tooltip title="Generate summary of user responses">
+              <IconButton onClick={handleGenerateResponsesSummary}>
+                <AssistantIcon />
+              </IconButton>
+            </Tooltip>
           </>
         ) : (
           numSelected > 1 && (
@@ -127,7 +166,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     const selectedInterviews = interviews.filter((interview) =>
       selected.includes(interview.Id)
     );
-  
+
     if (selectedInterviews.length === 0) {
       console.error("No interviews selected for download");
       return;
@@ -455,7 +494,8 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     [order, orderBy, page, rowsPerPage, interviews]
   );
 
- 
+  const handleOpenModal = () => setModalOpen(true);
+  const handleCloseModal = () => setModalOpen(false);
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -511,11 +551,11 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                     </TableCell>
                     <TableCell align="left">{row.CreatedBy}</TableCell>
                     <TableCell align="left">
-                    <Tooltip title={
-                      row.Invitations.map((e:any) => `${e.Email}, ` )}>
-                    <p>{`${row.Invitations[0].Email},...`}</p>
-                    </Tooltip>
-                  
+                      <Tooltip
+                        title={row.Invitations.map((e: any) => `${e.Email}, `)}
+                      >
+                        <p>{`${row.Invitations[0].Email},...`}</p>
+                      </Tooltip>
                     </TableCell>
 
                     {/* <TableCell align="right">
@@ -549,6 +589,41 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
+      <Modal
+        open={modalOpen}
+        onClose={handleCloseModal}
+        aria-labelledby="modal-response-title"
+        aria-describedby="modal-response-description"
+      >
+        <Box
+          sx={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            width: 800,
+            bgcolor: "background.paper",
+            border: "2px solid #000",
+            boxShadow: 24,
+            p: 4,
+          }}
+        >
+          {loader ? (
+            <Box sx={{ display: "flex", justifyContent: "center" }}>
+              <CircularProgress />
+            </Box>
+          ) : (
+            <>
+              <Typography id="modal-response-title" variant="h6" component="h2">
+                Interview Summary Report
+              </Typography>
+              <Typography id="modal-response-description" sx={{ mt: 2 }}>
+                {response}
+              </Typography>
+            </>
+          )}
+        </Box>
+      </Modal>
     </Box>
   );
 }
