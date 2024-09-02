@@ -83,7 +83,7 @@ function UpperBar(props: IUpperBar) {
             onClick={handleDrawerOpen}
             sx={{ marginRight: "20px" }}
           >
-            <MenuIcon />
+            {uuid && <MenuIcon />}
           </IconButton>
           <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
             <a
@@ -93,12 +93,11 @@ function UpperBar(props: IUpperBar) {
               Interview GPT
             </a>
           </Typography>
-          <ToggleButtonDark
+          {/* <ToggleButtonDark
             darkMode={darkMode}
             handleThemeChange={handleDarkMode}
-          />
-
-          <SignOutButton />
+          /> */}
+          {!uuid && <SignOutButton />}
         </Toolbar>
       </AppBar>
 

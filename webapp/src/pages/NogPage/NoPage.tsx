@@ -2,24 +2,20 @@ import { Box, Button } from '@mui/material';
 import React from 'react'
 import { useNavigate } from 'react-router-dom';
 import styles from "./NoPage.module.scss";
-import AnimationComponent from '../../components/AnimationComponent/AnimationComponent';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store/store';
+import AnimationComponent from "../../components/AnimationComponent/AnimationComponent";
 
-function Home() {
-
+function NotPage() {
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div className={styles.textWithBlur}>
-        <h1>Welcome</h1>
-        <p>This questionnaire plays a strategic rol in accurate process to gather data on real time</p>
-        <p>Page not found :{')'}</p>
+          <h1>Interview GPT</h1>
+          <p>Page not found :{")"}</p>
         </div>
       </div>
       <AnimationComponent></AnimationComponent>
     </div>
-  )
+  );
 }
 
-export default Home
+export default NotPage;

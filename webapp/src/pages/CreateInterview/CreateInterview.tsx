@@ -195,7 +195,7 @@ function CreateInterview() {
           console.log("Added new invitation:", response);
           const link = `${window.location.origin}/${Uuid}?invitationCode=${invitationCode}`;
 
-          const mailtoLink = `mailto:${email}?subject=Invitation to participate in a new Interview&body=You have been invited to participate in an interview. Please use the following link to start: ${link}`;
+          const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hello%20Dear%20User,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
           console.log("mailtoLink", mailtoLink);
 
           window.location.href = mailtoLink;

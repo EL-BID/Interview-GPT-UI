@@ -14,6 +14,7 @@ import NoPage from "../pages/NogPage/NoPage";
 import DashboardAdmin from "../pages/Dashboard/DashboardAdmin";
 import Login from "../pages/Login/Login";
 import CreateInterview from "../pages/CreateInterview/CreateInterview";
+import NotFound from "../pages/NogPage/NoPage";
 
 interface AppRoutesProps {
   hideQuestions: boolean;
@@ -44,6 +45,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                 <Route path="introduction" element={<PreQuestionnaire />} />
                 <Route path="questions/:questionId" element={<Questions />} />
                 <Route path="result" element={<Result />} />
+                <Route path="notfound" element={<NotFound />} />
               </Routes>
             </FetchUuid>
           }
@@ -53,6 +55,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
           <Route path="my-dashboard" element={<DashboardAdmin />} />
           <Route path="create-edit-interview" element={<CreateInterview />} />
         </Route>
+        <Route path="notfound" element={<NotFound />} />
       </Routes>
       <BottomBar />
     </Router>
