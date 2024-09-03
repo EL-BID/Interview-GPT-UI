@@ -8,7 +8,6 @@ const msalConfig = {
     redirectUri: "http://localhost:3000",
   },
   cache: {
-    cacheLocation: "localStorage",
     storeAuthStateInCookie: true,
   },
 };

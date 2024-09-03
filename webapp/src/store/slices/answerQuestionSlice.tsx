@@ -4,24 +4,25 @@ import { loadState, saveState } from '../../utils/localstorage';
 
 
 
-const initialState: IAnswer = loadState('questionAnswer') || {
-    answers: {},
+const initialState: IAnswer = {
+  answers: {},
 };
 
-
 const answerQuestionSlice = createSlice({
-    name: 'interview',
-    initialState,
-    reducers: {
-        saveAnswer: (state, action: PayloadAction<{ questionId: number, answer: string }>) => {
-            const { questionId, answer } = action.payload
-            state.answers[questionId] = answer
+  name: "interview",
+  initialState,
+  reducers: {
+    saveAnswer: (
+      state,
+      action: PayloadAction<{ questionId: number; answer: string }>
+    ) => {
+      const { questionId, answer } = action.payload;
+      state.answers[questionId] = answer;
 
-            saveState('questionAnswer', state)
-        }
-    }
-
-})
+      //saveState('questionAnswer', state)
+    },
+  },
+});
 
 
 export const { saveAnswer } = answerQuestionSlice.actions
