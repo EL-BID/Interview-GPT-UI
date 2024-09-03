@@ -5,9 +5,10 @@ import styles from "./NoPage.module.scss";
 import AnimationComponent from '../../components/AnimationComponent/AnimationComponent';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '../../store/store';
+import { useTranslation } from "react-i18next";
 
 function Home() {
-
+  const { t } = useTranslation();
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>

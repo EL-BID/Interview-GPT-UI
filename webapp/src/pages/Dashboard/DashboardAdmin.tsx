@@ -5,6 +5,7 @@ import { Button, Chip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
+import { useTranslation } from "react-i18next";
 
 function DashboardAdmin() {
   const [interviews, setInterviews] = useState([]);
@@ -14,7 +15,7 @@ function DashboardAdmin() {
   const accessToken = useAuthToken();
 
   const navigate = useNavigate();
-
+  const { t } = useTranslation();
   useEffect(() => {
     const fetchInterviews = async () => {
       try {
@@ -56,13 +57,13 @@ function DashboardAdmin() {
 
   return (
     <div className={styles.container}>
-      <h2>Dashboard administrador</h2>
+      <h2>{t("general.admin.Dashboard")}</h2>
       <div className={styles.summary}>
         <div className={styles.summarygroup}>
           
         <div className={styles.summarycount}>
             {interviews ? interviews.length : 0}
-            <Chip label={`Active`} variant="outlined" />
+            <Chip label={t("general.admin.active")}variant="outlined" />
           </div>
           <Button
             variant="contained"
@@ -70,12 +71,12 @@ function DashboardAdmin() {
             style={{margin: "25px 9px"}}
             onClick={createNewInterview}
           >
-            + New interview
+              {t("general.admin.newIntervieplus")}
           </Button>
     
         </div>
         <br/>
-        {loading ? (<div>Loading interviews...</div>
+        {loading ? (<div>{t("general.admin.loading")}</div>
         ) : (
           <TableInterview interviews={interviews} setUpdateTable={setUpdateTable}/>
         )}

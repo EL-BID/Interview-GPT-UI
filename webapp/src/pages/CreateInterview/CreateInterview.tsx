@@ -29,6 +29,7 @@ import { useAuthToken } from "../../hooks/useAuthToken";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { createData } from "../../utils/tableUtil";
+import { useTranslation } from "react-i18next";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -50,6 +51,7 @@ function CreateInterview() {
   const interviewId = searchParams.get("interviewId");
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
+  const { t } = useTranslation();
   useEffect(() => {
     const fetchInterviews = async () => {
       if (interviewId) {
@@ -319,14 +321,14 @@ function CreateInterview() {
   return (
     <div className={styles.container}>
       <div>
-        <h2>{interviewId ? "Edit Interview" : "Create a new interview"}</h2>
+        <h2>{interviewId ? t("general.admin.editTitle") : t("general.admin.CreateTitle")}</h2>
       </div>
       <Box className={styles.formContainer}>
         <Typography variant="h6" className={styles.title}>
-          Interview name
+        {t("general.admin.interviewname")}
         </Typography>
         <TextField
-          label="Interview Name"
+          label={t("general.admin.interviewname")}
           variant="standard"
           fullWidth
           margin="normal"
@@ -335,7 +337,7 @@ function CreateInterview() {
           onChange={(e) => setInterviewName(e.target.value)}
         />
         <TextField
-          label="Description"
+          label={t("general.admin.description")}
           variant="standard"
           fullWidth
           margin="normal"
@@ -357,7 +359,7 @@ function CreateInterview() {
 
         <Box className={styles.questionContainer}>
           <Typography variant="h6" className={styles.title}>
-            Questions
+          {t("general.admin.questions")}
           </Typography>
           <Fab
             size="small"
@@ -440,10 +442,10 @@ function CreateInterview() {
             ))}
           <Box className={styles.questionContainer}>
             <Typography variant="h6" className={styles.title}>
-              Invitation Emails
+            {t("general.admin.invitationEmail")}
             </Typography>
               <TextField
-              label="Emails (separated by commas)"
+              label= {t("general.admin.emailseparate")}
               variant="outlined"
               fullWidth
               margin="normal"
@@ -459,7 +461,7 @@ function CreateInterview() {
               <TableHead>
                 <TableRow>
                   <TableCell>Email</TableCell>
-                  <TableCell align="right">Status</TableCell>
+                  <TableCell align="right"> {t("general.admin.status")}</TableCell>
                   <TableCell align="right">Link</TableCell>
                 </TableRow>
               </TableHead>
@@ -504,7 +506,7 @@ function CreateInterview() {
             color="primary"
             onClick={handleSaveInterview}
           >
-            Save
+            {t("general.admin.save")}
           </Button>
           </div>
         </Box>

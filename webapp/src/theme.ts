@@ -95,6 +95,15 @@ export const lightTheme = createTheme({
     },
 
     components: {
+        MuiSelect: {
+            styleOverrides: {
+                root: {
+                    // Customize the root styles of MuiSelect
+                    color: '#27496b !important', // Text color
+                    padding: '2px !important'
+                  },
+            }
+        },
         MuiAppBar: {
             styleOverrides: {
                 root: {
