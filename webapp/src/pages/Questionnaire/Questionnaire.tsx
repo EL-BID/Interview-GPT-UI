@@ -215,7 +215,7 @@ function Questions() {
               if (!listening)
                 SpeechRecognition.startListening({
                   continuous: true,
-                  language: "en",
+                  language: "es-CO",
                 });
               else SpeechRecognition.stopListening();
             }}
