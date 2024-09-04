@@ -35,6 +35,7 @@ import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { generateInterviewGPT } from "../services/interview.service";
 import { useTranslation } from "react-i18next";
+import TextConverter from "../utils/TextConverter";
 
 import LinearProgress, {
   linearProgressClasses,
@@ -582,7 +583,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           </Table>
         </TableContainer>
         <TablePagination
-          labelRowsPerPage={t("general.admin.rowpp")} 
+          labelRowsPerPage={t("general.admin.rowpp")}
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
           count={interviews.length}
@@ -621,7 +622,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 Interview Summary Report
               </Typography>
               <Typography id="modal-response-description" sx={{ mt: 2 }}>
-                {response}
+                <TextConverter text={response} />
               </Typography>
             </>
           )}
