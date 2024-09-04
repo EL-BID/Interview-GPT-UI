@@ -9,7 +9,7 @@ const SignOutButton: React.FC = () => {
 
   const handleLogout = () => {
     instance.logoutRedirect({
-      postLogoutRedirectUri: "http://localhost:3000",
+      postLogoutRedirectUri: `${window.location.origin}`,
     });
   };
 

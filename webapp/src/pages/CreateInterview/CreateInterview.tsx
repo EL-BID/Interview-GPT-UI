@@ -319,7 +319,7 @@ function CreateInterview() {
     invitationCode: string,
     interviewUuid: string
   ) => {
-    const invitationLink = `http://localhost:3000/${interviewUuid}?invitationCode=${invitationCode}`;
+    const invitationLink = `${window.location.origin}/${interviewUuid}?invitationCode=${invitationCode}`;
     navigator.clipboard.writeText(invitationLink);
     console.log(`Copied to clipboard: ${invitationLink}`);
   };

@@ -5,7 +5,7 @@ const msalConfig = {
     clientId: "a35a2ad6-bf73-40d6-b9ed-9c0e23e0c0cb",
     authority:
       "https://login.microsoftonline.com/c2c095a8-a041-4c30-93db-8f6b6c07e3df",
-    redirectUri: "http://localhost:3000",
+    redirectUri: `${window.location.origin}`,
   },
   cache: {
     storeAuthStateInCookie: true,
