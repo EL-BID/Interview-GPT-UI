@@ -555,9 +555,15 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                     <TableCell align="left">{row.CreatedBy}</TableCell>
                     <TableCell align="left">
                       <Tooltip
-                        title={row.Invitations.map((e: any) => `${e.Email}, `)}
+                        title={row.Invitations.map((e: any) =>
+                          e.Email ? `${e.Email}, ` : ""
+                        )}
                       >
-                        <p>{`${row.Invitations[0].Email},...`}</p>
+                        <p>
+                          {row.Invitations.length > 0
+                            ? `${row.Invitations[0].Email},...`
+                            : ""}
+                        </p>
                       </Tooltip>
                     </TableCell>
 
