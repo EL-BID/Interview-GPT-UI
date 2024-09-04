@@ -6,6 +6,7 @@ import AnimationComponent from "../../components/AnimationComponent/AnimationCom
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { callAPI } from "../../services/interview.service";
+import { useTranslation } from "react-i18next";
 
 function Home() {
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ function Home() {
 
   const [invitationcodevalue, setInvitationcodevalue] = useState<string>('')
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false)
-
+  const { t } = useTranslation();
   const startInterview = () => {
     if (invitationCode === null) {
       navigate(`/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
@@ -35,10 +36,9 @@ function Home() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div className={styles.textWithBlur}>
-          <h1>Welcome</h1>
+          <h1> {t("general.welcome")}</h1>
           <p>
-            This questionnaire plays a strategic rol in accurate process to
-            gather data on real time
+          {t("general.welcomemessage")}
           </p>
         </div>
         <Snackbar
@@ -56,7 +56,7 @@ function Home() {
         >
           {invitationCode ?
             <Button variant="contained" color="primary" onClick={startInterview}>
-              Click to begin
+                {t("general.buttontobegin")}
             </Button>
             :
             <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -82,7 +82,7 @@ function Home() {
                   backgroundColor: invitationcodevalue.length > 0 ? 'lightgray' : 'primary.dark',
                 },
               }}>
-                Click to begin
+                 {t("general.buttontobegin")}
               </Button>
 
 

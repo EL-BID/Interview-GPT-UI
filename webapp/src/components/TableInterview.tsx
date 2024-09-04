@@ -34,6 +34,7 @@ import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { generateInterviewGPT } from "../services/interview.service";
+import { useTranslation } from "react-i18next";
 
 import LinearProgress, {
   linearProgressClasses,
@@ -63,6 +64,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
+  const { t } = useTranslation();
   interface EnhancedTableToolbarProps {
     numSelected: number;
   }
@@ -117,7 +119,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             variant="subtitle1"
             component="div"
           >
-            {numSelected} selected
+            {numSelected} {t("general.admin.selected")}
           </Typography>
         ) : (
           <Typography
@@ -580,6 +582,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           </Table>
         </TableContainer>
         <TablePagination
+          labelRowsPerPage={t("general.admin.rowpp")} 
           rowsPerPageOptions={[5, 10, 25]}
           component="div"
           count={interviews.length}

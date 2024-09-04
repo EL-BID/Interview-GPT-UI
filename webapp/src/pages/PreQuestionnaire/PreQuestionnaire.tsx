@@ -6,6 +6,7 @@ import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
 import KeyboardVoiceOutlinedIcon from "@mui/icons-material/KeyboardVoiceOutlined";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { useTranslation } from "react-i18next";
 
 function PreQuestionnaire() {
   const navigate = useNavigate();
@@ -13,7 +14,7 @@ function PreQuestionnaire() {
   const invitationCode = searchParams.get("invitationCode");
 
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
-
+  const { t } = useTranslation();
   const goBack = () => {
     navigate(-1);
   };
@@ -25,13 +26,9 @@ function PreQuestionnaire() {
   return (
     <div className={styles.container}>
       <div className={styles.container_center}>
-        <h2>Instructions</h2>
+        <h2> {t("general.instrucc")} </h2>
         <p>
-          Thank you for taking the time to fill out our questionnaire. Rest
-          assured, your data will not be stored; it will only be used to help us
-          structure the information from the responses. You can listen to the
-          questions by clicking <HeadphonesOutlinedIcon /> , and you will be
-          able to record your answers <KeyboardVoiceOutlinedIcon /> .
+          {t("general.instruccTextThank1")} <HeadphonesOutlinedIcon /> {t("general.instruccTextThank2")} <KeyboardVoiceOutlinedIcon /> .
         </p>
         <Box
           sx={{
@@ -45,10 +42,10 @@ function PreQuestionnaire() {
             variant="outlined"
             onClick={goBack}
           >
-            Back
+            {t("general.back")}
           </Button>
           <Button variant="contained" onClick={startInterview}>
-            Next
+            {t("general.next")}
           </Button>
         </Box>
       </div>

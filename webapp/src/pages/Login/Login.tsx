@@ -9,11 +9,12 @@ import {
 } from "@azure/msal-react";
 import { useMsal } from "@azure/msal-react";
 import { loginRequest } from "../../authConfig";
+import { useTranslation } from "react-i18next";
 
 function Login() {
   const navigate = useNavigate();
   const { instance } = useMsal();
-
+  const { t } = useTranslation();
   function handleLogin() {
     instance
       .loginPopup(loginRequest)
@@ -30,11 +31,8 @@ function Login() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div className={styles.textWithBlur}>
-          <h1>Admin Login</h1>
-          <p>
-            This questionnaire plays a strategic rol in accurate process to
-            gather data on real time
-          </p>
+          <h1>{t("general.admin.login")}</h1>
+          <p>{t("general.welcomemessage")}</p>
         </div>
         <Box
           sx={{
@@ -44,7 +42,7 @@ function Login() {
           }}
         >
           <Button variant="contained" color="primary" onClick={handleLogin}>
-            Authenticate
+          {t("general.admin.Authenticat")}
           </Button>
         </Box>
       </div>

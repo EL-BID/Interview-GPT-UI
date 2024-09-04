@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
 import confeti from '../../assets/confeti.png'
+import { useTranslation } from "react-i18next";
 
 function Result() {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ function Result() {
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
-
+  const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const responseAI = useSelector((state: RootState) => state.interviewResult.responseText);
 
@@ -125,14 +126,14 @@ function Result() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         {messageError ? <Alert severity="warning" onClose={() => setMessageError(false)}>
-        Invalid Invitation code 
-      </Alert> : null}
+        {t("general.invalid")}
+        </Alert> : null}
 
-        {congratulations ? <> <h1>You are done!</h1> <img src={confeti} alt="My Image Description" style={{ width: '5%', height: 'auto' }} ></img></> :
+        {congratulations ? <> <h1>{t("general.done")}</h1> <img src={confeti} alt="My Image Description" style={{ width: '5%', height: 'auto' }} ></img></> :
           (
             <>
-              <h1>You are done!</h1>
-              <p>Everything is set for download</p>
+              <h1> {t("general.done")}</h1>
+              <p>{t("general.setdownload")}</p>
               {showLoader ?
                 (<Box sx={{ display: "flex", marginBottom: 5 }}>
                   <CircularProgress />
@@ -159,18 +160,18 @@ function Result() {
                   variant="outlined"
                   onClick={goBack}
                 >
-                  Back
+                  {t("general.back")}
                 </Button>
                 <Button
                   variant="contained"
                   sx={{ display: "flex", justifyContent: "center" }}
                   onClick={regenerateResponse}
                 >
-                  Regenerate
+                  {t("general.regenerate")}
                   <AutorenewIcon sx={{ marginLeft: 0.5 }} />
                 </Button>
                 <Button variant="contained" onClick={sendInterview}>
-                  Submit
+                  {t("general.submit")}
                 </Button>
               </Box>
             </>

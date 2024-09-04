@@ -3,47 +3,11 @@ import { Box, Checkbox, TableCell, TableHead, TableRow, TableSortLabel } from '@
 import { visuallyHidden } from '@mui/utils';
 import { HeadTable, IInterviewItem } from '../models/IInterviewTable';
 
+import { useTranslation } from "react-i18next";
 
 
 
-const headCells: readonly HeadTable[] = [
-  {
-    id: "Title",
-    numeric: false,
-    disablePadding: false,
-    label: "Title",
-  },
-  {
-    id: "Description",
-    numeric: false,
-    disablePadding: true,
-    label: "Description",
-  },
-  {
-    id: "Status",
-    numeric: false,
-    disablePadding: false,
-    label: "Status",
-  },
-  {
-    id: "CreatedAt",
-    numeric: false,
-    disablePadding: false,
-    label: "CreatedAt",
-  },
-  {
-    id: "CreatedBy",
-    numeric: false,
-    disablePadding: false,
-    label: "CreatedBy",
-  },
-  {
-    id: "InvitationEmails",
-    numeric: false,
-    disablePadding: false,
-    label: "InvitationEmails",
-  },
-];
+
 
 function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
   if (b[orderBy] < a[orderBy]) {
@@ -78,11 +42,52 @@ function HeadTableComponent(props: EnhancedTableProps) {
     rowCount,
     onRequestSort,
   } = props;
+
+  const { t } = useTranslation();
   const createSortHandler =
     (property: any) => (event: React.MouseEvent<unknown>) => {
       onRequestSort(event, property);
     };
-
+    
+    
+const headCells: readonly HeadTable[] = [
+  {
+    id: "Title",
+    numeric: false,
+    disablePadding: false,
+    label: t("general.admin.title"),
+  },
+  {
+    id: "Description",
+    numeric: false,
+    disablePadding: true,
+    label:  t("general.admin.description"),
+  },
+  {
+    id: "Status",
+    numeric: false,
+    disablePadding: false,
+    label:  t("general.admin.status"),
+  },
+  {
+    id: "CreatedAt",
+    numeric: false,
+    disablePadding: false,
+    label:  t("general.admin.CreatedAt"),
+  },
+  {
+    id: "CreatedBy",
+    numeric: false,
+    disablePadding: false,
+    label:  t("general.admin.CreatedBy"),
+  },
+  {
+    id: "InvitationEmails",
+    numeric: false,
+    disablePadding: false,
+    label:  t("general.admin.invitationEmail"),
+  },
+];
   return (
     <TableHead>
       <TableRow>

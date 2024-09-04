@@ -19,6 +19,8 @@ import SpeechRecognition, {
 import { fetchQuestions } from "../../store/slices/questionsSlice";
 import { IInterviewState } from "../../models/IInterviewState";
 import { callAPI } from "../../services/interview.service";
+import { useTranslation } from "react-i18next";
+
 
 function Questions() {
   const navigate = useNavigate();
@@ -27,7 +29,7 @@ function Questions() {
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
-
+  const { t } = useTranslation();
   const {
     transcript,
     listening,
@@ -158,8 +160,7 @@ function Questions() {
 
     if (currentQuestionIndex < (data?.Questions.length || 0) - 1) {
       navigate(
-        `/${uuid}/questions/${
-          currentQuestionIndex + 2
+        `/${uuid}/questions/${currentQuestionIndex + 2
         }?invitationCode=${invitationCode}`
       );
     } else {
@@ -178,10 +179,10 @@ function Questions() {
     navigate(-1);
   };
 
-  const handleSpeak = (text:string) => {
+  const handleSpeak = (text: string) => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang="es-419"
+      utterance.lang = "es-419"
       window.speechSynthesis.speak(utterance);
       return null
     } else {
@@ -194,17 +195,17 @@ function Questions() {
       <div className={styles.container_center}>
         <div style={{ marginBottom: "40px" }}>
           <p>
-            Question {currentQuestionIndex + 1}
+            {t("general.question")} {currentQuestionIndex + 1}
             {/* {data?.Questions[currentQuestionIndex].Id} */}
           </p>
           <h2>
             {data?.Questions[currentQuestionIndex].QuestionText}{" "}
-            <IconButton onClick={()=>handleSpeak(data?.Questions[currentQuestionIndex].QuestionText || '')}>
-            <HeadphonesOutlinedIcon />{" "}
-            </IconButton> 
-          
+            <IconButton onClick={() => handleSpeak(data?.Questions[currentQuestionIndex].QuestionText || '')}>
+              <HeadphonesOutlinedIcon />{" "}
+            </IconButton>
+
           </h2>
-          <p>Write or use the microphone to answer</p>
+          <p>{t("general.useMic")}</p>
           <Button
             variant="text"
             className={
@@ -226,7 +227,7 @@ function Questions() {
               )
             }
           >
-            {listening ? "Stop capturing" : "Capture"}
+            {listening ? t("general.stopcapture") : t("general.capture")}
           </Button>
         </div>
         <TextField
@@ -252,29 +253,29 @@ function Questions() {
             variant="outlined"
             onClick={goBack}
           >
-            Back
+            {t("general.back")}
           </Button>
           {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
-            <Button variant="contained"  onClick={handleNextQuestion} disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :false} sx={{
+            <Button variant="contained" onClick={handleNextQuestion} disabled={data?.Questions[currentQuestionIndex].IsRequired ? (answer.length > 0 ? false : true) : false} sx={{
               backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
               '&:hover': {
                 backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
               },
             }}>
-              Next
+              {t("general.next")}
             </Button>
           ) : (
             <Button
               variant="contained"
               onClick={handleNextQuestion}
-              disabled={data?.Questions[currentQuestionIndex].IsRequired ?  (answer.length > 0 ? false : true) :false} sx={{
+              disabled={data?.Questions[currentQuestionIndex].IsRequired ? (answer.length > 0 ? false : true) : false} sx={{
                 backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
                 '&:hover': {
                   backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
                 },
               }}
             >
-              Generate
+              {t("general.generate")}
             </Button>
           )}
         </Box>
