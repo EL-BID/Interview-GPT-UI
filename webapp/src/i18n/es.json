@@ -8,7 +8,7 @@
         "settings": "Configuración",
         "instrucc": "Instrucciones",
         "instruccTextThank1": "Gracias por tomarse la molestia de rellenar nuestro cuestionario. Tenga la seguridad de que sus datos no se almacenarán; sólo se utilizarán para ayudarnos a estructurar la información de las respuestas. Puede escuchar las preguntas haciendo clic en , y podrá grabar sus respuestas ",
-        "instruccTextThank2":"y podrás grabar tus respuestas",
+        "instruccTextThank2": "y podrás grabar tus respuestas",
         "back": "Atras",
         "next": "Siguiente",
         "question": "Pregunta",
@@ -19,15 +19,17 @@
         "done": "Listo!",
         "setdownload": "Todo esta listo para la grabar",
         "regenerate": "Regenerar",
-        "submit": "Guardar", 
+        "submit": "Guardar",
+        "cancel": "Cancelar",
+        "accept": "Aceptar",
         "invalid": "invitación invalida",
-        "admin":{
-            "login": "Login Admin",
+        "admin": {
+            "login": "Portal del Admin",
             "Authenticat": "Authenticación",
             "Dashboard": "Tablero del administrador",
             "active": "Activo",
             "inactive": "Inactivo",
-            "title":"Titulo",
+            "title": "Titulo",
             "status": "Estado",
             "CreatedAt": "Creado en",
             "CreatedBy": "Creado por",
@@ -35,7 +37,7 @@
             "rowpp": "filas por página",
             "newinterview": "Nueva entrevista",
             "save": "Guardar",
-            "edit":" Editar",
+            "edit": " Editar",
             "delete": "Eliminar",
             "download": "Descargar entrevista",
             "editTitle": "Editar entrevista",
@@ -48,7 +50,10 @@
             "emailseparate": "Emails (separados por comas)",
             "newIntervieplus": "+ Nueva entrevista",
             "loading": "Cargando entrevistas...",
-            "selected": "seleccionado"
+            "selected": "seleccionado",
+            "summary": "Resumen del reporte",
+            "sure": "¿Estás seguro(a)?",
+            "deleteInterview": "Estás seguro que deseas eliminar esta entrevista"
         }
     }
 }

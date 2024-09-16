@@ -40,6 +40,8 @@ import TextConverter from "../utils/TextConverter";
 import LinearProgress, {
   linearProgressClasses,
 } from "@mui/material/LinearProgress";
+import ConfirmationDialog from './ConfirmationDialog';
+import Loading from './Loading';
 
 type Order = "asc" | "desc";
 
@@ -57,10 +59,12 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [selectedUuid, setSelectedUuid] = React.useState<string | null>(null);
   const [response, setResponse] = React.useState<string | null>(null);
   const [loader, setLoader] = React.useState<boolean>(false);
+  const [loadertable, setLoadertable] = React.useState<boolean>(false);
   const [modalOpen, setModalOpen] = React.useState(false);
   const [selectedInterviewId, setSelectedInterviewId] = React.useState<
     number | null
   >(null);
+  const [openDialog, setOpenDialog] = React.useState(false);
   const accessToken = useAuthToken();
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
@@ -137,7 +141,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               </IconButton>
             </Tooltip>
             <Tooltip title="Delete">
-              <IconButton onClick={deleteInterview}>
+              <IconButton onClick={handleOpenDialog}>
                 <DeleteIcon />
               </IconButton>
             </Tooltip>
@@ -246,6 +250,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   };
 
   const deleteInterview = async () => {
+
     if (!selectedUuid) {
       console.error("No interview selected for deletion");
       return;
@@ -487,9 +492,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             : "",
           InvitationsCodes: interview.Invitations
             ? interview.Invitations.map((invite) => ({
-                email: invite.Email,
-                code: invite.InvitationCode,
-              }))
+              email: invite.Email,
+              code: invite.InvitationCode,
+            }))
             : [],
         })),
         getComparator(order, orderBy)
@@ -499,6 +504,26 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
 
   const handleOpenModal = () => setModalOpen(true);
   const handleCloseModal = () => setModalOpen(false);
+
+
+  //confirmation dialog
+
+  const handleOpenDialog = () => {
+    setOpenDialog(true);
+  };
+
+  const handleCloseDialog = () => {
+    setOpenDialog(false);
+  };
+
+  const handleConfirmAction = async () => {
+    setOpenDialog(false);
+    setLoadertable(true);
+    await deleteInterview()
+    setLoadertable(false);
+    console.log("Interview eliminated!");
+  
+  };
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -618,14 +643,15 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             p: 4,
           }}
         >
+          
           {loader ? (
             <Box sx={{ display: "flex", justifyContent: "center" }}>
-              <CircularProgress />
+               <Loading message="Please wait, loading data..." size={50} color="secondary" />
             </Box>
           ) : (
             <>
               <Typography id="modal-response-title" variant="h6" component="h2">
-                Interview Summary Report
+                {t("general.admin.summary")}
               </Typography>
               <Typography id="modal-response-description" sx={{ mt: 2 }}>
                 <TextConverter text={response} />
@@ -634,6 +660,14 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           )}
         </Box>
       </Modal>
+      
+      <ConfirmationDialog
+        open={openDialog}
+        onClose={handleCloseDialog}
+        onConfirm={handleConfirmAction}
+        message={t("general.admin.deleteInterview")}
+      />
+
     </Box>
   );
 }

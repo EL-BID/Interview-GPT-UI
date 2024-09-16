@@ -20,9 +20,11 @@
         "setdownload": " Everything is set for download",
         "regenerate": "Regenerate",
         "submit": "Submit", 
-        "invalid": "Invalid invitation", 
+        "cancel": "Cancel", 
+        "accept": "Accept",
+        "invalid": "Invalid invitation",
         "admin":{
-            "login": "Login Admin",
+            "login": "Admin Portal",
             "Authenticat": "Authenticate",
             "Dashboard": "Dashboard administrador",
             "active": "Active",
@@ -49,7 +51,10 @@
             "emailseparate": "email(separated by commas)",
             "newIntervieplus": "+ New interview",
             "loading": "Loading interviews...",
-            "selected": "selected"
+            "selected": "selected", 
+            "summary": "Interview Summary Report ",
+            "sure": "Are you sure?",
+            "deleteInterview": "Are you sure that you want to eliminate this item"
         }
     }
 }

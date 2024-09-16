@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import styles from "./DashboardAdmin.module.scss";
 import TableInterview from "../../components/TableInterview";
-import { Button, Chip } from "@mui/material";
+import { Box, Button, Chip } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useTranslation } from "react-i18next";
+import Loading from "../../components/Loading";
 
 function DashboardAdmin() {
   const [interviews, setInterviews] = useState([]);
@@ -76,8 +77,7 @@ function DashboardAdmin() {
     
         </div>
         <br/>
-        {loading ? (<div>{t("general.admin.loading")}</div>
-        ) : (
+        {loading ? ( <Box sx={{ display: "flex", justifyContent: "center" }}><Loading message="Please wait, loading data..." size={50} color="secondary" /> </Box>) : (
           <TableInterview interviews={interviews} setUpdateTable={setUpdateTable}/>
         )}
       </div>

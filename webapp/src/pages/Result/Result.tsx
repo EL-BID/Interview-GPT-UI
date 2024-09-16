@@ -10,6 +10,7 @@ import { generateInterviewGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
 import confeti from '../../assets/confeti.png'
 import { useTranslation } from "react-i18next";
+import Loading from '../../components/Loading';
 
 function Result() {
   const navigate = useNavigate();
@@ -136,9 +137,8 @@ function Result() {
               <p>{t("general.setdownload")}</p>
               {showLoader ?
                 (<Box sx={{ display: "flex", marginBottom: 5 }}>
-                  <CircularProgress />
-                </Box>) : null}
-              <TextField
+                  <Loading message="Please wait, loading data..." size={50} color="secondary" />
+                </Box>) : <TextField
                 value={answerByUser}
                 onChange={(e) => setAnswerByUser(e.target.value)}
                 variant="outlined"
@@ -147,7 +147,8 @@ function Result() {
                 maxRows={20}
                 inputProps={{ cols: 40 }}
                 fullWidth
-              ></TextField>
+              ></TextField>}
+              
               <Box
                 sx={{
                   paddingTop: "12px",
