@@ -19,6 +19,7 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import { IInterviewState } from "../models/IInterviewState";
 import { IQuestion } from "../models/IQuestion";
+import ChangeLanguage from './ChangeLanguage';
 
 function UpperBar(props: IUpperBar) {
   const navigate = useNavigate();
@@ -97,7 +98,9 @@ function UpperBar(props: IUpperBar) {
             darkMode={darkMode}
             handleThemeChange={handleDarkMode}
           /> */}
-          {!uuid && <SignOutButton />}
+          <div style={{display:'flex', justifyContent:'center', alignContent:'center', flexDirection:'row-reverse' }}>{!uuid && <SignOutButton />}
+          <ChangeLanguage/>
+          </div>
         </Toolbar>
       </AppBar>
 
