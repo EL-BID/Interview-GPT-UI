@@ -4,7 +4,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { theme } from "../theme";
 import { useDispatch, useSelector } from "react-redux";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { AppDispatch, RootState } from "../store/store";
@@ -35,6 +35,9 @@ function UpperBar(props: IUpperBar) {
   const [openDrawer, setOpenDrawer] = useState(false);
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
 
+  const [searchParams] = useSearchParams();
+  const invitationCode = searchParams.get("invitationCode");
+
   const drawerWidth = 240;
 
   const handleDarkMode = () => {
@@ -56,7 +59,7 @@ function UpperBar(props: IUpperBar) {
   }));
 
   const goQuestion = (id: number, question: IQuestion) => {
-    navigate(`${uuid}/questions/${id}`);
+    navigate(`${uuid}/questions/${id}?invitationCode=${invitationCode}`);
     setIsAnswered(answers[question.Id] !== "");
   };
 
