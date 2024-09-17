@@ -77,7 +77,7 @@ function DashboardAdmin() {
     
         </div>
         <br/>
-        {loading ? ( <Box sx={{ display: "flex", justifyContent: "center" }}><Loading message="Please wait, loading data..." size={50} color="secondary" /> </Box>) : (
+        {loading ? ( <Box sx={{ display: "flex", justifyContent: "center" }}><Loading message={t("general.loadingmessage")} size={50} color="secondary" /> </Box>) : (
           <TableInterview interviews={interviews} setUpdateTable={setUpdateTable}/>
         )}
       </div>

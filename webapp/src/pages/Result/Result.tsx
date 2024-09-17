@@ -137,7 +137,7 @@ function Result() {
               <p>{t("general.setdownload")}</p>
               {showLoader ?
                 (<Box sx={{ display: "flex", marginBottom: 5 }}>
-                  <Loading message="Please wait, loading data..." size={50} color="secondary" />
+                  <Loading message={t("general.loadingmessage")} size={50} color="secondary" />
                 </Box>) : <TextField
                 value={answerByUser}
                 onChange={(e) => setAnswerByUser(e.target.value)}

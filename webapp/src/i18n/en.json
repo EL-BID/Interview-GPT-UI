@@ -22,7 +22,8 @@
         "submit": "Submit", 
         "cancel": "Cancel", 
         "accept": "Accept",
-        "invalid": "Invalid invitation",
+        "invalid": "Invalid invitation",        
+        "loadingmessage": "Please wait, loading data...",
         "admin":{
             "login": "Admin Portal",
             "Authenticat": "Authenticate",

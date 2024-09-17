@@ -22,6 +22,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AssistantIcon from "@mui/icons-material/Assistant";
+import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
 import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -110,6 +111,11 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       }
     };
 
+
+    const handleOpenChat = () => {
+      navigate(`/chat-interview?interviewId=${selectedInterviewId}`);
+    }
+
     return (
       <Toolbar
         sx={{
@@ -153,6 +159,11 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             <Tooltip title="Generate summary of user responses">
               <IconButton onClick={handleGenerateResponsesSummary}>
                 <AssistantIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Open Chat">
+              <IconButton onClick={handleOpenChat}>
+                <ChatOutlinedIcon />
               </IconButton>
             </Tooltip>
           </>
@@ -522,7 +533,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     await deleteInterview()
     setLoadertable(false);
     console.log("Interview eliminated!");
-  
+
   };
 
   return (
@@ -643,10 +654,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             p: 4,
           }}
         >
-          
+
           {loader ? (
             <Box sx={{ display: "flex", justifyContent: "center" }}>
-               <Loading message="Please wait, loading data..." size={50} color="secondary" />
+              <Loading message={t("general.loadingmessage")} size={50} color="secondary" />
             </Box>
           ) : (
             <>
@@ -660,7 +671,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           )}
         </Box>
       </Modal>
-      
+
       <ConfirmationDialog
         open={openDialog}
         onClose={handleCloseDialog}
