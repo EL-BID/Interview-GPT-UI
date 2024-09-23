@@ -24,6 +24,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import SaveIcon from "@mui/icons-material/Save";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -66,7 +67,7 @@ function CreateInterview() {
           const interview = response.find(
             (item: any) => item.Id.toString() === interviewId
           );
-          console.log('interview', interview)
+          console.log("interview", interview);
 
           if (interview) {
             setInterviewName(interview.Title);
@@ -314,7 +315,6 @@ function CreateInterview() {
     });
   };
 
-
   const handleCopyInvitationLink = (
     invitationCode: string,
     interviewUuid: string
@@ -324,14 +324,28 @@ function CreateInterview() {
     console.log(`Copied to clipboard: ${invitationLink}`);
   };
 
+  const handleGoBack = () => {
+    navigate("/my-dashboard");
+  };
+
   return (
     <div className={styles.container}>
-      <div>
-        <h2>{interviewId ? t("general.admin.editTitle") : t("general.admin.CreateTitle")}</h2>
+      <div style={{ display: "flex", alignItems: "center" }}>
+        <IconButton
+          sx={{ position: "absolute", left: "130px" }}
+          onClick={handleGoBack}
+        >
+          <ArrowBackIcon />
+        </IconButton>
+        <h2>
+          {interviewId
+            ? t("general.admin.editTitle")
+            : t("general.admin.CreateTitle")}
+        </h2>
       </div>
       <Box className={styles.formContainer}>
         <Typography variant="h6" className={styles.title}>
-        {t("general.admin.interviewname")}
+          {t("general.admin.interviewname")}
         </Typography>
         <TextField
           label={t("general.admin.interviewname")}
@@ -365,13 +379,13 @@ function CreateInterview() {
 
         <Box className={styles.questionContainer}>
           <Typography variant="h6" className={styles.title}>
-          {t("general.admin.questions")}
+            {t("general.admin.questions")}
           </Typography>
           <Fab
             size="small"
             color="primary"
             aria-label="add"
-            sx={{ margin: '20px' }}
+            sx={{ margin: "20px" }}
             onClick={handleAddQuestion}
           >
             <AddIcon className={styles.addButton} />
@@ -448,10 +462,10 @@ function CreateInterview() {
             ))}
           <Box className={styles.questionContainer}>
             <Typography variant="h6" className={styles.title}>
-            {t("general.admin.invitationEmail")}
+              {t("general.admin.invitationEmail")}
             </Typography>
-              <TextField
-              label= {t("general.admin.emailseparate")}
+            <TextField
+              label={t("general.admin.emailseparate")}
               variant="outlined"
               fullWidth
               margin="normal"
@@ -460,60 +474,78 @@ function CreateInterview() {
               onChange={(e) => setEmails(e.target.value)}
             />
           </Box>
-            <br/>
-            {interviewId ? 
+          <br />
+          {interviewId ? (
             <TableContainer component={Paper}>
-            <Table sx={{ minWidth: 650 }} aria-label="simple table">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Email</TableCell>
-                  <TableCell align="right"> {t("general.admin.status")}</TableCell>
-                  <TableCell align="right">Link</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {existingInvitations.map((invitation) => (
-                  <TableRow
-                    key={invitation.id}
-                    sx={{ '&:last-child td, &:last-child th': { border: 0 } }}
-                  >
-                    <TableCell component="th" scope="row">
-                      {invitation.Email}
-                    </TableCell>
-                    <TableCell align="right">{invitation.InvitationStatus}</TableCell>
+              <Table sx={{ minWidth: 650 }} aria-label="simple table">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Email</TableCell>
                     <TableCell align="right">
-                  
-                          <Tooltip title="Copy invitation link">
-                            <IconButton
-                              onClick={() =>
-                                handleCopyInvitationLink(invitation.InvitationCode, interviewUuid || '')
-                              }
-                              size="small"
-                            >
-                              <ContentCopyIcon fontSize="small" />
-                            </IconButton>
-                          </Tooltip>
-       
+                      {" "}
+                      {t("general.admin.status")}
                     </TableCell>
+                    <TableCell align="right">Link</TableCell>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-            
-            
-            
-            
-            : null}
-          <br/>
-          <div style={{display: "flex", alignItems: "center",  width: "100%",   justifyContent: "center", marginBottom:"30px"}}>
-          <Button
-            variant="contained"
-            color="primary"
-            onClick={handleSaveInterview}
+                </TableHead>
+                <TableBody>
+                  {existingInvitations.map((invitation) => (
+                    <TableRow
+                      key={invitation.id}
+                      sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
+                    >
+                      <TableCell component="th" scope="row">
+                        {invitation.Email}
+                      </TableCell>
+                      <TableCell align="right">
+                        {invitation.InvitationStatus}
+                      </TableCell>
+                      <TableCell align="right">
+                        <Tooltip title="Copy invitation link">
+                          <IconButton
+                            onClick={() =>
+                              handleCopyInvitationLink(
+                                invitation.InvitationCode,
+                                interviewUuid || ""
+                              )
+                            }
+                            size="small"
+                          >
+                            <ContentCopyIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          ) : null}
+          <br />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              width: "100%",
+              justifyContent: "center",
+              marginBottom: "30px",
+            }}
           >
-            {t("general.admin.save")}
-          </Button>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleSaveInterview}
+              style={{ marginRight: "10px" }}
+            >
+              {t("general.admin.save")}
+            </Button>
+            <Button
+              variant="contained"
+              color="secondary"
+              onClick={handleGoBack}
+            >
+              {t("general.admin.cancel")}
+            </Button>
           </div>
         </Box>
       </Box>

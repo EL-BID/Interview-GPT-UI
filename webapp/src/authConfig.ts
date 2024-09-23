@@ -9,6 +9,7 @@ const msalConfig = {
   },
   cache: {
     storeAuthStateInCookie: true,
+    cacheLocation: "localStorage",
   },
 };
 
