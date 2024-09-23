@@ -7,6 +7,9 @@ import KeyboardVoiceOutlinedIcon from "@mui/icons-material/KeyboardVoiceOutlined
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { useTranslation } from "react-i18next";
+import { useDispatch } from 'react-redux';
+import { fetchQuestions } from '../../store/slices/questionsSlice';
+import { IInterviewState } from '../../models/IInterviewState';
 
 function PreQuestionnaire() {
   const navigate = useNavigate();
@@ -19,8 +22,15 @@ function PreQuestionnaire() {
     navigate(-1);
   };
 
+  const dispatch = useDispatch();
+
   const startInterview = () => {
-    navigate(`/${uuid}/questions/1?invitationCode=${invitationCode}`);
+    if (uuid !== null && invitationCode !== null) {
+      navigate(`/${uuid}/questions/1?invitationCode=${invitationCode}`);
+      dispatch(fetchQuestions({ uuid, invitationCode }))
+    }
+
+
   };
 
   return (

@@ -23,6 +23,7 @@
         "cancel": "Cancelar",
         "accept": "Aceptar",
         "invalid": "invitación invalida",
+        "loadingmessage": "Por favor espere, cargando...",
         "admin": {
           "login": "Portal del Admin",
           "Authenticat": "Authenticación",

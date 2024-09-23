@@ -15,6 +15,7 @@ import DashboardAdmin from "../pages/Dashboard/DashboardAdmin";
 import Login from "../pages/Login/Login";
 import CreateInterview from "../pages/CreateInterview/CreateInterview";
 import NotFound from "../pages/NogPage/NoPage";
+import ChatInterview from '../pages/ChatInterview/ChatInterview';
 
 interface AppRoutesProps {
   hideQuestions: boolean;
@@ -54,6 +55,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
         <Route element={<ProtectedRoute />}>
           <Route path="my-dashboard" element={<DashboardAdmin />} />
           <Route path="create-edit-interview" element={<CreateInterview />} />
+          <Route path="chat-interview" element={<ChatInterview />} />
         </Route>
         <Route path="notfound" element={<NotFound />} />
       </Routes>

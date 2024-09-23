@@ -16,7 +16,7 @@ const FetchUuid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   useEffect(() => {
     if (uuid && invitationCode) {
-      dispatch(fetchQuestions({ uuid, invitationCode }));
+      /* dispatch(fetchQuestions({ uuid, invitationCode })); */
       dispatch(setUuid(uuid));
     }
   }, [uuid, invitationCode, dispatch]);
@@ -27,7 +27,9 @@ const FetchUuid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     }
   }, [error, navigate]);
 
-  return <>{children}</>;
+  return <>
+    {children}
+  </>;
 };
 
 export default FetchUuid;

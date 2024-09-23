@@ -136,30 +136,15 @@ function Result() {
           </Alert>
         ) : null}
 
-        {congratulations ? (
-          <>
-            {" "}
-            <h1>{t("general.done")}</h1>{" "}
-            <img
-              src={confeti}
-              alt="My Image Description"
-              style={{ width: "5%", height: "auto" }}
-            ></img>
-          </>
-        ) : (
-          <>
-            <h1> {t("general.done")}</h1>
-            <p>{t("general.setdownload")}</p>
-            {showLoader ? (
-              <Box sx={{ display: "flex", marginBottom: 5 }}>
-                <Loading
-                  message="Please wait, loading data..."
-                  size={50}
-                  color="secondary"
-                />
-              </Box>
-            ) : (
-              <TextField
+        {congratulations ? <> <h1>{t("general.done")}</h1> <img src={confeti} alt="My Image Description" style={{ width: '5%', height: 'auto' }} ></img></> :
+          (
+            <>
+              <h1> {t("general.done")}</h1>
+              <p>{t("general.setdownload")}</p>
+              {showLoader ?
+                (<Box sx={{ display: "flex", marginBottom: 5 }}>
+                  <Loading message={t("general.loadingmessage")} size={50} color="secondary" />
+                </Box>) : <TextField
                 value={answerByUser}
                 onChange={(e) => setAnswerByUser(e.target.value)}
                 variant="outlined"
@@ -173,7 +158,7 @@ function Result() {
                   inputProps: { text: answerByUser },
                 }}
               />
-            )}
+            }
 
             <Box
               sx={{
