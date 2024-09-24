@@ -56,7 +56,8 @@
           "summary": "Interview Summary Report ",
           "sure": "Are you sure?",
           "deleteInterview": "Are you sure that you want to eliminate this item",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "welcomechat": "Hello! Welcome to the interview about {{interviewTitle}}. What would you like to know about this interview?"
         }
     }
 }

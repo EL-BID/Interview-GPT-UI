@@ -15,6 +15,8 @@ import { RunnableWithMessageHistory } from "@langchain/core/runnables";
 import { ChatMessageHistory } from "langchain/stores/message/in_memory";
 import { AzureChatOpenAI } from "@langchain/openai";
 import { useSearchParams } from "react-router-dom";
+import TextConverter from "../../utils/TextConverter";
+import { useTranslation } from "react-i18next";
 
 const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
@@ -30,6 +32,7 @@ function ChatInterview() {
   const interviewId = searchParams.get("interviewId");
   const messageHistoryRef = useRef(new ChatMessageHistory());
   const accessToken = useAuthToken();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const fetchInterviewData = async () => {
@@ -47,6 +50,15 @@ function ChatInterview() {
           );
           console.log("interview", interview);
           setInterviewData(interview);
+
+          // Add initial AI greeting
+          const initialGreeting = `AI: ${t("general.admin.welcomechat", {
+            interviewTitle: interview.Title,
+          })}`;
+          setChatHistory([initialGreeting]);
+          await messageHistoryRef.current.addAIMessage(
+            initialGreeting.slice(4)
+          );
         } catch (error) {
           console.error("Error fetching interviews:", error);
         }
@@ -108,7 +120,6 @@ function ChatInterview() {
       let streamedResponse = "AI: ";
       setChatHistory((prev) => [...prev, streamedResponse]);
 
-      // Add the new human message to the message history
       await messageHistoryRef.current.addUserMessage(inputUser);
 
       const result = await chainWithHistory.stream(
@@ -130,10 +141,8 @@ function ChatInterview() {
         }
       }
 
-      // Add the AI's response to the message history
       await messageHistoryRef.current.addAIMessage(streamedResponse.slice(4));
 
-      // Keep only the last 20 messages in the history
       const messages = await messageHistoryRef.current.getMessages();
       if (messages.length > 20) {
         messageHistoryRef.current = new ChatMessageHistory(messages.slice(-20));
@@ -151,14 +160,54 @@ function ChatInterview() {
     }
   };
 
+  const renderChatMessage = (message: string, index: number) => {
+    const [sender, content] = message.split(": ", 2);
+    return (
+      <div key={index} style={{ textAlign: "left", marginBottom: "10px" }}>
+        {sender === "AI" ? (
+          <span style={{ display: "flex", alignItems: "baseline" }}>
+            <div
+              style={{
+                fontWeight: "bold",
+                display: "flex",
+                alignContent: "center",
+                marginRight: "10px",
+              }}
+            >
+              AI:
+            </div>
+            <TextConverter text={content} />
+          </span>
+        ) : (
+          <span style={{ display: "flex", alignItems: "center" }}>
+            <span
+              style={{
+                fontWeight: "bold",
+                display: "flex",
+                alignContent: "center",
+                marginRight: "10px",
+              }}
+            >
+              {sender}
+            </span>
+            {content}
+          </span>
+        )}
+      </div>
+    );
+  };
+
   return (
     <section className={styles.container}>
       <div className={styles.container_center}>
         <h3>Chat Interview GPT</h3>
         <Box className={styles.chat} sx={{ height: "100vh" }}>
-          <FormControl fullWidth sx={{ height: "100%" }}>
+          <FormControl
+            fullWidth
+            sx={{ height: "100%", alignItems: "flex-start" }}
+          >
             <TextField
-              value={chatHistory.join("\n\n")}
+              value=""
               variant="outlined"
               multiline
               fullWidth
@@ -187,6 +236,21 @@ function ChatInterview() {
               }}
               InputProps={{
                 readOnly: true,
+                inputComponent: () => (
+                  <div
+                    ref={chatBoxRef}
+                    style={{
+                      height: "100%",
+                      overflowY: "auto",
+                      padding: "16px",
+                      width: "100%",
+                    }}
+                  >
+                    {chatHistory.map((message, index) =>
+                      renderChatMessage(message, index)
+                    )}
+                  </div>
+                ),
               }}
             />
           </FormControl>
@@ -199,7 +263,7 @@ function ChatInterview() {
             multiline
             inputProps={{ cols: 40, ref: inputRef }}
             fullWidth
-            placeholder="Ask a question about gender and climate change"
+            placeholder="Ask a question about the interview"
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
