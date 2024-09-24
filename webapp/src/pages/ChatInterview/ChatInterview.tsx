@@ -1,5 +1,5 @@
 import { config } from "../../config";
-import { Box, FormControl, TextField } from "@mui/material";
+import { Box, FormControl, TextField, IconButton } from "@mui/material";
 import React, { useState, useEffect, useRef } from "react";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import styles from "./ChatInterview.module.scss";
@@ -14,9 +14,10 @@ import {
 import { RunnableWithMessageHistory } from "@langchain/core/runnables";
 import { ChatMessageHistory } from "langchain/stores/message/in_memory";
 import { AzureChatOpenAI } from "@langchain/openai";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import TextConverter from "../../utils/TextConverter";
 import { useTranslation } from "react-i18next";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
@@ -32,6 +33,7 @@ function ChatInterview() {
   const interviewId = searchParams.get("interviewId");
   const messageHistoryRef = useRef(new ChatMessageHistory());
   const accessToken = useAuthToken();
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -197,9 +199,19 @@ function ChatInterview() {
     );
   };
 
+  const handleGoBack = () => {
+    navigate("/my-dashboard");
+  };
+
   return (
     <section className={styles.container}>
       <div className={styles.container_center}>
+        <IconButton
+          sx={{ position: "absolute", left: "130px" }}
+          onClick={handleGoBack}
+        >
+          <ArrowBackIcon />
+        </IconButton>
         <h3>Chat Interview GPT</h3>
         <Box className={styles.chat} sx={{ height: "100vh" }}>
           <FormControl

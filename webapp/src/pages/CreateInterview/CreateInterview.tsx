@@ -400,7 +400,7 @@ function CreateInterview() {
             className={styles.textField}
             value={newQuestion}
             onChange={(e) => setNewQuestion(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyPress}
           />
         )}
         <Box className={styles.questionsList}>
