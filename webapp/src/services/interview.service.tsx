@@ -85,6 +85,50 @@ export async function generateInterviewGPT(
   }
 }
 
+
+export async function chatIA(
+  inputUser: string,
+  interviewData: any,
+  messageHistory: any,
+  setResponse: any,
+  setLoader: any
+) {
+  try {
+    const response = await fetch(
+      `http://localhost:7071/api/chat_ia_interview`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          temperature: 0.5,
+          inputUser,
+          interviewData,
+          messageHistory,
+        }),
+      }
+    );
+
+    if (response.body !== null) {
+      setLoader(false);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let done = false;
+
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+        done = doneReading;
+        const chunk = decoder.decode(value, { stream: true });
+        setResponse((prevData: string) => prevData + chunk);
+      }
+    }
+  } catch (error) {
+    console.error("Error while streaming:", error);
+    throw error;
+  }
+}
+
 export const  generateInterviewGPTo = createAsyncThunk(
   "post/response",
   async (prompt:string, { rejectWithValue }) => {
