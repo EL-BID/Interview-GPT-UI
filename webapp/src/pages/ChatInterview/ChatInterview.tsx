@@ -1,5 +1,11 @@
 import { config } from "../../config";
-import { Box, FormControl, TextField, IconButton } from "@mui/material";
+import {
+  Box,
+  FormControl,
+  TextField,
+  IconButton,
+  CircularProgress,
+} from "@mui/material";
 import React, { useState, useEffect, useRef } from "react";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import styles from "./ChatInterview.module.scss";
@@ -104,10 +110,14 @@ function ChatInterview() {
     setupChain();
   }, [interviewData]);
 
-  useEffect(() => {
+  const scrollToBottom = () => {
     if (chatBoxRef.current) {
       chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
     }
+  };
+
+  useEffect(() => {
+    scrollToBottom();
   }, [chatHistory]);
 
   const handleSendMessage = async () => {
@@ -119,7 +129,7 @@ function ChatInterview() {
     setIsStreaming(true);
 
     try {
-      let streamedResponse = "AI: ";
+      let streamedResponse = "AI: ...";
       setChatHistory((prev) => [...prev, streamedResponse]);
 
       await messageHistoryRef.current.addUserMessage(inputUser);
@@ -138,8 +148,11 @@ function ChatInterview() {
 
       for await (const chunk of result) {
         if (chunk.content) {
+          streamedResponse =
+            streamedResponse === "AI: ..." ? "AI: " : streamedResponse;
           streamedResponse += chunk.content;
           setChatHistory((prev) => [...prev.slice(0, -1), streamedResponse]);
+          scrollToBottom();
         }
       }
 
@@ -159,11 +172,20 @@ function ChatInterview() {
       if (inputRef.current) {
         inputRef.current.focus();
       }
+      scrollToBottom();
     }
   };
 
   const renderChatMessage = (message: string, index: number) => {
-    const [sender, content] = message.split(": ", 2);
+    let sender, content;
+    if (message.startsWith("AI:")) {
+      sender = "AI";
+      content = message.slice(3).trim();
+    } else {
+      const firstSpaceIndex = message.indexOf(" ");
+      sender = message.slice(0, firstSpaceIndex);
+      content = message.slice(firstSpaceIndex + 1).trim();
+    }
     return (
       <div key={index} style={{ textAlign: "left", marginBottom: "10px" }}>
         {sender === "AI" ? (
@@ -178,7 +200,11 @@ function ChatInterview() {
             >
               AI:
             </div>
-            <TextConverter text={content} />
+            {content === "..." ? (
+              <CircularProgress size={20} />
+            ) : (
+              <TextConverter text={content} />
+            )}
           </span>
         ) : (
           <span style={{ display: "flex", alignItems: "center" }}>
@@ -213,7 +239,7 @@ function ChatInterview() {
           <ArrowBackIcon />
         </IconButton>
         <h3>Chat Interview GPT</h3>
-        <Box className={styles.chat} sx={{ height: "100vh" }}>
+        <Box className={styles.chat} sx={{ height: "90%" }}>
           <FormControl
             fullWidth
             sx={{ height: "100%", alignItems: "flex-start" }}
@@ -224,7 +250,6 @@ function ChatInterview() {
               multiline
               fullWidth
               inputProps={{
-                ref: chatBoxRef,
                 style: {
                   height: "100%",
                   overflowY: "auto",
@@ -256,11 +281,16 @@ function ChatInterview() {
                       overflowY: "auto",
                       padding: "16px",
                       width: "100%",
+                      scrollBehavior: "smooth",
+                      display: "flex",
+                      flexDirection: "column-reverse",
                     }}
                   >
-                    {chatHistory.map((message, index) =>
-                      renderChatMessage(message, index)
-                    )}
+                    <div>
+                      {chatHistory.map((message, index) =>
+                        renderChatMessage(message, index)
+                      )}
+                    </div>
                   </div>
                 ),
               }}
