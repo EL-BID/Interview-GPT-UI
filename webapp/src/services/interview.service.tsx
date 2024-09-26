@@ -120,7 +120,8 @@ export async function chatIA(
         const { value, done: doneReading } = await reader.read();
         done = doneReading;
         const chunk = decoder.decode(value, { stream: true });
-        setResponse((prevData: string) => prevData + chunk);
+        console.log("chunk", chunk);
+        setResponse(chunk);
       }
     }
   } catch (error) {
