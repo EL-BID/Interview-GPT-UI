@@ -6,7 +6,7 @@ import {
   IconButton,
   CircularProgress,
 } from "@mui/material";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import styles from "./ChatInterview.module.scss";
 import { callAPI, chatIA } from "../../services/interview.service";
@@ -20,7 +20,7 @@ const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
 function ChatInterview() {
   const [chatHistory, setChatHistory] = useState<
-    Array<{ role: string; content: string }>
+    Array<{ role: string; content: string; isComplete: boolean }>
   >([]);
   const [inputUser, setInputUser] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
@@ -32,7 +32,6 @@ function ChatInterview() {
   const messageHistoryRef = useRef<Array<{ role: string; content: string }>>(
     []
   );
-  const [responseChat, setResponseChat] = useState<string>("");
   const accessToken = useAuthToken();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -61,6 +60,7 @@ function ChatInterview() {
           const initialMessage = {
             role: "assistant",
             content: initialGreeting,
+            isComplete: true,
           };
           setChatHistory([initialMessage]);
           messageHistoryRef.current.push(initialMessage);
@@ -72,26 +72,34 @@ function ChatInterview() {
     fetchInterviewData();
   }, [interviewId, accessToken]);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     if (chatBoxRef.current) {
       chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
     }
-  };
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
-  }, [chatHistory]);
+  }, [chatHistory, scrollToBottom]);
 
   const handleSendMessage = async () => {
     if (inputUser.trim() === "" || isStreaming) return;
 
-    const newUserMessage = { role: "user", content: inputUser };
+    const newUserMessage = {
+      role: "user",
+      content: inputUser,
+      isComplete: true,
+    };
     setChatHistory((prev) => [...prev, newUserMessage]);
     setInputUser("");
     setIsStreaming(true);
 
     try {
-      const streamingMessage = { role: "assistant", content: "" };
+      const streamingMessage = {
+        role: "assistant",
+        content: "",
+        isComplete: false,
+      };
       setChatHistory((prev) => [...prev, streamingMessage]);
 
       messageHistoryRef.current.push(newUserMessage);
@@ -102,16 +110,14 @@ function ChatInterview() {
         inputUser,
         interviewData,
         messageHistoryRef.current,
-        (response: any) => {
+        (response: string) => {
           accumulatedResponse += response;
-          setResponseChat(accumulatedResponse);
-
-          // Update the last message in chatHistory with the streaming content
           setChatHistory((prev) => {
             const updatedHistory = [...prev];
             updatedHistory[updatedHistory.length - 1] = {
               role: "assistant",
               content: accumulatedResponse,
+              isComplete: false,
             };
             return updatedHistory;
           });
@@ -120,6 +126,16 @@ function ChatInterview() {
       );
 
       console.log("response", accumulatedResponse);
+
+      setChatHistory((prev) => {
+        const updatedHistory = [...prev];
+        updatedHistory[updatedHistory.length - 1] = {
+          role: "assistant",
+          content: accumulatedResponse,
+          isComplete: true,
+        };
+        return updatedHistory;
+      });
 
       const finalAssistantMessage = {
         role: "assistant",
@@ -135,6 +151,7 @@ function ChatInterview() {
       const errorMessage = {
         role: "assistant",
         content: "Sorry, I encountered an error. Please try again.",
+        isComplete: true,
       };
       setChatHistory((prev) => [...prev, errorMessage]);
     } finally {
@@ -146,33 +163,38 @@ function ChatInterview() {
     }
   };
 
-  const renderChatMessage = (
-    message: { role: string; content: string },
-    index: number
-  ) => {
-    console.log("message", message);
-    return (
-      <div key={index} style={{ textAlign: "left", marginBottom: "10px" }}>
-        <span style={{ display: "flex", alignItems: "baseline" }}>
-          <div
-            style={{
-              fontWeight: "bold",
-              display: "flex",
-              alignContent: "center",
-              marginRight: "10px",
-            }}
-          >
-            {message.role === "assistant" ? "Assistant:" : "User:"}
-          </div>
-          {message.content === "..." ? (
-            <CircularProgress size={20} />
-          ) : (
-            <TextConverter text={message.content} />
-          )}
-        </span>
-      </div>
-    );
-  };
+  const renderChatMessage = useCallback(
+    (
+      message: { role: string; content: string; isComplete: boolean },
+      index: number
+    ) => {
+      return (
+        <div key={index} style={{ textAlign: "left", marginBottom: "10px" }}>
+          <span style={{ display: "flex", alignItems: "baseline" }}>
+            <div
+              style={{
+                fontWeight: "bold",
+                display: "flex",
+                alignContent: "center",
+                marginRight: "10px",
+              }}
+            >
+              {message.role === "assistant" ? "Assistant:" : "User:"}
+            </div>
+            {!message.isComplete ? (
+              <>
+                <TextConverter text={message.content} />
+                <CircularProgress size={10} style={{ marginLeft: "5px" }} />
+              </>
+            ) : (
+              <TextConverter text={message.content} />
+            )}
+          </span>
+        </div>
+      );
+    },
+    []
+  );
 
   const handleGoBack = () => {
     navigate("/my-dashboard");
