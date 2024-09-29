@@ -53,7 +53,7 @@ export async function generateInterviewGPT(
 ) {
   try {
     const response = await fetch(
-      `https://af-tl-np-openai.azurewebsites.net/api/interview-gpt-openai?`,
+      `https://fa-np-tl-chatinterview.azurewebsites.net/api/interview-gpt-openai?`,
       {
         method: "POST",
         headers: {
@@ -85,7 +85,6 @@ export async function generateInterviewGPT(
   }
 }
 
-
 export async function chatIA(
   inputUser: string,
   interviewData: any,
@@ -96,7 +95,7 @@ export async function chatIA(
 ) {
   try {
     const response = await fetch(
-      `https://af-tl-np-openai.azurewebsites.net/api/chat_ia_interview?`,
+      `https://fa-np-tl-chatinterview.azurewebsites.net/api/chat_ia_interview?`,
       {
         method: "POST",
         headers: {
@@ -132,12 +131,12 @@ export async function chatIA(
   }
 }
 
-export const  generateInterviewGPTo = createAsyncThunk(
+export const generateInterviewGPTo = createAsyncThunk(
   "post/response",
-  async (prompt:string, { rejectWithValue }) => {
+  async (prompt: string, { rejectWithValue }) => {
     try {
       const response = await fetch(
-        `https://af-tl-np-openai.azurewebsites.net/api/interview-gpt-openai?`,
+        `https://fa-np-tl-chatinterview.azurewebsites.net/api/interview-gpt-openai?`,
         {
           method: "POST",
           headers: {
@@ -151,23 +150,22 @@ export const  generateInterviewGPTo = createAsyncThunk(
       );
 
       if (response.body !== null) {
-
         const reader = response.body.getReader();
 
         const decoder = new TextDecoder();
         let done = false;
-        let chunk =''
+        let chunk = "";
 
         while (!done) {
           const { value, done: doneReading } = await reader.read();
 
           done = doneReading;
-          chunk = decoder.decode(value, { stream: true });    
+          chunk = decoder.decode(value, { stream: true });
         }
-        return chunk
+        return chunk;
       }
     } catch (error: any) {
-      rejectWithValue(error.message)
+      rejectWithValue(error.message);
       console.error("Error fetching interview data:", error);
     }
   }
