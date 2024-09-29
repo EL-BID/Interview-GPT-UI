@@ -106,6 +106,9 @@ function ChatInterview() {
 
       let accumulatedResponse = "";
 
+      const systemMessage =
+        "Please limit your responses to answering the user's questions based solely on the context of the interview that has been provided to you. Do not provide information or opinions outside of this specific interview context. Be friendly and highly professional in your responses. If the user asks for information unrelated to the interview or requests something outside the scope of the interview, kindly inform them that you cannot respond to that and politely redirect them to ask questions about the interview.";
+
       await chatIA(
         inputUser,
         interviewData,
@@ -122,7 +125,8 @@ function ChatInterview() {
             return updatedHistory;
           });
         },
-        setIsStreaming
+        setIsStreaming,
+        systemMessage
       );
 
       console.log("response", accumulatedResponse);
@@ -210,7 +214,7 @@ function ChatInterview() {
           <ArrowBackIcon />
         </IconButton>
         <h3>Chat Interview GPT</h3>
-        <Box className={styles.chat} sx={{ height: "90%" }}>
+        <Box className={styles.chat} sx={{ height: "70%" }}>
           <FormControl
             fullWidth
             sx={{ height: "100%", alignItems: "flex-start" }}

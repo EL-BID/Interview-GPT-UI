@@ -91,11 +91,12 @@ export async function chatIA(
   interviewData: any,
   messageHistory: any,
   setResponse: any,
-  setLoader: any
+  setLoader: any,
+  systemMessage?: string
 ) {
   try {
     const response = await fetch(
-      `http://localhost:7071/api/chat_ia_interview`,
+      `https://af-tl-np-openai.azurewebsites.net/api/chat_ia_interview?`,
       {
         method: "POST",
         headers: {
@@ -106,6 +107,7 @@ export async function chatIA(
           inputUser,
           interviewData,
           messageHistory,
+          systemMessage: systemMessage || undefined,
         }),
       }
     );
