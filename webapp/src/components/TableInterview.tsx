@@ -536,6 +536,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
 
   };
 
+  const handleRowClick = (id: number) => {
+    navigate(`/create-edit-interview?interviewId=${id}&viewOnly=true`);
+  };
+
   return (
     <Box sx={{ width: "100%" }}>
       <Paper sx={{ width: "100%", mb: 2 }}>
@@ -580,6 +584,11 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                       id={labelId}
                       scope="row"
                       padding="none"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRowClick(row.Id);
+                      }}
+                      sx={{ cursor: "pointer" }}
                     >
                       {row.Title}
                     </TableCell>
@@ -654,10 +663,13 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             p: 4,
           }}
         >
-
           {loader ? (
             <Box sx={{ display: "flex", justifyContent: "center" }}>
-              <Loading message={t("general.loadingmessage")} size={50} color="secondary" />
+              <Loading
+                message={t("general.loadingmessage")}
+                size={50}
+                color="secondary"
+              />
             </Box>
           ) : (
             <>
@@ -678,7 +690,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         onConfirm={handleConfirmAction}
         message={t("general.admin.deleteInterview")}
       />
-
     </Box>
   );
 }

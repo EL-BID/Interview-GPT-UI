@@ -50,6 +50,7 @@ function CreateInterview() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const interviewId = searchParams.get("interviewId");
+  const viewOnly = searchParams.get("viewOnly") === "true";
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
   const { t } = useTranslation();
@@ -93,11 +94,13 @@ function CreateInterview() {
   }, [interviewId, accessToken, endpoint]);
 
   const handleAddQuestion = () => {
-    setShowQuestionField(true);
+    if (!viewOnly) {
+      setShowQuestionField(true);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && newQuestion.trim()) {
+    if (!viewOnly && e.key === "Enter" && newQuestion.trim()) {
       const newQuestionObject: IQuestion = {
         Id: questions.length + 1,
         InterviewId: 1,
@@ -112,6 +115,7 @@ function CreateInterview() {
   };
 
   const saveAllQuestions = async (interviewId: number) => {
+    if (viewOnly) return;
     try {
       const existingQuestionIds = existingQuestions.map((q) => q.Id);
 
@@ -159,6 +163,7 @@ function CreateInterview() {
   };
 
   const saveInvitations = async (interviewId: number, Uuid: string) => {
+    if (viewOnly) return;
     try {
       const emailList = Array.from(
         new Set(
@@ -224,6 +229,7 @@ function CreateInterview() {
   };
 
   const handleSaveInterview = async () => {
+    if (viewOnly) return;
     const interviewData: any = {
       Title: interviewName,
       Description: description,
@@ -262,57 +268,67 @@ function CreateInterview() {
   };
 
   const handleEditQuestion = (questionId: any) => {
-    const questionToEdit = questions.find((q) => q.Id === questionId);
-    if (questionToEdit) {
-      setEditQuestionId(questionId);
-      setEditedQuestionText(questionToEdit.QuestionText);
+    if (!viewOnly) {
+      const questionToEdit = questions.find((q) => q.Id === questionId);
+      if (questionToEdit) {
+        setEditQuestionId(questionId);
+        setEditedQuestionText(questionToEdit.QuestionText);
+      }
     }
   };
 
   const handleSaveEditedQuestion = (questionId: number) => {
-    setQuestions((prevQuestions) =>
-      prevQuestions.map((question) =>
-        question.Id === questionId
-          ? { ...question, QuestionText: editedQuestionText }
-          : question
-      )
-    );
-    setEditQuestionId(null);
-    setEditedQuestionText("");
+    if (!viewOnly) {
+      setQuestions((prevQuestions) =>
+        prevQuestions.map((question) =>
+          question.Id === questionId
+            ? { ...question, QuestionText: editedQuestionText }
+            : question
+        )
+      );
+      setEditQuestionId(null);
+      setEditedQuestionText("");
+    }
   };
 
   const handleCancelEdit = () => {
-    setEditQuestionId(null);
-    setEditedQuestionText("");
+    if (!viewOnly) {
+      setEditQuestionId(null);
+      setEditedQuestionText("");
+    }
   };
 
   const handleDeleteQuestion = (questionId: any) => {
-    setQuestions(questions.filter((question) => question.Id !== questionId));
+    if (!viewOnly) {
+      setQuestions(questions.filter((question) => question.Id !== questionId));
+    }
   };
 
   const handleMoveQuestion = (questionId: any, action: string) => {
-    setQuestions((prevQuestions) => {
-      const index = prevQuestions.findIndex((q) => q.Id === questionId);
+    if (!viewOnly) {
+      setQuestions((prevQuestions) => {
+        const index = prevQuestions.findIndex((q) => q.Id === questionId);
 
-      if (index === -1) return prevQuestions;
+        if (index === -1) return prevQuestions;
 
-      const newQuestions = [...prevQuestions];
+        const newQuestions = [...prevQuestions];
 
-      if (action === "up" && index > 0) {
-        const temp = newQuestions[index - 1];
-        newQuestions[index - 1] = newQuestions[index];
-        newQuestions[index] = temp;
-      } else if (action === "down" && index < newQuestions.length - 1) {
-        const temp = newQuestions[index + 1];
-        newQuestions[index + 1] = newQuestions[index];
-        newQuestions[index] = temp;
-      }
+        if (action === "up" && index > 0) {
+          const temp = newQuestions[index - 1];
+          newQuestions[index - 1] = newQuestions[index];
+          newQuestions[index] = temp;
+        } else if (action === "down" && index < newQuestions.length - 1) {
+          const temp = newQuestions[index + 1];
+          newQuestions[index + 1] = newQuestions[index];
+          newQuestions[index] = temp;
+        }
 
-      return newQuestions.map((q, idx) => ({
-        ...q,
-        QuestionOrder: idx + 1,
-      }));
-    });
+        return newQuestions.map((q, idx) => ({
+          ...q,
+          QuestionOrder: idx + 1,
+        }));
+      });
+    }
   };
 
   const handleCopyInvitationLink = (
@@ -328,25 +344,52 @@ function CreateInterview() {
     navigate("/my-dashboard");
   };
 
+  const handleEditMode = () => {
+    navigate(`/create-edit-interview?interviewId=${interviewId}`);
+  };
+
   return (
     <div className={styles.container}>
-      <div style={{ display: "flex", alignItems: "center" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+        }}
+      >
         <IconButton
           sx={{ position: "absolute", left: "130px" }}
           onClick={handleGoBack}
         >
           <ArrowBackIcon />
         </IconButton>
+
         <h2>
-          {interviewId
+          {viewOnly
+            ? t("general.admin.viewTitle")
+            : interviewId
             ? t("general.admin.editTitle")
             : t("general.admin.CreateTitle")}
         </h2>
       </div>
       <Box className={styles.formContainer}>
-        <Typography variant="h6" className={styles.title}>
-          {t("general.admin.interviewname")}
-        </Typography>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+          }}
+        >
+          <Typography variant="h6" className={styles.title}>
+            {t("general.admin.interviewname")}
+          </Typography>
+          {viewOnly && (
+            <IconButton onClick={handleEditMode}>
+              <EditIcon />
+            </IconButton>
+          )}
+        </div>
+
         <TextField
           label={t("general.admin.interviewname")}
           variant="standard"
@@ -354,7 +397,8 @@ function CreateInterview() {
           margin="normal"
           className={styles.textField}
           value={interviewName}
-          onChange={(e) => setInterviewName(e.target.value)}
+          onChange={(e) => !viewOnly && setInterviewName(e.target.value)}
+          disabled={viewOnly}
         />
         <TextField
           label={t("general.admin.description")}
@@ -364,7 +408,8 @@ function CreateInterview() {
           multiline
           className={styles.textField}
           value={description}
-          onChange={(e) => setDescription(e.target.value)}
+          onChange={(e) => !viewOnly && setDescription(e.target.value)}
+          disabled={viewOnly}
         />
         <TextField
           label="Prompt"
@@ -374,24 +419,27 @@ function CreateInterview() {
           multiline
           className={styles.textField}
           value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
+          onChange={(e) => !viewOnly && setPrompt(e.target.value)}
+          disabled={viewOnly}
         />
 
         <Box className={styles.questionContainer}>
           <Typography variant="h6" className={styles.title}>
             {t("general.admin.questions")}
           </Typography>
-          <Fab
-            size="small"
-            color="primary"
-            aria-label="add"
-            sx={{ margin: "20px" }}
-            onClick={handleAddQuestion}
-          >
-            <AddIcon className={styles.addButton} />
-          </Fab>
+          {!viewOnly && (
+            <Fab
+              size="small"
+              color="primary"
+              aria-label="add"
+              sx={{ margin: "20px" }}
+              onClick={handleAddQuestion}
+            >
+              <AddIcon className={styles.addButton} />
+            </Fab>
+          )}
         </Box>
-        {showQuestionField && (
+        {showQuestionField && !viewOnly && (
           <TextField
             label="Nombre de la Pregunta"
             variant="outlined"
@@ -409,7 +457,7 @@ function CreateInterview() {
             .map((question, index) => (
               <Paper key={question.Id} className={styles.questionItem}>
                 <DragIndicatorIcon className={styles.dragIcon} />
-                {editQuestionId === question.Id ? (
+                {editQuestionId === question.Id && !viewOnly ? (
                   <TextField
                     value={editedQuestionText}
                     onChange={(e) => setEditedQuestionText(e.target.value)}
@@ -423,41 +471,47 @@ function CreateInterview() {
                     {question.QuestionText}
                   </Typography>
                 )}
-                {editQuestionId === question.Id ? (
+                {!viewOnly && (
                   <>
+                    {editQuestionId === question.Id ? (
+                      <>
+                        <IconButton
+                          onClick={() => handleSaveEditedQuestion(question.Id)}
+                        >
+                          <SaveIcon />
+                        </IconButton>
+                        <IconButton onClick={handleCancelEdit}>
+                          <DeleteIcon />
+                        </IconButton>
+                      </>
+                    ) : (
+                      <>
+                        <IconButton
+                          onClick={() => handleEditQuestion(question.Id)}
+                        >
+                          <EditIcon />
+                        </IconButton>
+                        <IconButton
+                          onClick={() => handleDeleteQuestion(question.Id)}
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      </>
+                    )}
                     <IconButton
-                      onClick={() => handleSaveEditedQuestion(question.Id)}
+                      onClick={() => handleMoveQuestion(question.Id, "up")}
+                      disabled={index === 0}
                     >
-                      <SaveIcon />
-                    </IconButton>
-                    <IconButton onClick={handleCancelEdit}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </>
-                ) : (
-                  <>
-                    <IconButton onClick={() => handleEditQuestion(question.Id)}>
-                      <EditIcon />
+                      <ArrowUpwardIcon />
                     </IconButton>
                     <IconButton
-                      onClick={() => handleDeleteQuestion(question.Id)}
+                      onClick={() => handleMoveQuestion(question.Id, "down")}
+                      disabled={index === questions.length - 1}
                     >
-                      <DeleteIcon />
+                      <ArrowDownwardIcon />
                     </IconButton>
                   </>
                 )}
-                <IconButton
-                  onClick={() => handleMoveQuestion(question.Id, "up")}
-                  disabled={index === 0}
-                >
-                  <ArrowUpwardIcon />
-                </IconButton>
-                <IconButton
-                  onClick={() => handleMoveQuestion(question.Id, "down")}
-                  disabled={index === questions.length - 1}
-                >
-                  <ArrowDownwardIcon />
-                </IconButton>
               </Paper>
             ))}
           <Box className={styles.questionContainer}>
@@ -471,7 +525,8 @@ function CreateInterview() {
               margin="normal"
               className={styles.textField}
               value={emails}
-              onChange={(e) => setEmails(e.target.value)}
+              onChange={(e) => !viewOnly && setEmails(e.target.value)}
+              disabled={viewOnly}
             />
           </Box>
           <br />
@@ -531,20 +586,22 @@ function CreateInterview() {
               marginBottom: "30px",
             }}
           >
-            <Button
-              variant="contained"
-              color="primary"
-              onClick={handleSaveInterview}
-              style={{ marginRight: "10px" }}
-            >
-              {t("general.admin.save")}
-            </Button>
+            {!viewOnly && (
+              <Button
+                variant="contained"
+                color="primary"
+                onClick={handleSaveInterview}
+                style={{ marginRight: "10px" }}
+              >
+                {t("general.admin.save")}
+              </Button>
+            )}
             <Button
               variant="contained"
               color="secondary"
               onClick={handleGoBack}
             >
-              {t("general.admin.cancel")}
+              {viewOnly ? t("general.admin.back") : t("general.admin.cancel")}
             </Button>
           </div>
         </Box>
