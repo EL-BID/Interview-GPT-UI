@@ -10,8 +10,7 @@ import { generateInterviewGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
 import confeti from '../../assets/confeti.png'
 import { useTranslation } from "react-i18next";
-import Loading from '../../components/Loading';
-import TextConverter from "../../utils/TextConverter";
+import Loading from "../../components/Loading";
 
 function Result() {
   const navigate = useNavigate();
@@ -25,6 +24,7 @@ function Result() {
   const [showLoader, setShowLoader] = useState<boolean>(false);
   const [finalPrompt, setFinalPrompt] = useState<string>("");
   const [messageError, setMessageError] = useState<boolean>(false);
+  const [isStreaming, setIsStreaming] = useState<boolean>(false);
 
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
@@ -75,6 +75,7 @@ function Result() {
     setShowLoader(true);
     setResponseInterview(""); // Resetear la respuesta mientras se genera una nueva
     setAnswerByUser("");
+    setIsStreaming(true);
 
     const iaGeneration = async () => {
       setShowLoader(true);
@@ -87,6 +88,9 @@ function Result() {
         },
         setShowLoader
       );
+      setIsStreaming(false);
+      setResponseInterview((prev) => prev.replace(/[*#_]/g, ""));
+      setAnswerByUser((prev) => prev.replace(/[*#_]/g, ""));
     };
 
     iaGeneration();
@@ -109,6 +113,7 @@ function Result() {
 
       const openFunc = async () => {
         setShowLoader(true);
+        setIsStreaming(true);
         await generateInterviewGPT(
           prompt,
           (response: any) => {
@@ -117,6 +122,9 @@ function Result() {
           },
           setShowLoader
         );
+        setIsStreaming(false);
+        setResponseInterview((prev) => prev.replace(/[*#_]/g, ""));
+        setAnswerByUser((prev) => prev.replace(/[*#_]/g, ""));
       };
 
       openFunc();
@@ -136,15 +144,30 @@ function Result() {
           </Alert>
         ) : null}
 
-        {congratulations ? <> <h1>{t("general.done")}</h1> <img src={confeti} alt="My Image Description" style={{ width: '5%', height: 'auto' }} ></img></> :
-          (
-            <>
-              <h1> {t("general.done")}</h1>
-              <p>{t("general.setdownload")}</p>
-              {showLoader ?
-                (<Box sx={{ display: "flex", marginBottom: 5 }}>
-                  <Loading message={t("general.loadingmessage")} size={50} color="secondary" />
-                </Box>) : <TextField
+        {congratulations ? (
+          <>
+            {" "}
+            <h1>{t("general.done")}</h1>{" "}
+            <img
+              src={confeti}
+              alt="My Image Description"
+              style={{ width: "5%", height: "auto" }}
+            ></img>
+          </>
+        ) : (
+          <>
+            <h1> {t("general.done")}</h1>
+            <p>{t("general.setdownload")}</p>
+            {showLoader ? (
+              <Box sx={{ display: "flex", marginBottom: 5 }}>
+                <Loading
+                  message={t("general.loadingmessage")}
+                  size={50}
+                  color="secondary"
+                />
+              </Box>
+            ) : (
+              <TextField
                 value={answerByUser}
                 onChange={(e) => setAnswerByUser(e.target.value)}
                 variant="outlined"
@@ -153,12 +176,9 @@ function Result() {
                 maxRows={20}
                 inputProps={{ cols: 40 }}
                 fullWidth
-                InputProps={{
-                  inputComponent: TextConverter as any,
-                  inputProps: { text: answerByUser },
-                }}
+                disabled={isStreaming}
               />
-            }
+            )}
 
             <Box
               sx={{
@@ -178,11 +198,16 @@ function Result() {
                 variant="contained"
                 sx={{ display: "flex", justifyContent: "center" }}
                 onClick={regenerateResponse}
+                disabled={isStreaming}
               >
                 {t("general.regenerate")}
                 <AutorenewIcon sx={{ marginLeft: 0.5 }} />
               </Button>
-              <Button variant="contained" onClick={sendInterview}>
+              <Button
+                variant="contained"
+                onClick={sendInterview}
+                disabled={isStreaming}
+              >
                 {t("general.submit")}
               </Button>
             </Box>
