@@ -196,6 +196,10 @@ function Questions() {
         <div style={{ marginBottom: "40px" }}>
           <p>
             {t("general.question")} {currentQuestionIndex + 1}
+            <br/>
+            <br/>
+            {currentQuestionIndex + 1}{t("general.progress")}{data?.Questions.length}
+            
             {/* {data?.Questions[currentQuestionIndex].Id} */}
           </p>
           <h2>
