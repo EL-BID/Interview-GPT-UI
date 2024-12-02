@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
 import { Box, Button, TextField, CircularProgress, Alert } from "@mui/material";
@@ -8,9 +8,12 @@ import { AppDispatch, RootState } from "../../store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { generateInterviewGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
-import confeti from '../../assets/confeti.png'
+import confeti from "../../assets/confeti.png";
 import { useTranslation } from "react-i18next";
 import Loading from "../../components/Loading";
+import prompts from "../../services/prompts.json";
+import { replacePrompts } from "../../services/replacePrompts";
+import FeedbackDialog from "../../components/FeedbackDialog";
 
 function Result() {
   const navigate = useNavigate();
@@ -22,6 +25,8 @@ function Result() {
   const [responseInterview, setResponseInterview] = useState<string>("");
   const [congratulations, setCongratulations] = useState(false);
   const [showLoader, setShowLoader] = useState<boolean>(false);
+  const [showFeedbackPromptDialog, setShowFeedbackPromptDialog] =
+    useState<boolean>(false);
   const [finalPrompt, setFinalPrompt] = useState<string>("");
   const [messageError, setMessageError] = useState<boolean>(false);
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
@@ -83,6 +88,7 @@ function Result() {
       await generateInterviewGPT(
         finalPrompt,
         (response: any) => {
+          console.log(response);
           setResponseInterview(response);
           setAnswerByUser(response);
         },
@@ -105,10 +111,10 @@ function Result() {
           }`
       );
 
-      const prompt = `${
-        data!.Prompt
-      }. The content to be generated should not exceed 3 paragraphs. \n ${userInterviewData}`;
-      console.log("prompt", prompt);
+      const prompt = replacePrompts(prompts.generateResultFeedback, {
+        prompt: data!.Prompt,
+        userInterviewData: userInterviewData.join(""),
+      });
       setFinalPrompt(prompt);
 
       const openFunc = async () => {
@@ -136,86 +142,99 @@ function Result() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.container_center}>
-        {messageError ? (
-          <Alert severity="warning" onClose={() => setMessageError(false)}>
-            {t("general.invalid")}
-          </Alert>
-        ) : null}
+    <>
+      <FeedbackDialog
+        open={showFeedbackPromptDialog}
+        onClose={() => setShowFeedbackPromptDialog(false)}
+        onConfirm={(feedback) => {
+          setShowFeedbackPromptDialog(false);
+          setFinalPrompt(
+            replacePrompts(prompts.regenerateWithUserFeedback, {
+              feedback: answerByUser,
+              userFeedback: feedback,
+            })
+          );
+          regenerateResponse();
+        }}
+      />
+      <div className={styles.container}>
+        <div className={styles.container_center}>
+          {messageError ? (
+            <Alert severity="warning" onClose={() => setMessageError(false)}>
+              {t("general.invalid")}
+            </Alert>
+          ) : null}
 
-        {congratulations ? (
-          <>
-            {" "}
-            <h1>{t("general.done")}</h1>{" "}
-            <img
-              src={confeti}
-              alt="My Image Description"
-              style={{ width: "5%", height: "auto" }}
-            ></img>
-          </>
-        ) : (
-          <>
-            <h1> {t("general.done")}</h1>
-            <p>{t("general.setdownload")}</p>
-            {showLoader ? (
-              <Box sx={{ display: "flex", marginBottom: 5 }}>
-                <Loading
-                  message={t("general.loadingmessage")}
-                  size={50}
-                  color="secondary"
+          {congratulations ? (
+            <>
+              {" "}
+              <h1>{t("general.done")}</h1>{" "}
+              <img
+                src={confeti}
+                alt="My Image Description"
+                style={{ width: "5%", height: "auto" }}></img>
+            </>
+          ) : (
+            <>
+              <h1> {t("general.done")}</h1>
+              <p>{t("general.setdownload")}</p>
+              {showLoader ? (
+                <Box sx={{ display: "flex", marginBottom: 5 }}>
+                  <Loading
+                    message={t("general.loadingmessage")}
+                    size={50}
+                    color="secondary"
+                  />
+                </Box>
+              ) : (
+                <TextField
+                  value={answerByUser}
+                  onChange={(e) => setAnswerByUser(e.target.value)}
+                  variant="outlined"
+                  multiline
+                  minRows={5}
+                  maxRows={20}
+                  inputProps={{ cols: 40 }}
+                  fullWidth
+                  disabled={isStreaming}
                 />
-              </Box>
-            ) : (
-              <TextField
-                value={answerByUser}
-                onChange={(e) => setAnswerByUser(e.target.value)}
-                variant="outlined"
-                multiline
-                minRows={5}
-                maxRows={20}
-                inputProps={{ cols: 40 }}
-                fullWidth
-                disabled={isStreaming}
-              />
-            )}
+              )}
 
-            <Box
-              sx={{
-                paddingTop: "12px",
-                display: "flex",
-                flexDirection: "row",
-              }}
-            >
-              <Button
-                className={styles.buttonBack}
-                variant="outlined"
-                onClick={goBack}
-              >
-                {t("general.back")}
-              </Button>
-              <Button
-                variant="contained"
-                sx={{ display: "flex", justifyContent: "center" }}
-                onClick={regenerateResponse}
-                disabled={isStreaming}
-              >
-                {t("general.regenerate")}
-                <AutorenewIcon sx={{ marginLeft: 0.5 }} />
-              </Button>
-              <Button
-                variant="contained"
-                onClick={sendInterview}
-                disabled={isStreaming}
-              >
-                {t("general.submit")}
-              </Button>
-            </Box>
-          </>
-        )}
+              <Box
+                sx={{
+                  paddingTop: "12px",
+                  display: "flex",
+                  flexDirection: "row",
+                }}>
+                <Button
+                  className={styles.buttonBack}
+                  variant="outlined"
+                  onClick={goBack}>
+                  {t("general.back")}
+                </Button>
+                <Button
+                  variant="contained"
+                  sx={{ display: "flex", justifyContent: "center" }}
+                  onClick={() => {
+                    setShowFeedbackPromptDialog(true);
+                  }}
+                  disabled={isStreaming}>
+                  {t("general.regenerate")}
+                  <AutorenewIcon sx={{ marginLeft: 0.5 }} />
+                </Button>
+                <Button
+                  variant="contained"
+                  onClick={sendInterview}
+                  disabled={isStreaming}>
+                  {t("general.submit")}
+                </Button>
+              </Box>
+            </>
+          )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
-export default Result
+export default Result;
