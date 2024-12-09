@@ -309,19 +309,19 @@ function Questions() {
               onClick={
                 feedback !== "" ? handleNextQuestion : handleGenerateFeedback
               }
-             /*  disabled={
+              disabled={
                 data?.Questions[currentQuestionIndex].IsRequired
                   ? answer.length > 0 && wasQuestionAnswered
                     ? false
                     : true
                   : false
-              } */
-             /*  sx={{
+              }
+              sx={{
                 backgroundColor: isDisabled ? "lightgray" : "primary.main",
                 "&:hover": {
                   backgroundColor: isDisabled ? "lightgray" : "primary.dark",
                 },
-              }} */
+              }}
             >
               {t(feedback === "" ? "general.validate" : "general.next")}
             </Button>
@@ -329,19 +329,19 @@ function Questions() {
             <Button
               variant="contained"
               onClick={handleNextQuestion}
-              /* disabled={
+              disabled={
                 data?.Questions[currentQuestionIndex].IsRequired
                   ? answer.length > 0
                     ? false
                     : true
                   : false
-              } */
-              /* sx={{
+              }
+              sx={{
                 backgroundColor: isDisabled ? "lightgray" : "primary.main",
                 "&:hover": {
                   backgroundColor: isDisabled ? "lightgray" : "primary.dark",
                 },
-              }} */
+              }}
             >
               {t("general.generate")}
             </Button>
