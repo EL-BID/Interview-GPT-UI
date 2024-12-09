@@ -311,7 +311,7 @@ function Questions() {
               }
               disabled={
                 data?.Questions[currentQuestionIndex].IsRequired
-                  ? answer.length > 0 && wasQuestionAnswered
+                  ? answer.length > 0 /* && wasQuestionAnswered */
                     ? false
                     : true
                   : false
