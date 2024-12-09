@@ -15,6 +15,8 @@ import {
   TableCell,
   TableBody,
   Tooltip,
+  Autocomplete,
+  Avatar,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { IQuestion } from "../../models/IQuestion";
@@ -31,6 +33,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { createData } from "../../utils/tableUtil";
 import { useTranslation } from "react-i18next";
+import { Menu } from "@mui/icons-material";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -40,7 +43,8 @@ function CreateInterview() {
   const [interviewName, setInterviewName] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [prompt, setPrompt] = useState<string>("");
-  const [emails, setEmails] = useState<string>("");
+  const [emails, setEmails] = useState<string[]>([]);
+  const [emailInput, setEmailInput] = useState<string>("");
   const [existingInvitations, setExistingInvitations] = useState<any[]>([]);
   const [interviewUuid, setInterviewUuid] = useState<string | null>(null);
   const [existingQuestions, setExistingQuestions] = useState<IQuestion[]>([]);
@@ -75,11 +79,7 @@ function CreateInterview() {
             setDescription(interview.Description);
             setPrompt(interview.Prompt);
             setQuestions(interview.Questions || []);
-            setEmails(
-              interview.Invitations.map((invite: any) => invite.Email).join(
-                ", "
-              )
-            );
+            setEmails(interview.Invitations.map((invite: any) => invite.Email));
             setInterviewUuid(interview.Uuid);
             setExistingInvitations(interview.Invitations || []);
             setExistingQuestions(interview.Questions || []);
@@ -167,10 +167,7 @@ function CreateInterview() {
     try {
       const emailList = Array.from(
         new Set(
-          emails
-            .split(",")
-            .map((email) => email.trim())
-            .filter((email) => email !== "")
+          emails.map((email) => email.trim()).filter((email) => email !== "")
         )
       );
 
@@ -372,239 +369,314 @@ function CreateInterview() {
         </h2>
       </div>
       <Box className={styles.formContainer}>
+        <div className={styles.stepContainer}>
+          <Avatar className={styles.avatar}>
+            <span>1</span>
+          </Avatar>
+          <div className={styles.column}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+              }}
+            >
+              <Typography variant="h6" className={styles.title}>
+                {t("general.admin.interviewname")}
+              </Typography>
+              {viewOnly && (
+                <IconButton onClick={handleEditMode}>
+                  <EditIcon />
+                </IconButton>
+              )}
+            </div>
+
+            <TextField
+              label={t("general.admin.interviewname")}
+              variant="standard"
+              fullWidth
+              margin="normal"
+              className={styles.textField}
+              value={interviewName}
+              onChange={(e) => !viewOnly && setInterviewName(e.target.value)}
+              disabled={viewOnly}
+            />
+            <TextField
+              label={t("general.admin.description")}
+              variant="standard"
+              fullWidth
+              margin="normal"
+              multiline
+              className={styles.textField}
+              value={description}
+              onChange={(e) => !viewOnly && setDescription(e.target.value)}
+              disabled={viewOnly}
+            />
+            <TextField
+              label="Prompt"
+              variant="standard"
+              fullWidth
+              margin="normal"
+              multiline
+              className={styles.textField}
+              value={prompt}
+              onChange={(e) => !viewOnly && setPrompt(e.target.value)}
+              disabled={viewOnly}
+            />
+            <TextField
+              variant="standard"
+              fullWidth
+              margin="normal"
+              multiline
+              className={`${styles.textField} ${styles.AIModel}`}
+              value={"GPT-4o"}
+              disabled
+            />
+          </div>
+        </div>
+        <div
+          style={{
+            marginTop: "32px",
+          }}
+          className={styles.stepContainer}
+        >
+          <Avatar className={styles.avatar}>
+            <span>2</span>
+          </Avatar>
+          <div className={styles.column}>
+            <Typography variant="h6" className={styles.title}>
+              {t("general.admin.questions")}
+            </Typography>
+            <Box className={styles.questionContainer}>
+              {!viewOnly && (
+                <Button
+                  variant="contained"
+                  size="small"
+                  style={{
+                    width: "100%",
+                    maxWidth: "250px",
+                    minWidth: "100px",
+                    borderRadius: "20px",
+                  }}
+                  onClick={handleAddQuestion}
+                >
+                  {t("general.admin.addQuestion")}
+                </Button>
+              )}
+            </Box>
+            {showQuestionField && !viewOnly && (
+              <TextField
+                label="Nombre de la Pregunta"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                className={styles.textField}
+                value={newQuestion}
+                onChange={(e) => setNewQuestion(e.target.value)}
+                onKeyDown={handleKeyPress}
+              />
+            )}
+            <Box className={styles.questionsList}>
+              {questions
+                .sort((a, b) => a.QuestionOrder - b.QuestionOrder)
+                .map((question, index) => (
+                  <Paper key={question.Id} className={styles.questionItem}>
+                    <Typography
+                      variant="body1"
+                      fontWeight={"bold"}
+                      className={styles.questionText}
+                    >
+                      {t("general.admin.question")} {index + 1}
+                    </Typography>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        width: "100%",
+                      }}
+                    >
+                      {editQuestionId === question.Id && !viewOnly ? (
+                        <TextField
+                          value={editedQuestionText}
+                          onChange={(e) =>
+                            setEditedQuestionText(e.target.value)
+                          }
+                          variant="outlined"
+                          fullWidth
+                          margin="normal"
+                          className={styles.textField}
+                        />
+                      ) : (
+                        <Typography
+                          variant="body1"
+                          className={styles.questionText}
+                        >
+                          {question.QuestionText}
+                        </Typography>
+                      )}
+                      {!viewOnly && (
+                        <>
+                          {editQuestionId === question.Id ? (
+                            <>
+                              <IconButton
+                                onClick={() =>
+                                  handleSaveEditedQuestion(question.Id)
+                                }
+                              >
+                                <SaveIcon />
+                              </IconButton>
+                              <IconButton onClick={handleCancelEdit}>
+                                <DeleteIcon />
+                              </IconButton>
+                            </>
+                          ) : (
+                            <>
+                              <IconButton
+                                onClick={() => handleEditQuestion(question.Id)}
+                              >
+                                <EditIcon />
+                              </IconButton>
+                              <IconButton
+                                onClick={() =>
+                                  handleDeleteQuestion(question.Id)
+                                }
+                              >
+                                <DeleteIcon />
+                              </IconButton>
+                            </>
+                          )}
+                          <IconButton>
+                            <Menu />
+                          </IconButton>
+                        </>
+                      )}
+                    </div>
+                  </Paper>
+                ))}
+            </Box>
+          </div>
+        </div>
+        <div
+          style={{
+            marginTop: "32px",
+          }}
+          className={styles.stepContainer}
+        >
+          <Avatar className={styles.avatar}>
+            <span>3</span>
+          </Avatar>
+          <div className={styles.column}>
+            <Typography variant="h6" className={styles.title}>
+              {t("general.admin.invitationEmail")}
+            </Typography>
+            <Box className={styles.questionContainer}>
+              <Autocomplete
+                multiple
+                disableClearable={viewOnly}
+                disabled={viewOnly}
+                options={[]}
+                fullWidth
+                freeSolo
+                limitTags={3}
+                getOptionLabel={(option) => option}
+                value={emails}
+                onChange={(event: any, newValue: string[], reason) => {
+                  setEmails(newValue);
+                }}
+                inputValue={emailInput}
+                onInputChange={(event, newInputValue) => {
+                  setEmailInput(newInputValue);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    setEmails([...emails, emailInput]);
+                    setEmailInput("");
+                  }
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    placeholder={!viewOnly ? t("general.admin.email") : ""}
+                  />
+                )}
+              />
+            </Box>
+          </div>
+        </div>
+        <br />
+        {interviewId ? (
+          <TableContainer component={Paper}>
+            <Table sx={{ minWidth: 650 }} aria-label="simple table">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Email</TableCell>
+                  <TableCell align="right">
+                    {" "}
+                    {t("general.admin.status")}
+                  </TableCell>
+                  <TableCell align="right">Link</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {existingInvitations.map((invitation) => (
+                  <TableRow
+                    key={invitation.id}
+                    sx={{
+                      "&:last-child td, &:last-child th": { border: 0 },
+                    }}
+                  >
+                    <TableCell component="th" scope="row">
+                      {invitation.Email}
+                    </TableCell>
+                    <TableCell align="right">
+                      {invitation.InvitationStatus}
+                    </TableCell>
+                    <TableCell align="right">
+                      <Tooltip title="Copy invitation link">
+                        <IconButton
+                          onClick={() =>
+                            handleCopyInvitationLink(
+                              invitation.InvitationCode,
+                              interviewUuid || ""
+                            )
+                          }
+                          size="small"
+                        >
+                          <ContentCopyIcon fontSize="small" />
+                        </IconButton>
+                      </Tooltip>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        ) : null}
+        <br />
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            justifyContent: "space-between",
             width: "100%",
+            justifyContent: "center",
+            marginBottom: "30px",
           }}
         >
-          <Typography variant="h6" className={styles.title}>
-            {t("general.admin.interviewname")}
-          </Typography>
-          {viewOnly && (
-            <IconButton onClick={handleEditMode}>
-              <EditIcon />
-            </IconButton>
-          )}
-        </div>
-
-        <TextField
-          label={t("general.admin.interviewname")}
-          variant="standard"
-          fullWidth
-          margin="normal"
-          className={styles.textField}
-          value={interviewName}
-          onChange={(e) => !viewOnly && setInterviewName(e.target.value)}
-          disabled={viewOnly}
-        />
-        <TextField
-          label={t("general.admin.description")}
-          variant="standard"
-          fullWidth
-          margin="normal"
-          multiline
-          className={styles.textField}
-          value={description}
-          onChange={(e) => !viewOnly && setDescription(e.target.value)}
-          disabled={viewOnly}
-        />
-        <TextField
-          label="Prompt"
-          variant="standard"
-          fullWidth
-          margin="normal"
-          multiline
-          className={styles.textField}
-          value={prompt}
-          onChange={(e) => !viewOnly && setPrompt(e.target.value)}
-          disabled={viewOnly}
-        />
-
-        <Box className={styles.questionContainer}>
-          <Typography variant="h6" className={styles.title}>
-            {t("general.admin.questions")}
-          </Typography>
+          <Button variant="contained" color="secondary" onClick={handleGoBack}>
+            {viewOnly ? t("general.admin.back") : t("general.admin.cancel")}
+          </Button>
           {!viewOnly && (
-            <Fab
-              size="small"
-              color="primary"
-              aria-label="add"
-              sx={{ margin: "20px" }}
-              onClick={handleAddQuestion}
-            >
-              <AddIcon className={styles.addButton} />
-            </Fab>
-          )}
-        </Box>
-        {showQuestionField && !viewOnly && (
-          <TextField
-            label="Nombre de la Pregunta"
-            variant="outlined"
-            fullWidth
-            margin="normal"
-            className={styles.textField}
-            value={newQuestion}
-            onChange={(e) => setNewQuestion(e.target.value)}
-            onKeyDown={handleKeyPress}
-          />
-        )}
-        <Box className={styles.questionsList}>
-          {questions
-            .sort((a, b) => a.QuestionOrder - b.QuestionOrder)
-            .map((question, index) => (
-              <Paper key={question.Id} className={styles.questionItem}>
-                <DragIndicatorIcon className={styles.dragIcon} />
-                {editQuestionId === question.Id && !viewOnly ? (
-                  <TextField
-                    value={editedQuestionText}
-                    onChange={(e) => setEditedQuestionText(e.target.value)}
-                    variant="outlined"
-                    fullWidth
-                    margin="normal"
-                    className={styles.textField}
-                  />
-                ) : (
-                  <Typography variant="body1" className={styles.questionText}>
-                    {question.QuestionText}
-                  </Typography>
-                )}
-                {!viewOnly && (
-                  <>
-                    {editQuestionId === question.Id ? (
-                      <>
-                        <IconButton
-                          onClick={() => handleSaveEditedQuestion(question.Id)}
-                        >
-                          <SaveIcon />
-                        </IconButton>
-                        <IconButton onClick={handleCancelEdit}>
-                          <DeleteIcon />
-                        </IconButton>
-                      </>
-                    ) : (
-                      <>
-                        <IconButton
-                          onClick={() => handleEditQuestion(question.Id)}
-                        >
-                          <EditIcon />
-                        </IconButton>
-                        <IconButton
-                          onClick={() => handleDeleteQuestion(question.Id)}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </>
-                    )}
-                    <IconButton
-                      onClick={() => handleMoveQuestion(question.Id, "up")}
-                      disabled={index === 0}
-                    >
-                      <ArrowUpwardIcon />
-                    </IconButton>
-                    <IconButton
-                      onClick={() => handleMoveQuestion(question.Id, "down")}
-                      disabled={index === questions.length - 1}
-                    >
-                      <ArrowDownwardIcon />
-                    </IconButton>
-                  </>
-                )}
-              </Paper>
-            ))}
-          <Box className={styles.questionContainer}>
-            <Typography variant="h6" className={styles.title}>
-              {t("general.admin.invitationEmail")}
-            </Typography>
-            <TextField
-              label={t("general.admin.emailseparate")}
-              variant="outlined"
-              fullWidth
-              margin="normal"
-              className={styles.textField}
-              value={emails}
-              onChange={(e) => !viewOnly && setEmails(e.target.value)}
-              disabled={viewOnly}
-            />
-          </Box>
-          <br />
-          {interviewId ? (
-            <TableContainer component={Paper}>
-              <Table sx={{ minWidth: 650 }} aria-label="simple table">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Email</TableCell>
-                    <TableCell align="right">
-                      {" "}
-                      {t("general.admin.status")}
-                    </TableCell>
-                    <TableCell align="right">Link</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {existingInvitations.map((invitation) => (
-                    <TableRow
-                      key={invitation.id}
-                      sx={{ "&:last-child td, &:last-child th": { border: 0 } }}
-                    >
-                      <TableCell component="th" scope="row">
-                        {invitation.Email}
-                      </TableCell>
-                      <TableCell align="right">
-                        {invitation.InvitationStatus}
-                      </TableCell>
-                      <TableCell align="right">
-                        <Tooltip title="Copy invitation link">
-                          <IconButton
-                            onClick={() =>
-                              handleCopyInvitationLink(
-                                invitation.InvitationCode,
-                                interviewUuid || ""
-                              )
-                            }
-                            size="small"
-                          >
-                            <ContentCopyIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          ) : null}
-          <br />
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              width: "100%",
-              justifyContent: "center",
-              marginBottom: "30px",
-            }}
-          >
-            {!viewOnly && (
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={handleSaveInterview}
-                style={{ marginRight: "10px" }}
-              >
-                {t("general.admin.save")}
-              </Button>
-            )}
             <Button
               variant="contained"
-              color="secondary"
-              onClick={handleGoBack}
+              color="primary"
+              onClick={handleSaveInterview}
+              style={{ marginRight: "10px" }}
             >
-              {viewOnly ? t("general.admin.back") : t("general.admin.cancel")}
+              {t("general.admin.save")}
             </Button>
-          </div>
-        </Box>
+          )}
+        </div>
       </Box>
     </div>
   );

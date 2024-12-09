@@ -16,11 +16,15 @@ import styles from "./Questionnaire.module.scss";
 import SpeechRecognition, {
   useSpeechRecognition,
 } from "react-speech-recognition";
+import prompts from "../../services/prompts.json";
 import { fetchQuestions } from "../../store/slices/questionsSlice";
 import { IInterviewState } from "../../models/IInterviewState";
-import { callAPI } from "../../services/interview.service";
+import {
+  callAPI,
+  generateInterviewGPT,
+} from "../../services/interview.service";
 import { useTranslation } from "react-i18next";
-
+import { replacePrompts } from "../../services/replacePrompts";
 
 function Questions() {
   const navigate = useNavigate();
@@ -54,13 +58,13 @@ function Questions() {
     {}
   );
   const [isDisabled, setIsDisabled] = useState(true);
-
+  const [feedback, setFeedback] = useState<string>("");
+  const [wasQuestionAnswered, setwasQuestionAnswered] =
+    useState<boolean>(false);
 
   const handleToggle = () => {
     setIsDisabled(!isDisabled);
   };
-
-
 
   useEffect(() => {
     setAnswer(transcript);
@@ -159,8 +163,10 @@ function Questions() {
     );
 
     if (currentQuestionIndex < (data?.Questions.length || 0) - 1) {
+      setFeedback("");
       navigate(
-        `/${uuid}/questions/${currentQuestionIndex + 2
+        `/${uuid}/questions/${
+          currentQuestionIndex + 2
         }?invitationCode=${invitationCode}`
       );
     } else {
@@ -180,13 +186,32 @@ function Questions() {
   };
 
   const handleSpeak = (text: string) => {
-    if ('speechSynthesis' in window) {
+    if ("speechSynthesis" in window) {
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "es-419"
+      utterance.lang = "es-419";
       window.speechSynthesis.speak(utterance);
-      return null
+      return null;
     } else {
-      alert('Lo siento, tu navegador no soporta esta característica.');
+      alert("Lo siento, tu navegador no soporta esta característica.");
+    }
+  };
+
+  const handleGenerateFeedback = async () => {
+    if (feedback !== "") {
+      setFeedback("");
+    }
+    await generateInterviewGPT(
+      replacePrompts(prompts.generateAnswerFeedback, {
+        question: data?.Questions[currentQuestionIndex].QuestionText || "",
+        answer,
+      }),
+      (response: any) => {
+        setFeedback(response);
+      },
+      () => {}
+    );
+    if (feedback.includes("La pregunta fue respondida correctamente.")) {
+      setwasQuestionAnswered(true);
     }
   };
 
@@ -196,18 +221,24 @@ function Questions() {
         <div style={{ marginBottom: "40px" }}>
           <p>
             {t("general.question")} {currentQuestionIndex + 1}
-            <br/>
-            <br/>
-            {currentQuestionIndex + 1}{t("general.progress")}{data?.Questions.length}
-            
+            <br />
+            <br />
+            {currentQuestionIndex + 1}
+            {t("general.progress")}
+            {data?.Questions.length}
             {/* {data?.Questions[currentQuestionIndex].Id} */}
           </p>
           <h2>
             {data?.Questions[currentQuestionIndex].QuestionText}{" "}
-            <IconButton onClick={() => handleSpeak(data?.Questions[currentQuestionIndex].QuestionText || '')}>
+            <IconButton
+              onClick={() =>
+                handleSpeak(
+                  data?.Questions[currentQuestionIndex].QuestionText || ""
+                )
+              }
+            >
               <HeadphonesOutlinedIcon />{" "}
             </IconButton>
-
           </h2>
           <p>{t("general.useMic")}</p>
           <Button
@@ -244,6 +275,19 @@ function Questions() {
           inputProps={{ cols: 40 }}
           fullWidth
         ></TextField>
+        {feedback !== "" ? (
+          <TextField
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            variant="outlined"
+            multiline
+            minRows={3}
+            maxRows={12}
+            style={{ marginTop: "20px" }}
+            inputProps={{ cols: 40 }}
+            fullWidth
+          ></TextField>
+        ) : null}
 
         <Box
           sx={{
@@ -260,28 +304,71 @@ function Questions() {
             {t("general.back")}
           </Button>
           {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
-            <Button variant="contained" onClick={handleNextQuestion} disabled={data?.Questions[currentQuestionIndex].IsRequired ? (answer.length > 0 ? false : true) : false} sx={{
-              backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
-              '&:hover': {
-                backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
-              },
-            }}>
-              {t("general.next")}
+            <Button
+              variant="contained"
+              onClick={
+                feedback !== "" ? handleNextQuestion : handleGenerateFeedback
+              }
+              disabled={
+                data?.Questions[currentQuestionIndex].IsRequired
+                  ? answer.length > 0 /* && wasQuestionAnswered */
+                    ? false
+                    : true
+                  : false
+              }
+              sx={{
+                backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                "&:hover": {
+                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                },
+              }}
+            >
+              {t(feedback === "" ? "general.validate" : "general.next")}
             </Button>
           ) : (
             <Button
               variant="contained"
               onClick={handleNextQuestion}
-              disabled={data?.Questions[currentQuestionIndex].IsRequired ? (answer.length > 0 ? false : true) : false} sx={{
-                backgroundColor: isDisabled ? 'lightgray' : 'primary.main',
-                '&:hover': {
-                  backgroundColor: isDisabled ? 'lightgray' : 'primary.dark',
+              disabled={
+                data?.Questions[currentQuestionIndex].IsRequired
+                  ? answer.length > 0
+                    ? false
+                    : true
+                  : false
+              }
+              sx={{
+                backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                "&:hover": {
+                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
                 },
               }}
             >
               {t("general.generate")}
             </Button>
           )}
+          {feedback !== "" &&
+          !data?.Questions[currentQuestionIndex].IsRequired &&
+          !wasQuestionAnswered ? (
+            <Button
+              variant="contained"
+              onClick={handleNextQuestion}
+              disabled={
+                data?.Questions[currentQuestionIndex].IsRequired
+                  ? answer.length > 0
+                    ? false
+                    : true
+                  : false
+              }
+              sx={{
+                backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                "&:hover": {
+                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                },
+              }}
+            >
+              {t("general.next")}
+            </Button>
+          ) : null}
         </Box>
       </div>
     </div>

@@ -20,6 +20,35 @@
         width: 70%;
     }
 
+    .AIModel {
+        div::before {
+            border-bottom: 2px solid #77a1d3;
+        }
+    }
+
+    .stepContainer {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .column {
+        display: flex;
+        flex-direction: column;
+        width: 70%;
+        margin-left: 20px;
+    }
+
+    .avatar {
+        background-color: #ffffff;
+        color: #7EA2D6;
+
+        span {
+            filter: drop-shadow(2px 3px 4px rgba(0, 0, 0, 0.85));
+        }
+
+        box-shadow: 4px 7px 10px 1px rgba(0, 0, 0, 0.53);
+    }
 
     .textField {
         margin-bottom: 16px;
@@ -27,8 +56,8 @@
 
     .questionContainer {
         display: flex;
-        align-items: center;
-        margin-top: 32px;
+        flex-direction: column;
+        justify-content: center;
     }
 
 
@@ -37,27 +66,27 @@
         width: 100%;
         margin-top: 16px;
     }
-    
+
     .questionItem {
         display: flex;
-        align-items: center;
-        padding: 8px;
+        flex-direction: column;
+        justify-content: center;
+        padding: 10px;
+        border-radius: 12px;
         margin-bottom: 8px;
     }
-    
+
     .dragIcon {
         cursor: move;
         margin-right: 8px;
     }
-    
+
     .questionText {
         flex-grow: 1;
     }
 
-    
+
 
 
 
 }
-
-

@@ -1,0 +1,5 @@
+{
+  "generateAnswerFeedback": "Dada esta pregunta: '{question}' y esta respuesta:\n'{answer}', puedes determinar si está o no respondiendo la pregunta de manera correcta y darle feedback para mejorar su respuesta?\nPorfavor responde comenzando con 'La pregunta fue respondida correctamente' o 'La pregunta no fue respondida correctamente'",
+  "generateResultFeedback": "{prompt}. The content to be generated should not exceed 3 paragraphs. \n {userInterviewData}",
+  "regenerateWithUserFeedback": "This is the feedback you provided: '{feedback}'\n\nBased on this feedback, could you improve these areas: {userFeedback}"
+}
