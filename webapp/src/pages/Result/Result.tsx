@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
-import { Box, Button, TextField, CircularProgress, Alert } from "@mui/material";
+import { Box, Button, TextField, CircularProgress, Alert, Dialog, DialogTitle, Typography, DialogContent, Rating, DialogActions } from "@mui/material";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
@@ -30,7 +30,8 @@ function Result() {
   const [finalPrompt, setFinalPrompt] = useState<string>("");
   const [messageError, setMessageError] = useState<boolean>(false);
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
-
+  const [open, setOpen] = useState(false);
+  const [rating, setRating] = useState<number | null>(null);
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
@@ -49,31 +50,8 @@ function Result() {
   );
 
   const sendInterview = async () => {
-    try {
-      const ResultUser = answerByUser !== responseInterview ? answerByUser : "";
-      const ResultAi = responseInterview;
-      const resultBody = {
-        InvitationCode: invitationCode || "",
-        ResultUser: ResultUser,
-        ResultAi: ResultAi,
-      };
+    setOpen(true);
 
-      const response = await callAPI({
-        method: "PUT",
-        endpoint: `${endpoint}/public/result`,
-        body: resultBody,
-      });
-      if (response !== null) {
-        setCongratulations(true);
-        setMessageError(false);
-      } else {
-        setMessageError(true);
-        setCongratulations(false);
-      }
-      console.log("All answers saved successfully.", response);
-    } catch (error) {
-      console.error("Error saving answers:", error);
-    }
   };
 
   const regenerateResponse = () => {
@@ -101,6 +79,38 @@ function Result() {
 
     iaGeneration();
   };
+
+  const handleClose = () => setOpen(false);
+
+  const handleConfirm =async ()=>{
+    
+    try {
+      const ResultUser = answerByUser !== responseInterview ? answerByUser : "";
+      const ResultAi = responseInterview;
+      const resultBody = {
+        InvitationCode: invitationCode || "",
+        ResultUser: ResultUser,
+        ResultAi: ResultAi,
+      };
+
+      const response = await callAPI({
+        method: "PUT",
+        endpoint: `${endpoint}/public/result`,
+        body: resultBody,
+      });
+      if (response !== null) {
+        setCongratulations(true);
+        setMessageError(false);
+      } else {
+        setMessageError(true);
+        setCongratulations(false);
+      }
+      console.log("All answers saved successfully.", response);
+    } catch (error) {
+      console.error("Error saving answers:", error);
+    }
+  }
+
 
   useEffect(() => {
     if (data !== null && answers !== null) {
@@ -140,6 +150,8 @@ function Result() {
   const goBack = () => {
     navigate(-1);
   };
+
+
 
   return (
     <>
@@ -229,6 +241,35 @@ function Result() {
                   {t("general.submit")}
                 </Button>
               </Box>
+              <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+              <DialogTitle>
+                <Typography variant="h6">Confirm Your Submission</Typography>
+              </DialogTitle>
+              <DialogContent>
+                <Typography variant="body1" gutterBottom>
+                  Your responses were generated with the assistance of AI. We recommend reviewing them before submission, as AI may occasionally produce inaccurate or incomplete content.
+                </Typography>
+                <Box mt={2} textAlign="center">
+                  <Typography variant="subtitle1">How helpful was the AI in assisting you today?</Typography>
+                  <br/>
+                  <Rating
+                    value={rating}
+                    onChange={(_, newValue) => setRating(newValue)}
+                    size="large"
+                    precision={0.5}
+                  />
+                </Box>
+              </DialogContent>
+              <DialogActions>
+                <Button onClick={handleClose} color="secondary">
+                  Cancel
+                </Button>
+                <Button onClick={handleConfirm} variant="contained" color="primary" disabled={rating === null}>
+                  Confirm
+                </Button>
+              </DialogActions>
+            </Dialog>
+
             </>
           )}
         </div>
