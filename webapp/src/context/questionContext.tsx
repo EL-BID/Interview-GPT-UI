@@ -1,0 +1,84 @@
+import React from "react";
+import { createContext, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../store/store";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
+import { IQuestion } from "../models/IQuestion";
+import { callAPI } from "../services/interview.service";
+
+export const QuestionStore = createContext<{
+    questions: IQuestion[];
+    setQuestions: (questions: IQuestion[]) => void;
+    loading: boolean;
+    sessionId: number;
+    currentQuestionIndex: number;
+    setCurrentQuestionIndex: (index: number) => void;
+    currentQuestion: IQuestion | null;
+    setCurrentQuestion: (question: IQuestion) => void;
+}>({
+    questions: [],
+    setQuestions: () => {},
+    loading: false,
+    sessionId: 0,
+    currentQuestionIndex: 0,
+    setCurrentQuestionIndex: () => {},
+    currentQuestion: null,
+    setCurrentQuestion: () => {},
+});
+
+QuestionStore.displayName = "QuestionContext";
+
+function QuestionContext({children}: {children: React.ReactNode}){
+
+    const [questions, setQuestions] = useState<IQuestion[]>([]);
+    const [loading, setLoading] = useState<boolean>(false);
+    const [sessionId, setSessionId] = useState<number>(0);
+    const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
+    const [currentQuestion, setCurrentQuestion] = useState<IQuestion | null>(null);
+   
+    
+    const [searchParams] = useSearchParams();
+    
+    
+    const invitationCode = searchParams.get("invitationCode");
+    const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+    const location = useLocation();
+    const uuidMatch = location.pathname.match(/\/public\/([^/]+)\/questions/);
+    const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
+
+    const questionNumMatch = location.pathname.match(/\/questions\/(\d+)/);
+    const questionId = questionNumMatch ? questionNumMatch[1] : "Number not found";
+    
+
+
+    useEffect(() => {
+       
+        const fetchQuestions = async () => {
+            
+           
+            setLoading(true);
+            const response = await callAPI({
+                method: "GET",
+                endpoint: `${endpoint}/public/interview?Uuid=${uuid}&InvitationCode=${invitationCode}`,
+            });
+            if(response){
+            setQuestions(response.interview.Questions);
+            setSessionId(response.session.Id);
+            setCurrentQuestionIndex(parseInt(questionId || "") - 1);
+            setCurrentQuestion(response.interview.Questions[parseInt(questionId || "") - 1]);
+            setLoading(false);
+            }
+            
+        }
+        fetchQuestions();
+    }, [questionId]);
+
+
+    return (
+        <QuestionStore.Provider value={{questions, setQuestions, loading, sessionId, currentQuestionIndex, setCurrentQuestionIndex, currentQuestion, setCurrentQuestion}}>
+            {children}
+        </QuestionStore.Provider>
+    )
+}
+
+export default QuestionContext;
