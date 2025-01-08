@@ -13,17 +13,18 @@ function Home() {
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
+  console.log(invitationCode);
 
   const [invitationcodevalue, setInvitationcodevalue] = useState<string>('')
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false)
   const { t } = useTranslation();
   const startInterview = () => {
     if (invitationCode === null) {
-      navigate(`/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
+      navigate(`/public/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
       setOpenSnackbar(true)
     }
     else {
-      navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
+      navigate(`/public/${uuid}/introduction?invitationCode=${invitationCode}`);
     }
   };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import { IQuestion } from "../../models/IQuestion";
 import { Box, Button, IconButton, TextField } from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -25,14 +25,15 @@ import {
 } from "../../services/interview.service";
 import { useTranslation } from "react-i18next";
 import { replacePrompts } from "../../services/replacePrompts";
+import { QuestionStore } from "../../context/questionContext";
+import { responseStore } from "../../context/responseContext";
+import { IAnswerData } from "../../models/IAnswer";
 
 function Questions() {
   const navigate = useNavigate();
-  const dispatch = useDispatch<AppDispatch>();
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
-  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
   const { t } = useTranslation();
   const {
     transcript,
@@ -40,149 +41,91 @@ function Questions() {
     resetTranscript,
     browserSupportsSpeechRecognition,
   } = useSpeechRecognition();
-  const { data, loading, error } = useSelector(
-    (state: { interview: IInterviewState }) => state.interview
-  );
-  const { questionId } = useParams<{ questionId: string }>();
 
-  const answers = useSelector(
-    (state: RootState) => state.interviewAnswer.answers
-  );
 
-  const currentQuestionIndex = parseInt(questionId || "") - 1;
-  const currentQuestion: IQuestion | undefined =
-    data?.Questions[currentQuestionIndex];
+
 
   const [answer, setAnswer] = useState<string>("");
-  const [storedAnswers, setStoredAnswers] = useState<{ [key: number]: any }>(
-    {}
-  );
   const [isDisabled, setIsDisabled] = useState(true);
   const [feedback, setFeedback] = useState<string>("");
   const [wasQuestionAnswered, setwasQuestionAnswered] =
     useState<boolean>(false);
 
-  const handleToggle = () => {
-    setIsDisabled(!isDisabled);
-  };
+
+
+  const { currentQuestion,
+    currentQuestionIndex,
+    sessionId,
+    questions,
+    setCurrentQuestionIndex,
+    setCurrentQuestion } = useContext(QuestionStore);
+
+
+  const { responses,
+    updateAnswer
+  } = useContext(responseStore);
+
+
 
   useEffect(() => {
     setAnswer(transcript);
   }, [transcript]);
 
-  useEffect(() => {
-    const fetchStoredAnswers = async () => {
-      try {
-        const response = await callAPI({
-          method: "GET",
-          endpoint: `${endpoint}/public/responses?InvitationCode=${invitationCode}`,
-        });
 
-        console.log("responseGET", response);
-        const answersData = response.reduce((acc: any, ans: any) => {
-          acc[ans.InterviewQuestionId] = ans;
-          return acc;
-        }, {});
+  const createAnswer = useCallback((responseText: string): IAnswerData => ({
+    InvitationCode: invitationCode || "",
+    SessionId: sessionId,
+    ResponseText: responseText,
+    InterviewQuestionId: currentQuestion?.Id || 0,
+  }), [invitationCode, sessionId, currentQuestion?.Id]);
 
-        setStoredAnswers(answersData);
-      } catch (error) {
-        console.error("Error fetching stored answers:", error);
-      }
-    };
 
-    fetchStoredAnswers();
-  }, [invitationCode, endpoint]);
 
   useEffect(() => {
-    if (currentQuestion && currentQuestion.Id !== undefined) {
-      const storedAnswer = storedAnswers[currentQuestion.Id];
-      const reduxAnswer = answers[currentQuestion.Id];
-
-      // Prioridad de respuestas:
-      // 1. Respuesta modificada (Redux)
-      // 2. Respuesta almacenada (API)
-      if (reduxAnswer !== undefined) {
-        setAnswer(reduxAnswer);
-      } else if (storedAnswer) {
-        setAnswer(storedAnswer.ResponseText);
-        dispatch(
-          saveAnswer({
-            questionId: currentQuestion.Id,
-            answer: storedAnswer.ResponseText,
-          })
-        );
-      } else {
-        setAnswer("");
-      }
+    if (currentQuestion && currentQuestion.Id !== undefined && responses[currentQuestion.Id]?.ResponseText !== answer) {
+      const savedResponse = responses[currentQuestion.Id]?.ResponseText || '';
+      setAnswer(savedResponse);
     }
-  }, [currentQuestion, answers, storedAnswers, dispatch]);
+  }, [currentQuestion, responses]);
 
-  const saveAllAnswers = async (
-    currentAnswer: string,
-    currentQuestionId: number
-  ) => {
-    const updatedAnswers = {
-      ...answers,
-      [currentQuestionId]: currentAnswer,
-    };
-
-    console.log("updatedAnswers", updatedAnswers);
-    try {
-      for (const questionId in updatedAnswers) {
-        const responseText = updatedAnswers[questionId];
-        const storedAnswer = storedAnswers[questionId];
-        const responseBody = {
-          InvitationCode: invitationCode || "",
-          InterviewQuestionId: parseInt(questionId),
-          ResponseText: responseText,
-          ...(storedAnswer?.Id && { Id: storedAnswer.Id }),
-        };
-
-        await callAPI({
-          method: "PUT",
-          endpoint: `${endpoint}/public/response`,
-          body: responseBody,
-        });
-      }
-
-      console.log("All answers saved successfully.");
-    } catch (error) {
-      console.error("Error saving answers:", error);
-    }
-  };
 
   const handleNextQuestion = async () => {
-    if (!currentQuestion) return;
+
+    if (!currentQuestion?.Id) return;
     resetTranscript();
 
-    dispatch(
-      saveAnswer({
-        questionId: currentQuestion.Id,
-        answer,
-      })
-    );
-
-    if (currentQuestionIndex < (data?.Questions.length || 0) - 1) {
+    if (currentQuestionIndex < (questions.length || 0) - 1) {
       setFeedback("");
       navigate(
-        `/${uuid}/questions/${
-          currentQuestionIndex + 2
+        `/public/${uuid}/questions/${currentQuestionIndex + 2
         }?invitationCode=${invitationCode}`
       );
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+      setCurrentQuestion(questions[currentQuestionIndex + 1]);
+      const newAnswer = createAnswer(answer);
+      await updateAnswer(currentQuestion.Id, newAnswer);
     } else {
-      await saveAllAnswers(answer, currentQuestion.Id);
-      navigate(`/${uuid}/Result?invitationCode=${invitationCode}`);
+      const newAnswer = createAnswer(answer);
+      await updateAnswer(currentQuestion.Id, newAnswer);
+      navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
     }
   };
 
   const goBack = () => {
-    dispatch(
-      saveAnswer({
-        questionId: currentQuestion?.Id!,
-        answer,
-      })
-    );
+    if (!currentQuestion) return;
+    const savedResponse = responses[currentQuestion.Id]?.ResponseText || '';
+    setAnswer(savedResponse);
+    setCurrentQuestionIndex(currentQuestionIndex - 1);
+    setCurrentQuestion(questions[currentQuestionIndex - 1]);
     navigate(-1);
+    const newAnswer = createAnswer(answer);
+    try {
+      updateAnswer(currentQuestion.Id, newAnswer);
+    }
+    catch (e) {
+      console.error(e)
+    }
+
   };
 
   const handleSpeak = (text: string) => {
@@ -202,13 +145,13 @@ function Questions() {
     }
     await generateInterviewGPT(
       replacePrompts(prompts.generateAnswerFeedback, {
-        question: data?.Questions[currentQuestionIndex].QuestionText || "",
+        question: currentQuestion?.QuestionText || "",
         answer,
       }),
       (response: any) => {
         setFeedback(response);
       },
-      () => {}
+      () => { }
     );
     if (feedback.includes("La pregunta fue respondida correctamente.")) {
       setwasQuestionAnswered(true);
@@ -225,15 +168,14 @@ function Questions() {
             <br />
             {currentQuestionIndex + 1}
             {t("general.progress")}
-            {data?.Questions.length}
-            {/* {data?.Questions[currentQuestionIndex].Id} */}
+            {questions.length}
           </p>
           <h2>
-            {data?.Questions[currentQuestionIndex].QuestionText}{" "}
+            {currentQuestion?.QuestionText}{" "}
             <IconButton
               onClick={() =>
                 handleSpeak(
-                  data?.Questions[currentQuestionIndex].QuestionText || ""
+                  currentQuestion?.QuestionText || ""
                 )
               }
             >
@@ -303,19 +245,19 @@ function Questions() {
           >
             {t("general.back")}
           </Button>
-          {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
+          {currentQuestionIndex < (questions.length || 0) - 1 ? (
             <Button
               variant="contained"
               onClick={
                 feedback !== "" ? handleNextQuestion : handleGenerateFeedback
               }
-              disabled={
-                data?.Questions[currentQuestionIndex].IsRequired
-                  ? answer.length > 0 /* && wasQuestionAnswered */
+              /* disabled={
+                currentQuestion?.IsRequired
+                  ? answer.length > 0 && wasQuestionAnswered
                     ? false
                     : true
                   : false
-              }
+              } */
               sx={{
                 backgroundColor: isDisabled ? "lightgray" : "primary.main",
                 "&:hover": {
@@ -330,7 +272,7 @@ function Questions() {
               variant="contained"
               onClick={handleNextQuestion}
               disabled={
-                data?.Questions[currentQuestionIndex].IsRequired
+                currentQuestion?.IsRequired
                   ? answer.length > 0
                     ? false
                     : true
@@ -347,13 +289,13 @@ function Questions() {
             </Button>
           )}
           {feedback !== "" &&
-          !data?.Questions[currentQuestionIndex].IsRequired &&
-          !wasQuestionAnswered ? (
+            !currentQuestion?.IsRequired &&
+            !wasQuestionAnswered ? (
             <Button
               variant="contained"
               onClick={handleNextQuestion}
               disabled={
-                data?.Questions[currentQuestionIndex].IsRequired
+                currentQuestion?.IsRequired
                   ? answer.length > 0
                     ? false
                     : true

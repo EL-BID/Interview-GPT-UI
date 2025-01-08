@@ -23,11 +23,12 @@ function PreQuestionnaire() {
   };
 
   const dispatch = useDispatch();
+  
 
   const startInterview = () => {
     if (uuid !== null && invitationCode !== null) {
-      navigate(`/${uuid}/questions/1?invitationCode=${invitationCode}`);
-      dispatch(fetchQuestions({ uuid, invitationCode }))
+      navigate(`/public/${uuid}/questions/1?invitationCode=${invitationCode}`);
+      /* dispatch(fetchQuestions({ uuid, invitationCode })) */
     }
 
 
