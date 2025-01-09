@@ -3,10 +3,11 @@ import { createContext, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
-import { IQuestion } from "../models/IQuestion";
+import { IInterview, IQuestion } from "../models/IQuestion";
 import { callAPI } from "../services/interview.service";
 
 export const QuestionStore = createContext<{
+    interview: IInterview | null;
     questions: IQuestion[];
     setQuestions: (questions: IQuestion[]) => void;
     loading: boolean;
@@ -16,30 +17,32 @@ export const QuestionStore = createContext<{
     currentQuestion: IQuestion | null;
     setCurrentQuestion: (question: IQuestion) => void;
 }>({
+    interview: null,
     questions: [],
-    setQuestions: () => {},
+    setQuestions: () => { },
     loading: false,
     sessionId: 0,
     currentQuestionIndex: 0,
-    setCurrentQuestionIndex: () => {},
+    setCurrentQuestionIndex: () => { },
     currentQuestion: null,
-    setCurrentQuestion: () => {},
+    setCurrentQuestion: () => { },
 });
 
 QuestionStore.displayName = "QuestionContext";
 
-function QuestionContext({children}: {children: React.ReactNode}){
+function QuestionContext({ children }: { children: React.ReactNode }) {
 
     const [questions, setQuestions] = useState<IQuestion[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [sessionId, setSessionId] = useState<number>(0);
+    const [interview, setInterview] = useState<IInterview| null>(null);
     const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
     const [currentQuestion, setCurrentQuestion] = useState<IQuestion | null>(null);
-   
-    
+
+
     const [searchParams] = useSearchParams();
-    
-    
+
+
     const invitationCode = searchParams.get("invitationCode");
     const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
     const location = useLocation();
@@ -48,34 +51,31 @@ function QuestionContext({children}: {children: React.ReactNode}){
 
     const questionNumMatch = location.pathname.match(/\/questions\/(\d+)/);
     const questionId = questionNumMatch ? questionNumMatch[1] : "Number not found";
-    
 
 
     useEffect(() => {
-       
         const fetchQuestions = async () => {
-            
-           
             setLoading(true);
             const response = await callAPI({
                 method: "GET",
                 endpoint: `${endpoint}/public/interview?Uuid=${uuid}&InvitationCode=${invitationCode}`,
             });
-            if(response){
-            setQuestions(response.interview.Questions);
-            setSessionId(response.session.Id);
-            setCurrentQuestionIndex(parseInt(questionId || "") - 1);
-            setCurrentQuestion(response.interview.Questions[parseInt(questionId || "") - 1]);
-            setLoading(false);
+            if (response) {
+                setInterview(response.interview)
+                setQuestions(response.interview.Questions);
+                setSessionId(response.session.Id);
+                setCurrentQuestionIndex(parseInt(questionId || "") - 1);
+                setCurrentQuestion(response.interview.Questions[parseInt(questionId || "") - 1]);
+                setLoading(false);
             }
-            
+
         }
         fetchQuestions();
     }, [questionId]);
 
 
     return (
-        <QuestionStore.Provider value={{questions, setQuestions, loading, sessionId, currentQuestionIndex, setCurrentQuestionIndex, currentQuestion, setCurrentQuestion}}>
+        <QuestionStore.Provider value={{ interview, questions, setQuestions, loading, sessionId, currentQuestionIndex, setCurrentQuestionIndex, currentQuestion, setCurrentQuestion }}>
             {children}
         </QuestionStore.Provider>
     )
