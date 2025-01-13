@@ -1,6 +1,5 @@
-
-import React from 'react'
-import HeadTableComponent from './HeadTableComponent'
+import React from "react";
+import HeadTableComponent from "./HeadTableComponent";
 import {
   Box,
   Checkbox,
@@ -22,7 +21,7 @@ import {
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AssistantIcon from "@mui/icons-material/Assistant";
-import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined';
+import ChatOutlinedIcon from "@mui/icons-material/ChatOutlined";
 import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -41,8 +40,8 @@ import TextConverter from "../utils/TextConverter";
 import LinearProgress, {
   linearProgressClasses,
 } from "@mui/material/LinearProgress";
-import ConfirmationDialog from './ConfirmationDialog';
-import Loading from './Loading';
+import ConfirmationDialog from "./ConfirmationDialog";
+import Loading from "./Loading";
 
 type Order = "asc" | "desc";
 
@@ -84,63 +83,75 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       }
     };
 
-    const handleGenerateResponsesSummary = async () => {
-      if (selectedInterviewId) {
-        const interview = interviews.find(
-          (interview) => interview.Id === selectedInterviewId
-        );
-        if (interview) {
-          let promptText = "";
-          interview.Invitations!.forEach((invitation) => {
-            invitation.Responses.forEach((response) => {
-              const question = interview.Questions!.find(
-                (q) => q.Id === response.InterviewQuestionId
-              );
-              if (question) {
-                promptText += `Generate a summary report based on the following questions and answers:\n\nQuestion: ${question.QuestionText}\nAnswer: ${response.ResponseText}\n\n`;
-              }
-            });
-          });
+    // const handleGenerateResponsesSummary = async () => {
+    //   if (selectedInterviewId) {
+    //     const interview = interviews.find(
+    //       (interview) => interview.Id === selectedInterviewId
+    //     );
+    //     if (interview) {
+    //       let promptText = "";
+    //       interview.Invitations!.forEach((invitation) => {
+    //         invitation.Responses.forEach((response) => {
+    //           const question = interview.Questions!.find(
+    //             (q) => q.Id === response.InterviewQuestionId
+    //           );
+    //           if (question) {
+    //             promptText += `Generate a summary report based on the following questions and answers:\n\nQuestion: ${question.QuestionText}\nAnswer: ${response.ResponseText}\n\n`;
+    //           }
+    //         });
+    //       });
 
-          setLoader(true);
-          setResponse("");
-          handleOpenModal();
+    //       setLoader(true);
+    //       setResponse("");
+    //       handleOpenModal();
 
-          await generateInterviewGPT(promptText, setResponse, setLoader);
-        }
-      }
-    };
+    //       await generateInterviewGPT(promptText, setResponse, setLoader);
+    //     }
+    //   }
+    // };
 
-
-    const handleOpenChat = () => {
-      navigate(`/chat-interview?interviewId=${selectedInterviewId}`);
-    }
+    // const handleOpenChat = () => {
+    //   navigate(`/chat-interview?interviewId=${selectedInterviewId}`);
+    // }
 
     return (
       <Toolbar
         sx={{
           pl: { sm: 2 },
           pr: { xs: 1, sm: 1 },
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-end",
         }}
       >
-        {numSelected > 0 ? (
+        <div>
           <Typography
-            sx={{ flex: "1 1 100%" }}
+            sx={{ flex: "1 1 100%", fontWeight: "bold" }}
             color="inherit"
-            variant="subtitle1"
+            variant="h6"
             component="div"
           >
-            {numSelected} {t("general.admin.selected")}
+            Interviews
           </Typography>
-        ) : (
-          <Typography
-            sx={{ flex: "1 1 100%" }}
-            id="tableTitle"
-            component="div"
-          ></Typography>
-        )}
+          {numSelected > 0 ? (
+            <Typography
+              sx={{ flex: "1 1 100%" }}
+              color="inherit"
+              variant="subtitle1"
+              component="div"
+            >
+              {numSelected} {t("general.admin.selected")}
+            </Typography>
+          ) : (
+            <Typography
+              sx={{ flex: "1 1 100%" }}
+              id="tableTitle"
+              component="div"
+            ></Typography>
+          )}
+        </div>
         {numSelected === 1 ? (
-          <>
+          <div style={{ display: "flex" }}>
             <Tooltip title="Edit">
               <IconButton onClick={handleEdit}>
                 <EditIcon />
@@ -156,7 +167,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 <DownloadIcon />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Generate summary of user responses">
+            {/* <Tooltip title="Generate summary of user responses">
               <IconButton onClick={handleGenerateResponsesSummary}>
                 <AssistantIcon />
               </IconButton>
@@ -165,8 +176,8 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               <IconButton onClick={handleOpenChat}>
                 <ChatOutlinedIcon />
               </IconButton>
-            </Tooltip>
-          </>
+            </Tooltip> */}
+          </div>
         ) : (
           numSelected > 1 && (
             <Tooltip title="Download interview(s)">
@@ -261,7 +272,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   };
 
   const deleteInterview = async () => {
-
     if (!selectedUuid) {
       console.error("No interview selected for deletion");
       return;
@@ -503,9 +513,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             : "",
           InvitationsCodes: interview.Invitations
             ? interview.Invitations.map((invite) => ({
-              email: invite.Email,
-              code: invite.InvitationCode,
-            }))
+                email: invite.Email,
+                code: invite.InvitationCode,
+              }))
             : [],
         })),
         getComparator(order, orderBy)
@@ -515,7 +525,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
 
   const handleOpenModal = () => setModalOpen(true);
   const handleCloseModal = () => setModalOpen(false);
-
 
   //confirmation dialog
 
@@ -530,10 +539,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const handleConfirmAction = async () => {
     setOpenDialog(false);
     setLoadertable(true);
-    await deleteInterview()
+    await deleteInterview();
     setLoadertable(false);
     console.log("Interview eliminated!");
-
   };
 
   const handleRowClick = (id: number) => {
@@ -542,7 +550,14 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
 
   return (
     <Box sx={{ width: "100%" }}>
-      <Paper sx={{ width: "100%", mb: 2 }}>
+      <Paper
+        sx={{
+          width: "100%",
+          mb: 2,
+          borderRadius: "15px !important",
+          pt: "20px",
+        }}
+      >
         <EnhancedTableToolbar numSelected={selected.length} />
         <TableContainer>
           <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
@@ -592,25 +607,13 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                     >
                       {row.Title}
                     </TableCell>
-                    <TableCell align="left">{row.Description}</TableCell>
                     <TableCell align="left">{row.Status}</TableCell>
                     <TableCell align="left">
                       {format(new Date(row.CreatedAt), "dd-MM-yyyy")}
                     </TableCell>
-                    <TableCell align="left">{row.CreatedBy}</TableCell>
-                    <TableCell align="left">
-                      <Tooltip
-                        title={row.Invitations.map((e: any) =>
-                          e.Email ? `${e.Email}, ` : ""
-                        )}
-                      >
-                        <p>
-                          {row.Invitations.length > 0
-                            ? `${row.Invitations[0].Email},...`
-                            : ""}
-                        </p>
-                      </Tooltip>
-                    </TableCell>
+                    <TableCell align="left">{"cell"}</TableCell>
+
+                    <TableCell align="left">{"cell"}</TableCell>
 
                     {/* <TableCell align="right">
                       <LinearProgress
@@ -694,4 +697,4 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   );
 }
 
-export default TableInterview
+export default TableInterview;

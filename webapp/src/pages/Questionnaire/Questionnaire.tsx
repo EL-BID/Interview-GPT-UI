@@ -1,6 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { IQuestion } from "../../models/IQuestion";
-import { Box, Button, IconButton, TextField } from "@mui/material";
+import {
+  Box,
+  Button,
+  IconButton,
+  TextField,
+  useMediaQuery,
+} from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -25,8 +31,14 @@ import {
 } from "../../services/interview.service";
 import { useTranslation } from "react-i18next";
 import { replacePrompts } from "../../services/replacePrompts";
+import { AppRoutesProps } from "../../routes/AppRoutes";
+import UpperBar from "../../components/UpperBar";
 
-function Questions() {
+const Questions: React.FC<AppRoutesProps> = ({
+  darkMode,
+  setDarkMode,
+  hideQuestions,
+}) => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
@@ -57,6 +69,8 @@ function Questions() {
   const [storedAnswers, setStoredAnswers] = useState<{ [key: number]: any }>(
     {}
   );
+  const feedbackTextarea = useRef<HTMLDivElement>(null);
+  const isSmall = useMediaQuery("(max-width:960px)");
   const [isDisabled, setIsDisabled] = useState(true);
   const [feedback, setFeedback] = useState<string>("");
   const [wasQuestionAnswered, setwasQuestionAnswered] =
@@ -126,7 +140,6 @@ function Questions() {
       [currentQuestionId]: currentAnswer,
     };
 
-    console.log("updatedAnswers", updatedAnswers);
     try {
       for (const questionId in updatedAnswers) {
         const responseText = updatedAnswers[questionId];
@@ -207,6 +220,10 @@ function Questions() {
       }),
       (response: any) => {
         setFeedback(response);
+        if (feedbackTextarea.current) {
+          feedbackTextarea.current.scrollTop =
+            feedbackTextarea.current.scrollHeight;
+        }
       },
       () => {}
     );
@@ -216,163 +233,180 @@ function Questions() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.container_center}>
-        <div style={{ marginBottom: "40px" }}>
-          <p>
-            {t("general.question")} {currentQuestionIndex + 1}
-            <br />
-            <br />
-            {currentQuestionIndex + 1}
-            {t("general.progress")}
-            {data?.Questions.length}
-            {/* {data?.Questions[currentQuestionIndex].Id} */}
-          </p>
-          <h2>
-            {data?.Questions[currentQuestionIndex].QuestionText}{" "}
-            <IconButton
-              onClick={() =>
-                handleSpeak(
-                  data?.Questions[currentQuestionIndex].QuestionText || ""
+    <>
+      <UpperBar
+        hideQuestions={hideQuestions}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+      />
+      <div
+        className={styles.container}
+        style={isSmall ? { height: "85dvh" } : {}}
+      >
+        <div
+          className={styles.container_center}
+          style={isSmall ? { justifyContent: "space-between" } : {}}
+        >
+          <div style={{ marginBottom: "40px" }}>
+            <p>
+              {t("general.question")} {currentQuestionIndex + 1}
+              <br />
+              <br />
+              {currentQuestionIndex + 1}
+              {t("general.progress")}
+              {data?.Questions.length}
+              {/* {data?.Questions[currentQuestionIndex].Id} */}
+            </p>
+            <h2>
+              {data?.Questions[currentQuestionIndex].QuestionText}{" "}
+              <IconButton
+                onClick={() =>
+                  handleSpeak(
+                    data?.Questions[currentQuestionIndex].QuestionText || ""
+                  )
+                }
+              >
+                <HeadphonesOutlinedIcon />{" "}
+              </IconButton>
+            </h2>
+            <p>{t("general.useMic")}</p>
+            <Button
+              variant="text"
+              className={
+                listening
+                  ? styles.button_stoprecording
+                  : styles.button_recording
+              }
+              onClick={() => {
+                if (!listening)
+                  SpeechRecognition.startListening({
+                    continuous: true,
+                    language: "es-CO",
+                  });
+                else SpeechRecognition.stopListening();
+              }}
+              startIcon={
+                listening ? (
+                  <MicOff className={styles.icon_button} />
+                ) : (
+                  <Mic className={styles.icon_button} />
                 )
               }
             >
-              <HeadphonesOutlinedIcon />{" "}
-            </IconButton>
-          </h2>
-          <p>{t("general.useMic")}</p>
-          <Button
-            variant="text"
-            className={
-              listening ? styles.button_stoprecording : styles.button_recording
-            }
-            onClick={() => {
-              if (!listening)
-                SpeechRecognition.startListening({
-                  continuous: true,
-                  language: "es-CO",
-                });
-              else SpeechRecognition.stopListening();
-            }}
-            startIcon={
-              listening ? (
-                <MicOff className={styles.icon_button} />
-              ) : (
-                <Mic className={styles.icon_button} />
-              )
-            }
-          >
-            {listening ? t("general.stopcapture") : t("general.capture")}
-          </Button>
-        </div>
-        <TextField
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-          variant="outlined"
-          multiline
-          minRows={5}
-          maxRows={12}
-          inputProps={{ cols: 40 }}
-          fullWidth
-        ></TextField>
-        {feedback !== "" ? (
+              {listening ? t("general.stopcapture") : t("general.capture")}
+            </Button>
+          </div>
           <TextField
-            value={feedback}
-            onChange={(e) => setFeedback(e.target.value)}
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
             variant="outlined"
             multiline
-            minRows={3}
+            minRows={5}
             maxRows={12}
-            style={{ marginTop: "20px" }}
             inputProps={{ cols: 40 }}
             fullWidth
           ></TextField>
-        ) : null}
-
-        <Box
-          sx={{
-            paddingTop: "12px",
-            display: "flex",
-            flexDirection: "row",
-          }}
-        >
-          <Button
-            className={styles.buttonBack}
-            variant="outlined"
-            onClick={goBack}
-          >
-            {t("general.back")}
-          </Button>
-          {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
-            <Button
-              variant="contained"
-              onClick={
-                feedback !== "" ? handleNextQuestion : handleGenerateFeedback
-              }
-              disabled={
-                data?.Questions[currentQuestionIndex].IsRequired
-                  ? answer.length > 0 && wasQuestionAnswered
-                    ? false
-                    : true
-                  : false
-              }
-              sx={{
-                backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                "&:hover": {
-                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                },
-              }}
-            >
-              {t(feedback === "" ? "general.validate" : "general.next")}
-            </Button>
-          ) : (
-            <Button
-              variant="contained"
-              onClick={handleNextQuestion}
-              disabled={
-                data?.Questions[currentQuestionIndex].IsRequired
-                  ? answer.length > 0
-                    ? false
-                    : true
-                  : false
-              }
-              sx={{
-                backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                "&:hover": {
-                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                },
-              }}
-            >
-              {t("general.generate")}
-            </Button>
-          )}
-          {feedback !== "" &&
-          !data?.Questions[currentQuestionIndex].IsRequired &&
-          !wasQuestionAnswered ? (
-            <Button
-              variant="contained"
-              onClick={handleNextQuestion}
-              disabled={
-                data?.Questions[currentQuestionIndex].IsRequired
-                  ? answer.length > 0
-                    ? false
-                    : true
-                  : false
-              }
-              sx={{
-                backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                "&:hover": {
-                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                },
-              }}
-            >
-              {t("general.next")}
-            </Button>
+          {feedback !== "" ? (
+            <TextField
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+              variant="outlined"
+              multiline
+              minRows={3}
+              maxRows={7}
+              style={{ marginTop: "20px" }}
+              inputProps={{ cols: 40 }}
+              inputRef={feedbackTextarea}
+              fullWidth
+            ></TextField>
           ) : null}
-        </Box>
+
+          <Box
+            sx={{
+              paddingTop: "12px",
+              display: "flex",
+              flexDirection: "row",
+            }}
+          >
+            <Button
+              className={styles.buttonBack}
+              variant="outlined"
+              onClick={goBack}
+            >
+              {t("general.back")}
+            </Button>
+            {currentQuestionIndex < (data?.Questions.length || 0) - 1 ? (
+              <Button
+                variant="contained"
+                onClick={
+                  feedback !== "" ? handleNextQuestion : handleGenerateFeedback
+                }
+                disabled={
+                  data?.Questions[currentQuestionIndex].IsRequired ||
+                  feedback !== ""
+                    ? answer.length > 0
+                      ? false
+                      : true
+                    : false
+                }
+                sx={{
+                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                  "&:hover": {
+                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                  },
+                }}
+              >
+                {t(feedback === "" ? "general.validate" : "general.next")}
+              </Button>
+            ) : (
+              <Button
+                variant="contained"
+                onClick={handleNextQuestion}
+                disabled={
+                  data?.Questions[currentQuestionIndex].IsRequired
+                    ? answer.length > 0
+                      ? false
+                      : true
+                    : false
+                }
+                sx={{
+                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                  "&:hover": {
+                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                  },
+                }}
+              >
+                {t("general.generate")}
+              </Button>
+            )}
+            {feedback !== "" &&
+            !data?.Questions[currentQuestionIndex].IsRequired &&
+            !wasQuestionAnswered ? (
+              <Button
+                variant="contained"
+                onClick={handleNextQuestion}
+                disabled={
+                  data?.Questions[currentQuestionIndex].IsRequired
+                    ? answer.length > 0
+                      ? false
+                      : true
+                    : false
+                }
+                sx={{
+                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                  "&:hover": {
+                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                  },
+                }}
+              >
+                {t("general.next")}
+              </Button>
+            ) : null}
+          </Box>
+        </div>
       </div>
-    </div>
+    </>
   );
-}
+};
 
 export default Questions;

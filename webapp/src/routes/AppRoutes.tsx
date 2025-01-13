@@ -1,6 +1,6 @@
 // src/routes/AppRoutes.tsx
 
-import React from 'react';
+import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "../pages/Home/Home";
 import Questions from "../pages/Questionnaire/Questionnaire";
@@ -15,9 +15,11 @@ import DashboardAdmin from "../pages/Dashboard/DashboardAdmin";
 import Login from "../pages/Login/Login";
 import CreateInterview from "../pages/CreateInterview/CreateInterview";
 import NotFound from "../pages/NogPage/NoPage";
-import ChatInterview from '../pages/ChatInterview/ChatInterview';
+import ChatInterview from "../pages/ChatInterview/ChatInterview";
+import DrawerWrapper from "../components/DrawerWrapper/DrawerWrapper";
+import { useMsal } from "@azure/msal-react";
 
-interface AppRoutesProps {
+export interface AppRoutesProps {
   hideQuestions: boolean;
   darkMode: boolean;
   setDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
@@ -28,24 +30,57 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
   darkMode,
   setDarkMode,
 }) => {
+  const { accounts } = useMsal();
   return (
     <Router>
-      <UpperBar
-        hideQuestions={hideQuestions}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-      />
       <Routes>
+        <React.Fragment></React.Fragment>
         {/*  <Route path="" element={<NoPage />} /> */}
         <Route
           path="/:uuid/*"
           element={
             <FetchUuid>
               <Routes>
-                <Route path="" element={<Home />} />
-                <Route path="introduction" element={<PreQuestionnaire />} />
-                <Route path="questions/:questionId" element={<Questions />} />
-                <Route path="result" element={<Result />} />
+                <Route
+                  path=""
+                  element={
+                    <Home
+                      hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode}
+                    />
+                  }
+                />
+                <Route
+                  path="introduction"
+                  element={
+                    <PreQuestionnaire
+                      hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode}
+                    />
+                  }
+                />
+                <Route
+                  path="questions/:questionId"
+                  element={
+                    <Questions
+                      hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode}
+                    />
+                  }
+                />
+                <Route
+                  path="result"
+                  element={
+                    <Result
+                      hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode}
+                    />
+                  }
+                />
                 <Route path="notfound" element={<NotFound />} />
               </Routes>
             </FetchUuid>
