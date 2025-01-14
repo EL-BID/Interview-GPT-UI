@@ -10,13 +10,16 @@ import { useTranslation } from "react-i18next";
 import { useDispatch } from 'react-redux';
 import { fetchQuestions } from '../../store/slices/questionsSlice';
 import { IInterviewState } from '../../models/IInterviewState';
+import { loginRequest } from "../../authConfig";
+import { useAuthToken } from '../../hooks/useAuthToken';
 
 function PreQuestionnaire() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
-
-  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
+  const accessToken = useAuthToken();
+  const uuidMatch = location.pathname.match(/([a-f0-9\-]+)/);
+  const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
   const { t } = useTranslation();
   const goBack = () => {
     navigate(-1);
@@ -24,11 +27,14 @@ function PreQuestionnaire() {
 
   const dispatch = useDispatch();
   
-
+console.log('uuid', uuid)
   const startInterview = () => {
     if (uuid !== null && invitationCode !== null) {
       navigate(`/public/${uuid}/questions/1?invitationCode=${invitationCode}`);
       /* dispatch(fetchQuestions({ uuid, invitationCode })) */
+    }
+    else if(uuid !== null &&  accessToken){
+      navigate(`/${uuid}/questions/1`);
     }
 
 

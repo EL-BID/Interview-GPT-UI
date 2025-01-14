@@ -28,10 +28,14 @@ import { replacePrompts } from "../../services/replacePrompts";
 import { QuestionStore } from "../../context/questionContext";
 import { responseStore } from "../../context/responseContext";
 import { IAnswerData } from "../../models/IAnswer";
+import { useAuthToken } from "../../hooks/useAuthToken";
 
 function Questions() {
   const navigate = useNavigate();
-  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
+  const uuidMatch = location.pathname.match(/([a-f0-9\-]+)\/questions\/\d+$/);
+  const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
+
+
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const { t } = useTranslation();
@@ -51,7 +55,7 @@ function Questions() {
   const [wasQuestionAnswered, setwasQuestionAnswered] =
     useState<boolean>(false);
 
-
+  const accessToken = useAuthToken();
 
   const { currentQuestion,
     currentQuestionIndex,
@@ -96,10 +100,18 @@ function Questions() {
 
     if (currentQuestionIndex < (questions.length || 0) - 1) {
       setFeedback("");
-      navigate(
-        `/public/${uuid}/questions/${currentQuestionIndex + 2
-        }?invitationCode=${invitationCode}`
-      );
+      if(invitationCode){
+        navigate(
+          `/public/${uuid}/questions/${currentQuestionIndex + 2
+          }?invitationCode=${invitationCode}`
+        );
+      }
+      else if(accessToken){
+        navigate(
+          `/${uuid}/questions/${currentQuestionIndex + 2}`
+        );
+      }
+      
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setCurrentQuestion(questions[currentQuestionIndex + 1]);
       const newAnswer = createAnswer(answer);
@@ -107,7 +119,13 @@ function Questions() {
     } else {
       const newAnswer = createAnswer(answer);
       await updateAnswer(currentQuestion.Id, newAnswer);
-      navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
+      if(invitationCode){
+        navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
+      }
+      else if(accessToken){
+        navigate(`/${uuid}/Result`);
+      }
+      
     }
   };
 

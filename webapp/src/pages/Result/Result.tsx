@@ -16,6 +16,7 @@ import { replacePrompts } from "../../services/replacePrompts";
 import FeedbackDialog from "../../components/FeedbackDialog";
 import { responseStore } from "../../context/responseContext";
 import { QuestionStore } from "../../context/questionContext";
+import { useAuthToken } from "../../hooks/useAuthToken";
 
 function Result() {
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ function Result() {
   const invitationCode = searchParams.get("invitationCode");
   const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
   const { t } = useTranslation();
-
+  const accessToken = useAuthToken();
   const { 
     interview, 
     currentQuestion,
@@ -92,27 +93,55 @@ function Result() {
     try {
       const ResultUser = answerByUser !== responseInterview ? answerByUser : "";
       const ResultAi = responseInterview;
-      const resultBody = {
-        InvitationCode: invitationCode || "",
-        SessionId: sessionId,
-        ResultAi: ResultAi
-      };
+
+      if(invitationCode){
+        const resultBody = {
+          InvitationCode: invitationCode || "",
+          SessionId: sessionId,
+          ResultAi: ResultAi
+        };
+
+        const response = await callAPI({
+          method: "PUT",
+          endpoint: `${endpoint}/public/result`,
+          body: resultBody,
+        });
+        if (response !== null) {
+          setCongratulations(true);
+          setMessageError(false);
+        } else {
+          setMessageError(true);
+          setCongratulations(false);
+        }
+
+      }
+      if(accessToken){
+
+        const resultBody = {
+          SessionId: sessionId,
+          ResultAi: ResultAi
+        };
+
+        const response = await callAPI({
+          accessToken,
+          method: "PUT",
+          endpoint: `${endpoint}/result`,
+          body: resultBody,
+        });
+        if (response !== null) {
+          setCongratulations(true);
+          setMessageError(false);
+        } else {
+          setMessageError(true);
+          setCongratulations(false);
+        }
+      }
+      
 
       //    ResultUser: ResultUser,
 
-      const response = await callAPI({
-        method: "PUT",
-        endpoint: `${endpoint}/public/result`,
-        body: resultBody,
-      });
-      if (response !== null) {
-        setCongratulations(true);
-        setMessageError(false);
-      } else {
-        setMessageError(true);
-        setCongratulations(false);
-      }
-      console.log("All answers saved successfully.", response);
+    
+     /*  console.log("All answers saved successfully.", response); */
 
     } catch (error) {
       console.error("Error saving answers:", error);

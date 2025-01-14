@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { callAPI } from "../../services/interview.service";
 import { useTranslation } from "react-i18next";
+import Login from '../Login/Login';
 
 function Home() {
   const navigate = useNavigate();
@@ -59,7 +60,7 @@ function Home() {
             <Button variant="contained" color="primary" onClick={startInterview}>
                 {t("general.buttontobegin")}
             </Button>
-            :
+            : invitationcodevalue ?
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <TextField
                 placeholder='Enter invitation code'
@@ -87,7 +88,7 @@ function Home() {
               </Button>
 
 
-            </div>
+            </div>:<Login></Login>
           }
 
         </Box>
