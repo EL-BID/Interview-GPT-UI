@@ -1,13 +1,16 @@
-import React from 'react'
-import { Box, Checkbox, TableCell, TableHead, TableRow, TableSortLabel } from '@mui/material';
-import { visuallyHidden } from '@mui/utils';
-import { HeadTable, IInterviewItem } from '../models/IInterviewTable';
+import React from "react";
+import {
+  Box,
+  Checkbox,
+  TableCell,
+  TableHead,
+  TableRow,
+  TableSortLabel,
+} from "@mui/material";
+import { visuallyHidden } from "@mui/utils";
+import { HeadTable, IInterviewItem } from "../models/IInterviewTable";
 
 import { useTranslation } from "react-i18next";
-
-
-
-
 
 function descendingComparator<T>(a: T, b: T, orderBy: keyof T) {
   if (b[orderBy] < a[orderBy]) {
@@ -48,46 +51,41 @@ function HeadTableComponent(props: EnhancedTableProps) {
     (property: any) => (event: React.MouseEvent<unknown>) => {
       onRequestSort(event, property);
     };
-    
-    
-const headCells: readonly HeadTable[] = [
-  {
-    id: "Title",
-    numeric: false,
-    disablePadding: false,
-    label: t("general.admin.title"),
-  },
-  {
-    id: "Description",
-    numeric: false,
-    disablePadding: true,
-    label:  t("general.admin.description"),
-  },
-  {
-    id: "Status",
-    numeric: false,
-    disablePadding: false,
-    label:  t("general.admin.status"),
-  },
-  {
-    id: "CreatedAt",
-    numeric: false,
-    disablePadding: false,
-    label:  t("general.admin.CreatedAt"),
-  },
-  {
-    id: "CreatedBy",
-    numeric: false,
-    disablePadding: false,
-    label:  t("general.admin.CreatedBy"),
-  },
-  {
-    id: "InvitationEmails",
-    numeric: false,
-    disablePadding: false,
-    label:  t("general.admin.invitationEmail"),
-  },
-];
+
+  const headCells: readonly HeadTable[] = [
+    {
+      id: "Title",
+      numeric: false,
+      disablePadding: false,
+      label: t("general.admin.title"),
+    },
+
+    {
+      id: "Status",
+      numeric: false,
+      disablePadding: false,
+      label: t("general.admin.status"),
+    },
+    {
+      id: "CreatedAt",
+      numeric: false,
+      disablePadding: false,
+      label: t("general.admin.CreatedAt"),
+    },
+
+    {
+      id: "ResponseRate",
+      numeric: false,
+      disablePadding: false,
+      label: t("general.admin.responseRate"),
+    },
+    {
+      id: "ViewSummary",
+      numeric: false,
+      disablePadding: false,
+      label: "",
+    },
+  ];
   return (
     <TableHead>
       <TableRow>
@@ -114,7 +112,7 @@ const headCells: readonly HeadTable[] = [
               direction={orderBy === headCell.id ? order : "asc"}
               onClick={createSortHandler(headCell.id)}
             >
-              {headCell.label}
+              {headCell.label !== "" ? headCell.label : ""}
               {orderBy === headCell.id ? (
                 <Box component="span" sx={visuallyHidden}>
                   {order === "desc" ? "sorted descending" : "sorted ascending"}
@@ -128,4 +126,4 @@ const headCells: readonly HeadTable[] = [
   );
 }
 
-export default HeadTableComponent
+export default HeadTableComponent;

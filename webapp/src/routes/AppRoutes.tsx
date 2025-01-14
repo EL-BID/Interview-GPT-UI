@@ -1,6 +1,6 @@
 // src/routes/AppRoutes.tsx
 
-import React from 'react';
+import React from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "../pages/Home/Home";
 import Questions from "../pages/Questionnaire/Questionnaire";
@@ -18,8 +18,10 @@ import NotFound from "../pages/NogPage/NoPage";
 import ChatInterview from '../pages/ChatInterview/ChatInterview';
 import QuestionContext from '../context/questionContext';
 import ResponseContext from '../context/responseContext';
+import DrawerWrapper from "../components/DrawerWrapper/DrawerWrapper";
+import { useMsal } from "@azure/msal-react";
 
-interface AppRoutesProps {
+export interface AppRoutesProps {
   hideQuestions: boolean;
   darkMode: boolean;
   setDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
@@ -30,55 +32,96 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
   darkMode,
   setDarkMode,
 }) => {
+  const { accounts } = useMsal();
   return (
     <Router>
       <QuestionContext>
         <ResponseContext>
-      <UpperBar
-        hideQuestions={hideQuestions}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-      />
-      <Routes>
-        {/*  <Route path="" element={<NoPage />} /> */}
-        <Route
-          path="/public/:uuid/*"
-          element={
-            <FetchUuid >  
-              <Routes>
-                <Route path="" element={<Home />} />
-                <Route path="introduction" element={<PreQuestionnaire />} />
-                <Route path="questions/:questionId" element={<Questions />} />
-                <Route path="result" element={<Result />} />
-                <Route path="notfound" element={<NotFound />} />
-              </Routes>
-            </FetchUuid>
-          }
-        />
-        <Route
-          path="/:uuid/*"
-          element={
-            <FetchUuid>
-              <Routes>
-                <Route path="" element={<Home />} />
-                <Route path="introduction" element={<PreQuestionnaire />} />
-                <Route path="questions/:questionId" element={<Questions />} />
-                <Route path="result" element={<Result />} />
-                <Route path="notfound" element={<NotFound />} />
-              </Routes>
-            </FetchUuid>
-          }
-        />
-        <Route path="" element={<Login />} />
-        <Route element={<ProtectedRoute />}>
-          <Route path="my-dashboard" element={<DashboardAdmin />} />
-          <Route path="create-edit-interview" element={<CreateInterview />} />
-          <Route path="chat-interview" element={<ChatInterview />} />
-        </Route>
-        <Route path="notfound" element={<NotFound />} />
-      </Routes>
-      <BottomBar />
-      </ResponseContext>
+          <Routes>
+            <React.Fragment></React.Fragment>
+            {/*  <Route path="" element={<NoPage />} /> */}
+            <Route
+              path="/public/:uuid/*"
+              element={
+                <FetchUuid >
+                  <Routes>
+                    <Route path="" element={<Home hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode} />} />
+                    <Route path="introduction" element={<PreQuestionnaire hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode} />} />
+                    <Route path="questions/:questionId" element={<Questions hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode} />} />
+                    <Route path="result" element={<Result hideQuestions={hideQuestions}
+                      darkMode={darkMode}
+                      setDarkMode={setDarkMode} />} />
+                    <Route path="notfound" element={<NotFound />} />
+                  </Routes>
+                </FetchUuid>
+              }
+            />
+            <Route
+              path="/:uuid/*"
+              element={
+                <FetchUuid>
+                  <Routes>
+                    <Route
+                      path=""
+                      element={
+                        <Home
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route
+                      path="introduction"
+                      element={
+                        <PreQuestionnaire
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route
+                      path="questions/:questionId"
+                      element={
+                        <Questions
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route
+                      path="result"
+                      element={
+                        <Result
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route path="notfound" element={<NotFound />} />
+                  </Routes>
+                </FetchUuid>
+              }
+            />
+            <Route path="" element={<Login />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="my-dashboard" element={<DashboardAdmin />} />
+              <Route path="create-edit-interview" element={<CreateInterview />} />
+              <Route path="chat-interview" element={<ChatInterview />} />
+            </Route>
+            <Route path="notfound" element={<NotFound />} />
+          </Routes>
+          <BottomBar />
+        </ResponseContext>
       </QuestionContext>
     </Router>
   );

@@ -17,8 +17,14 @@ import FeedbackDialog from "../../components/FeedbackDialog";
 import { responseStore } from "../../context/responseContext";
 import { QuestionStore } from "../../context/questionContext";
 import { useAuthToken } from "../../hooks/useAuthToken";
+import { AppRoutesProps } from "../../routes/AppRoutes";
+import UpperBar from "../../components/UpperBar";
 
-function Result() {
+const Result: React.FC<AppRoutesProps> = ({
+  hideQuestions,
+  darkMode,
+  setDarkMode,
+}) => {
   const navigate = useNavigate();
 
   const [answerModel, setAnswerModel] = useState(
@@ -202,6 +208,11 @@ function Result() {
 
   return (
     <>
+      <UpperBar
+        hideQuestions={hideQuestions}
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+      />
       <FeedbackDialog
         open={showFeedbackPromptDialog}
         onClose={() => setShowFeedbackPromptDialog(false)}
@@ -231,7 +242,8 @@ function Result() {
               <img
                 src={confeti}
                 alt="My Image Description"
-                style={{ width: "5%", height: "auto" }}></img>
+                style={{ width: "5%", height: "auto" }}
+              ></img>
             </>
           ) : (
             <>
@@ -264,11 +276,13 @@ function Result() {
                   paddingTop: "12px",
                   display: "flex",
                   flexDirection: "row",
-                }}>
+                }}
+              >
                 <Button
                   className={styles.buttonBack}
                   variant="outlined"
-                  onClick={goBack}>
+                  onClick={goBack}
+                >
                   {t("general.back")}
                 </Button>
                 <Button
@@ -277,14 +291,16 @@ function Result() {
                   onClick={() => {
                     setShowFeedbackPromptDialog(true);
                   }}
-                  disabled={isStreaming}>
+                  disabled={isStreaming}
+                >
                   {t("general.regenerate")}
                   <AutorenewIcon sx={{ marginLeft: 0.5 }} />
                 </Button>
                 <Button
                   variant="contained"
                   onClick={sendInterview}
-                  disabled={isStreaming}>
+                  disabled={isStreaming}
+                >
                   {t("general.submit")}
                 </Button>
               </Box>
@@ -323,6 +339,6 @@ function Result() {
       </div>
     </>
   );
-}
+};
 
 export default Result;
