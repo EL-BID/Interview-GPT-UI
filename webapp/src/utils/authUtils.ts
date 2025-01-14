@@ -25,3 +25,39 @@ export const acquireToken = async (account: AccountInfo | null) => {
     }
   }
 };
+
+export const getFirstName = (account: AccountInfo | null) => {
+  if (!account) {
+    return "";
+  }
+  if (account.name?.includes(",")) {
+    return account.name?.split(", ")[1].split(" ")[0];
+  } else {
+    return account.name?.split(" ")[0];
+  }
+};
+export const getFirstAndLastName = (account: AccountInfo | null) => {
+  if (!account || !account.name) {
+    return "";
+  }
+  if (account.name.includes(",")) {
+    const name = account.name.split(", ");
+    return name[1].split(" ")[0] + " " + name[0].split(" ")[0];
+  } else {
+    return account.name;
+  }
+};
+
+export const getInitials = (account: AccountInfo | null) => {
+  if (!account || !account.name) {
+    return "";
+  }
+  console.log(account.name);
+  if (account.name.includes(",")) {
+    const name = account.name?.split(", ").reverse();
+    return name[0][0] + name[name.length - 1][0];
+  } else {
+    const name = account.name.split(" ");
+    return name[0][0].toUpperCase() + name[0].slice(-1).toUpperCase();
+  }
+};

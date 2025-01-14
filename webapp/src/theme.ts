@@ -87,6 +87,13 @@ export const lightTheme = createTheme({
         fontSize: "2rem", // Adjust size for smaller screens
       },
     },
+    h2: {
+      fontSize: "2rem", // Example heading size
+      fontWeight: 500,
+      [theme.breakpoints.down("sm")]: {
+        fontSize: "1.5rem", // Adjust size for smaller screens
+      },
+    },
     body1: {
       fontSize: "1rem", // Example body text size
       [theme.breakpoints.down("sm")]: {
