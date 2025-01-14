@@ -16,6 +16,8 @@ import Login from "../pages/Login/Login";
 import CreateInterview from "../pages/CreateInterview/CreateInterview";
 import NotFound from "../pages/NogPage/NoPage";
 import ChatInterview from '../pages/ChatInterview/ChatInterview';
+import QuestionContext from '../context/questionContext';
+import ResponseContext from '../context/responseContext';
 
 interface AppRoutesProps {
   hideQuestions: boolean;
@@ -30,6 +32,8 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
 }) => {
   return (
     <Router>
+      <QuestionContext>
+        <ResponseContext>
       <UpperBar
         hideQuestions={hideQuestions}
         darkMode={darkMode}
@@ -37,6 +41,20 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
       />
       <Routes>
         {/*  <Route path="" element={<NoPage />} /> */}
+        <Route
+          path="/public/:uuid/*"
+          element={
+            <FetchUuid >  
+              <Routes>
+                <Route path="" element={<Home />} />
+                <Route path="introduction" element={<PreQuestionnaire />} />
+                <Route path="questions/:questionId" element={<Questions />} />
+                <Route path="result" element={<Result />} />
+                <Route path="notfound" element={<NotFound />} />
+              </Routes>
+            </FetchUuid>
+          }
+        />
         <Route
           path="/:uuid/*"
           element={
@@ -60,6 +78,8 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
         <Route path="notfound" element={<NotFound />} />
       </Routes>
       <BottomBar />
+      </ResponseContext>
+      </QuestionContext>
     </Router>
   );
 };

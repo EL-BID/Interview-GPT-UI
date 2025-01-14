@@ -7,23 +7,25 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { callAPI } from "../../services/interview.service";
 import { useTranslation } from "react-i18next";
+import Login from '../Login/Login';
 
 function Home() {
   const navigate = useNavigate();
   const uuid = useSelector((state: RootState) => state.uuidData.uuid);
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
+  console.log(invitationCode);
 
   const [invitationcodevalue, setInvitationcodevalue] = useState<string>('')
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false)
   const { t } = useTranslation();
   const startInterview = () => {
     if (invitationCode === null) {
-      navigate(`/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
+      navigate(`/public/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
       setOpenSnackbar(true)
     }
     else {
-      navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
+      navigate(`/public/${uuid}/introduction?invitationCode=${invitationCode}`);
     }
   };
 
@@ -58,7 +60,7 @@ function Home() {
             <Button variant="contained" color="primary" onClick={startInterview}>
                 {t("general.buttontobegin")}
             </Button>
-            :
+            : invitationcodevalue ?
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <TextField
                 placeholder='Enter invitation code'
@@ -86,7 +88,7 @@ function Home() {
               </Button>
 
 
-            </div>
+            </div>:<Login></Login>
           }
 
         </Box>

@@ -11,6 +11,9 @@ import { useMsal } from "@azure/msal-react";
 import { loginRequest } from "../../authConfig";
 import { useTranslation } from "react-i18next";
 
+const uuidMatch = location.pathname.match(/([a-f0-9\-]+)$/);
+const uuid = uuidMatch && uuidMatch[1];
+
 function Login() {
   const navigate = useNavigate();
   const { instance } = useMsal();
@@ -20,7 +23,12 @@ function Login() {
       .loginPopup(loginRequest)
       .then((response: any) => {
         console.log(response);
-        navigate(`/my-dashboard`);
+        if(uuid){
+          navigate(`/${uuid}/introduction`)
+        }else{
+          navigate(`/my-dashboard`);
+        }
+        
       })
       .catch((e: any) => {
         console.error(e);

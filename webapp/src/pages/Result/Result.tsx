@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
 import { Box, Button, TextField, CircularProgress, Alert, Dialog, DialogTitle, Typography, DialogContent, Rating, DialogActions } from "@mui/material";
@@ -6,7 +6,7 @@ import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
 import { useDispatch, useSelector } from "react-redux";
-import { generateInterviewGPT } from "../../services/interview.service";
+import { generateInterviewGPT, generateResultGPT } from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
 import confeti from "../../assets/confeti.png";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,9 @@ import Loading from "../../components/Loading";
 import prompts from "../../services/prompts.json";
 import { replacePrompts } from "../../services/replacePrompts";
 import FeedbackDialog from "../../components/FeedbackDialog";
+import { responseStore } from "../../context/responseContext";
+import { QuestionStore } from "../../context/questionContext";
+import { useAuthToken } from "../../hooks/useAuthToken";
 
 function Result() {
   const navigate = useNavigate();
@@ -34,20 +37,23 @@ function Result() {
   const [rating, setRating] = useState<number | null>(null);
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
-  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
+  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
   const { t } = useTranslation();
-  const dispatch = useDispatch<AppDispatch>();
-  const responseAI = useSelector(
-    (state: RootState) => state.interviewResult.responseText
-  );
+  const accessToken = useAuthToken();
+  const { 
+    interview, 
+    currentQuestion,
+    currentQuestionIndex,
+    sessionId,
+    questions,
+    setCurrentQuestionIndex,
+    setCurrentQuestion } = useContext(QuestionStore);
 
-  const answers = useSelector(
-    (state: RootState) => state.interviewAnswer.answers
-  );
 
-  const { data } = useSelector(
-    (state: { interview: IInterviewState }) => state.interview
-  );
+  const { responses,
+    updateAnswer
+  } = useContext(responseStore);
+
 
   const sendInterview = async () => {
     setOpen(true);
@@ -75,37 +81,68 @@ function Result() {
       setIsStreaming(false);
       setResponseInterview((prev) => prev.replace(/[*#_]/g, ""));
       setAnswerByUser((prev) => prev.replace(/[*#_]/g, ""));
+      console.log('answerByUser', answerByUser)
     };
-
     iaGeneration();
   };
 
   const handleClose = () => setOpen(false);
 
-  const handleConfirm =async ()=>{
-    
+  const handleConfirm = async () => {
+
     try {
       const ResultUser = answerByUser !== responseInterview ? answerByUser : "";
       const ResultAi = responseInterview;
-      const resultBody = {
-        InvitationCode: invitationCode || "",
-        ResultUser: ResultUser,
-        ResultAi: ResultAi,
-      };
 
-      const response = await callAPI({
-        method: "PUT",
-        endpoint: `${endpoint}/public/result`,
-        body: resultBody,
-      });
-      if (response !== null) {
-        setCongratulations(true);
-        setMessageError(false);
-      } else {
-        setMessageError(true);
-        setCongratulations(false);
+      if(invitationCode){
+        const resultBody = {
+          InvitationCode: invitationCode || "",
+          SessionId: sessionId,
+          ResultAi: ResultAi
+        };
+
+        const response = await callAPI({
+          method: "PUT",
+          endpoint: `${endpoint}/public/result`,
+          body: resultBody,
+        });
+        if (response !== null) {
+          setCongratulations(true);
+          setMessageError(false);
+        } else {
+          setMessageError(true);
+          setCongratulations(false);
+        }
+
       }
-      console.log("All answers saved successfully.", response);
+      if(accessToken){
+
+        const resultBody = {
+          SessionId: sessionId,
+          ResultAi: ResultAi
+        };
+
+        const response = await callAPI({
+          accessToken,
+          method: "PUT",
+          endpoint: `${endpoint}/result`,
+          body: resultBody,
+        });
+        if (response !== null) {
+          setCongratulations(true);
+          setMessageError(false);
+        } else {
+          setMessageError(true);
+          setCongratulations(false);
+        }
+      }
+      
+
+      //    ResultUser: ResultUser,
+
+    
+     /*  console.log("All answers saved successfully.", response); */
+
     } catch (error) {
       console.error("Error saving answers:", error);
     }
@@ -113,16 +150,26 @@ function Result() {
 
 
   useEffect(() => {
-    if (data !== null && answers !== null) {
-      const userInterviewData = data!.Questions.map(
+
+    const callResult = async () => {
+      const result = await generateResultGPT()
+      console.log('resultpuedesi', result)
+    }
+
+  }, [])
+
+  useEffect(() => {
+    
+
+    if (interview !== null && responses !== null) {
+      const userInterviewData = questions!.map(
         (quest, index) =>
-          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${
-            answers[quest.Id]
+          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${responses[quest.Id].ResponseText
           }`
       );
 
       const prompt = replacePrompts(prompts.generateResultFeedback, {
-        prompt: data!.Prompt,
+        prompt: interview!.Prompt,
         userInterviewData: userInterviewData.join(""),
       });
       setFinalPrompt(prompt);
@@ -145,7 +192,7 @@ function Result() {
 
       openFunc();
     }
-  }, [data, answers]);
+  }, [interview, responses]);
 
   const goBack = () => {
     navigate(-1);
@@ -242,33 +289,33 @@ function Result() {
                 </Button>
               </Box>
               <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-              <DialogTitle>
-                <Typography variant="h6">Confirm Your Submission</Typography>
-              </DialogTitle>
-              <DialogContent>
-                <Typography variant="body1" gutterBottom>
-                  Your responses were generated with the assistance of AI. We recommend reviewing them before submission, as AI may occasionally produce inaccurate or incomplete content.
-                </Typography>
-                <Box mt={2} textAlign="center">
-                  <Typography variant="subtitle1">How helpful was the AI in assisting you today?</Typography>
-                  <br/>
-                  <Rating
-                    value={rating}
-                    onChange={(_, newValue) => setRating(newValue)}
-                    size="large"
-                    precision={0.5}
-                  />
-                </Box>
-              </DialogContent>
-              <DialogActions>
-                <Button onClick={handleClose} color="secondary">
-                  Cancel
-                </Button>
-                <Button onClick={handleConfirm} variant="contained" color="primary" disabled={rating === null}>
-                  Confirm
-                </Button>
-              </DialogActions>
-            </Dialog>
+                <DialogTitle>
+                  <Typography variant="h6">Confirm Your Submission</Typography>
+                </DialogTitle>
+                <DialogContent>
+                  <Typography variant="body1" gutterBottom>
+                    Your responses were generated with the assistance of AI. We recommend reviewing them before submission, as AI may occasionally produce inaccurate or incomplete content.
+                  </Typography>
+                  <Box mt={2} textAlign="center">
+                    <Typography variant="subtitle1">How helpful was the AI in assisting you today?</Typography>
+                    <br />
+                    <Rating
+                      value={rating}
+                      onChange={(_, newValue) => setRating(newValue)}
+                      size="large"
+                      precision={0.5}
+                    />
+                  </Box>
+                </DialogContent>
+                <DialogActions>
+                  <Button onClick={handleClose} color="secondary">
+                    Cancel
+                  </Button>
+                  <Button onClick={handleConfirm} variant="contained" color="primary" disabled={rating === null}>
+                    Confirm
+                  </Button>
+                </DialogActions>
+              </Dialog>
 
             </>
           )}

@@ -171,3 +171,40 @@ export const generateInterviewGPTo = createAsyncThunk(
   }
 );
 
+
+export async function generateResultGPT() {
+  try {
+    const response = await fetch(
+      `https://fa-np-tl-chatinterview.azurewebsites.net/api/interview-gpt-openai?`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          temperature: 0.5,
+          prompt: prompt,
+        }),
+      }
+    );
+
+    if (response.body !== null) {
+      const reader = response.body.getReader();
+
+      const decoder = new TextDecoder();
+      let done = false;
+      let chunk = "";
+
+      while (!done) {
+        const { value, done: doneReading } = await reader.read();
+
+        done = doneReading;
+        chunk = decoder.decode(value, { stream: true });
+      }
+      return chunk;
+    }
+  } catch (error) {
+    console.error("Error while streaming:", error);
+    throw error;
+  }
+}

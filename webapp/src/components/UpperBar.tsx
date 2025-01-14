@@ -131,7 +131,7 @@ function UpperBar(props: IUpperBar) {
         </DrawerHeader>
         <Divider />
 
-        <List style={{ flex: 1, overflowY: "auto" }}>
+        {/* <List style={{ flex: 1, overflowY: "auto" }}>
           {data?.Questions.map((question, index) => (
             <ListItem key={question.Id} disablePadding>
               <ListItemButton
@@ -148,7 +148,7 @@ function UpperBar(props: IUpperBar) {
               </ListItemButton>
             </ListItem>
           ))}
-        </List>
+        </List> */}
 
         <List>
           <ListItem disablePadding style={{ borderTop: "1px solid #ccc" }}>
