@@ -8,6 +8,7 @@ import { callAPI } from "../services/interview.service";
 import { IResponse } from "../models/IQuestion";
 import { QuestionStore } from "./questionContext";
 import { IAnswerData } from "../models/IAnswer";
+import { useAuthToken } from "../hooks/useAuthToken";
 
 export const responseStore = createContext<{
     responses: Record<string, any>;
@@ -26,14 +27,15 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
     const [responses, setResponses] = useState<Record<string, any>>({});
     const [loading, setLoading] = useState<boolean>(false);
 
-
+    const accessToken = useAuthToken();
 
     const [searchParams] = useSearchParams();
 
     const invitationCode = searchParams.get("invitationCode");
     const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
     const location = useLocation();
-
+    const uuidMatch = location.pathname.match(/([a-f0-9\-]+)/);
+    const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
 
 
     const {
@@ -46,8 +48,9 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
 
 
     useEffect(() => {
-        const fetchResponses = async () => {
-
+        const fetchResponsesInvitationCode = async () => {
+            if (sessionId === 0) return; // Don't fetch if sessionId is not set yet
+            
             setLoading(true);
             const response = await callAPI({
                 method: "GET",
@@ -62,13 +65,36 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
                 setResponses(listAnswersByQuestionId);
                 setLoading(false);
             }
-
-        }
-        if (sessionId) {
-            fetchResponses();
         }
 
-    }, [sessionId, questionId]);
+        const fetchResponsesAccessToken = async () => {
+            if (sessionId === 0) return; // Don't fetch if sessionId is not set yet
+            
+            setLoading(true);
+            const response = await callAPI({
+                accessToken,
+                method: "GET",
+                endpoint: `${endpoint}/response?Admin=false&SessionId=${sessionId}&InterviewUuid=${uuid}`,
+            });
+            if (response) {
+                const listAnswersByQuestionId: any = response.reduce((acc: any, ans: any) => {
+                    acc[ans.InterviewQuestionId] = ans;
+                    return acc;
+                }, {});
+                console.log("listAnswersByQuestionId", listAnswersByQuestionId);
+                setResponses(listAnswersByQuestionId);
+                setLoading(false);
+            }
+        }
+
+        if (invitationCode && uuid !== "ID not found") {
+            fetchResponsesInvitationCode();
+        }
+        if(accessToken && uuid !== "ID not found"){
+            fetchResponsesAccessToken()
+        }
+
+    }, [sessionId, uuid, invitationCode, accessToken]);
 
 
     const updateAnswer = useCallback(async (questionId: number, newAnswer: IAnswerData) => {
@@ -79,13 +105,28 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
                 [questionId]: newAnswer
             }));
 
-            const response = callAPI({
-                method: "PUT",
-                endpoint: `${endpoint}/public/response`,
-                body: newAnswer})
+            
 
-            if (!response) {
-                throw new Error('Failed to update response');
+            if (invitationCode) {
+                const response = callAPI({
+                    method: "PUT",
+                    endpoint: `${endpoint}/public/response`,
+                    body: newAnswer})
+    
+                if (!response) {
+                    throw new Error('Failed to update response');
+                }
+            }
+            if(accessToken){
+                const response = callAPI({
+                    accessToken,
+                    method: "PUT",
+                    endpoint: `${endpoint}/response`,
+                    body: newAnswer})
+    
+                if (!response) {
+                    throw new Error('Failed to update response');
+                }
             }
 
         } catch (error) {

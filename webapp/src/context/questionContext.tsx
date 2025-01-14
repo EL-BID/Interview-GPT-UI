@@ -5,6 +5,7 @@ import { RootState } from "../store/store";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { IInterview, IQuestion } from "../models/IQuestion";
 import { callAPI } from "../services/interview.service";
+import { useAuthToken } from "../hooks/useAuthToken";
 
 export const QuestionStore = createContext<{
     interview: IInterview | null;
@@ -41,20 +42,23 @@ function QuestionContext({ children }: { children: React.ReactNode }) {
 
 
     const [searchParams] = useSearchParams();
+    const accessToken = useAuthToken();
 
 
     const invitationCode = searchParams.get("invitationCode");
     const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
     const location = useLocation();
-    const uuidMatch = location.pathname.match(/\/public\/([^/]+)\/questions/);
-    const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
+    const uuidMatch = location.pathname.match(/([a-f0-9\-]+)/);
+    const uuid = uuidMatch && uuidMatch[1];
 
     const questionNumMatch = location.pathname.match(/\/questions\/(\d+)/);
     const questionId = questionNumMatch ? questionNumMatch[1] : "Number not found";
 
 
     useEffect(() => {
-        const fetchQuestions = async () => {
+
+        
+        const fetchQuestionsInvitationCode = async () => {
             setLoading(true);
             const response = await callAPI({
                 method: "GET",
@@ -68,10 +72,33 @@ function QuestionContext({ children }: { children: React.ReactNode }) {
                 setCurrentQuestion(response.interview.Questions[parseInt(questionId || "") - 1]);
                 setLoading(false);
             }
-
         }
-        fetchQuestions();
-    }, [questionId]);
+
+        const fetchQuestionsAccessToken = async () => {
+            setLoading(true);
+            const response = await callAPI({
+                accessToken,
+                method: "GET",
+                endpoint: `${endpoint}/interview?Uuid=${uuid}&Admin=false`,
+            });
+            if (response) {
+                setInterview(response.interview)
+                setQuestions(response.interview.Questions);
+                setSessionId(response.session.Id);
+                setCurrentQuestionIndex(parseInt(questionId || "") - 1);
+                setCurrentQuestion(response.interview.Questions[parseInt(questionId || "") - 1]);
+                setLoading(false);
+            }
+        }
+        if(invitationCode && uuid){
+            fetchQuestionsInvitationCode();
+        }
+        if(accessToken && uuid && uuid.length > 10){
+            fetchQuestionsAccessToken()
+        }
+        
+        
+    }, [uuid, questionId, accessToken, invitationCode]);
 
 
     return (
