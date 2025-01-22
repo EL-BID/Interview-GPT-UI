@@ -214,6 +214,7 @@ export const lightTheme = createTheme({
             padding: "15px 30px", // Smaller size for mobile
           },
         },
+        
       },
     },
   },
