@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 const uuidMatch = location.pathname.match(/([a-f0-9\-]+)$/);
 const uuid = uuidMatch && uuidMatch[1];
 
-function Login() {
+function LoginMenu() {
   const navigate = useNavigate();
   const { instance } = useMsal();
   const { t } = useTranslation();
@@ -59,4 +59,4 @@ function Login() {
   );
 }
 
-export default Login
+export default LoginMenu

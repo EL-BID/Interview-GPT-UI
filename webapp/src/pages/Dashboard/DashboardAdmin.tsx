@@ -28,7 +28,7 @@ function DashboardAdmin() {
       try {
         const options = {
           accessToken,
-          endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/interviews?All=yes`,
+          endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/interviews?All=yes`,
           method: "GET",
         };
 
