@@ -12,7 +12,7 @@ import FetchUuid from "../components/FetchUuid";
 import ProtectedRoute from "../components/ProtectedRoute";
 import NoPage from "../pages/NogPage/NoPage";
 import DashboardAdmin from "../pages/Dashboard/DashboardAdmin";
-import Login from "../pages/Login/Login";
+import Login from "../pages/Login/LoginMenu";
 import CreateInterview from "../pages/CreateInterview/CreateInterview";
 import NotFound from "../pages/NogPage/NoPage";
 import ChatInterview from '../pages/ChatInterview/ChatInterview';
@@ -20,11 +20,19 @@ import QuestionContext from '../context/questionContext';
 import ResponseContext from '../context/responseContext';
 import DrawerWrapper from "../components/DrawerWrapper/DrawerWrapper";
 import { useMsal } from "@azure/msal-react";
+import LoginMenu from "../pages/Login/LoginMenu";
 
 export interface AppRoutesProps {
   hideQuestions: boolean;
   darkMode: boolean;
   setDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export interface HomeRoutesProps {
+  hideQuestions: boolean;
+  darkMode: boolean;
+  setDarkMode: React.Dispatch<React.SetStateAction<boolean>>;
+  publicMode: boolean;
 }
 
 const AppRoutes: React.FC<AppRoutesProps> = ({
@@ -47,7 +55,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                   <Routes>
                     <Route path="" element={<Home hideQuestions={hideQuestions}
                       darkMode={darkMode}
-                      setDarkMode={setDarkMode} />} />
+                      setDarkMode={setDarkMode} publicMode={true} />} />
                     <Route path="introduction" element={<PreQuestionnaire hideQuestions={hideQuestions}
                       darkMode={darkMode}
                       setDarkMode={setDarkMode} />} />
@@ -74,6 +82,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                           hideQuestions={hideQuestions}
                           darkMode={darkMode}
                           setDarkMode={setDarkMode}
+                          publicMode={false} 
                         />
                       }
                     />
@@ -112,7 +121,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                 </FetchUuid>
               }
             />
-            <Route path="" element={<Login />} />
+            <Route path="" element={<LoginMenu />} />
             <Route element={<ProtectedRoute />}>
               <Route path="my-dashboard" element={<DashboardAdmin />} />
               <Route path="create-edit-interview" element={<CreateInterview />} />

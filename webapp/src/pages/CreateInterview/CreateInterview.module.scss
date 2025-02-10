@@ -85,6 +85,10 @@
 
         
     }
+    .questionContainer{
+        display: flex;
+        justify-content: end
+    }
 
     .questions{
         display: flex;
@@ -92,7 +96,7 @@
         margin-top: 1.2rem;
         width: 100%;
         padding: 30px;
-        height: 518px;
+      
     }
 
 }

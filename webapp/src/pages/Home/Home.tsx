@@ -9,14 +9,19 @@ import { callAPI } from "../../services/interview.service";
 import { useTranslation } from "react-i18next";
 import { Login } from "@mui/icons-material";
 import UpperBar from "../../components/UpperBar";
-import { AppRoutesProps } from "../../routes/AppRoutes";
+import { AppRoutesProps, HomeRoutesProps } from "../../routes/AppRoutes";
+import LoginMenu from "../Login/LoginMenu";
 
-const Home: FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkMode }) => {
+const Home: FC<HomeRoutesProps> = ({ hideQuestions, darkMode, setDarkMode, publicMode }) => {
   const navigate = useNavigate();
-  const uuid = useSelector((state: RootState) => state.uuidData.uuid);
+  // const uuid = useSelector((state: RootState) => state.uuidData.uuid);
   const [searchParams] = useSearchParams();
+  const uuidMatch = location.pathname.match(/([a-f0-9\-]+)$/);
+  const uuid = uuidMatch && uuidMatch[1];
+
+
   const invitationCode = searchParams.get("invitationCode");
-  console.log(invitationCode);
+  // const invitationCode = searchParams.get("invitationCode");
 
   const [invitationcodevalue, setInvitationcodevalue] = useState<string>("");
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false);
@@ -45,10 +50,7 @@ const Home: FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkMode }) => {
       />
       <div className={styles.container}>
         <div className={styles.container_center}>
-          <div className={styles.textWithBlur}>
-            <h1> {t("general.welcome")}</h1>
-            <p>{t("general.welcomemessage")}</p>
-          </div>
+
           <Snackbar
             open={openSnackbar}
             autoHideDuration={6000}
@@ -62,48 +64,69 @@ const Home: FC<AppRoutesProps> = ({ hideQuestions, darkMode, setDarkMode }) => {
               flexDirection: "row",
             }}
           >
-            {invitationCode ? (
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={startInterview}
-              >
-                {t("general.buttontobegin")}
-              </Button>)
-              : invitationcodevalue ?
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <TextField
-                    placeholder='Enter invitation code'
-                    value={invitationcodevalue}
-                    InputProps={{
-                      sx: {
-                        textAlignLast: 'center',
-                        '&::placeholder': {
+            {
+              publicMode ? (
+                invitationCode !== null ? (
+                  <div style={{ display: 'flex', flexDirection: 'column' }}><div className={styles.textWithBlur}>
+                    <h1> {t("general.welcome")}</h1>
+                    <p>{t("general.welcomemessage")}</p>
+                  </div><Button
+                    variant="contained"
+                    color="primary"
+                    onClick={startInterview}
+                  >
+                      {t("general.buttontobegin")}
+                    </Button></div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div className={styles.textWithBlur}>
+                      <h1> {t("general.welcome")}</h1>
+                      <p>{t("general.welcomemessage")}</p>
+                    </div>
+                    <TextField
+                      placeholder="Enter invitation code"
+                      value={invitationcodevalue}
+                      onChange={(e) => setInvitationcodevalue(e.target.value)}
+                      variant="outlined"
+                      fullWidth
+                      InputProps={{
+                        sx: {
                           textAlignLast: 'center',
+                          '&::placeholder': {
+                            textAlignLast: 'center',
+                          },
                         },
-                      },
-                    }}
-                    onChange={(e) => setInvitationcodevalue(e.target.value)}
-                    variant="outlined"
-                    fullWidth
-                  ></TextField>
-                  <br />
-                  <Button variant="contained" color="primary" onClick={startInterview} disabled={invitationcodevalue.length > 0 ? false : true} sx={{
-                    backgroundColor: invitationcodevalue.length > 0 ? 'lightgray' : 'primary.main',
-                    '&:hover': {
-                      backgroundColor: invitationcodevalue.length > 0 ? 'lightgray' : 'primary.dark',
-                    },
-                  }}>
-                    {t("general.buttontobegin")}
-                  </Button>
-                </div> : <Login></Login>
+                      }}
+                    />
+                    <br />
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={startInterview}
+                      disabled={!invitationcodevalue}
+                      sx={{
+                        backgroundColor: invitationcodevalue ? 'primary.main' : 'lightgray',
+                        '&:hover': {
+                          backgroundColor: invitationcodevalue ? 'primary.dark' : 'lightgray',
+                        },
+                      }}
+                    >
+                      {t("general.buttontobegin")}
+                    </Button>
+                  </div>
+                )
+              ) : (
+                <LoginMenu />
+              )
             }
+
 
           </Box>
         </div>
         <AnimationComponent></AnimationComponent>
       </div>
-    </>)}
+    </>)
+}
 
 
-  export default Home;
+export default Home;
