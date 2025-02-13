@@ -84,12 +84,13 @@ function CreateInterview() {
   const [newQuestionText, setNewQuestionText] = useState('');
   const [isMandatory, setIsMandatory] = useState(false);
   const [requireAuth, setRequireAuth] = useState(false);
-
+  const [welcomeTitle, setWelcomeTitle] = useState("");
+  const [welcomeMessage, setWelcomeMessage] = useState("");
+  const [completedTitle, setCompletedTitle] = useState("");
+  const [completedMessage, setCompletedMessage] = useState("")
   
 
-
-  const [titleWelcome, setTitleWelcome] = useState<string>("");
-  const [messageWelcome, setMessageWelcome] = useState<string>("");
+  
 
   const [question, setQuestion] = useState<string>("");
 
@@ -123,13 +124,20 @@ function CreateInterview() {
             endpoint: `${endpoint}/interviews?All=yes`,
           };
           const response = await callAPI(options);
+          console.log("response", response);
 
           const interview = response.find(
             (item: any) => item.Id.toString() === interviewId
           );
-          console.log("interview", interview);
+          
 
           if (interview) {
+            console.log("interview", interview);
+            setRequireAuth(interview.AuthOnly)
+            setCompletedMessage(interview.completedMessage)
+            setCompletedTitle(interview.completedTitle)
+            setWelcomeTitle(interview.titleWelcome)
+            setWelcomeMessage(interview.welcomeMessage)
             setInterviewName(interview.Title);
             setDescription(interview.Description);
             setPrompt(interview.Prompt);
@@ -151,11 +159,11 @@ function CreateInterview() {
   const saveNewQuestion = () => {
     if (newQuestionText.trim()) {
 
-      setQuestions((prevstate) => [
+      setQuestions((prevstate:any) => [
         ...prevstate,
         {
-          Id: prevstate.length + 1,
-          InterviewId: 1,
+          Id: questions.reduce((max, item) => item.Id > max ? item.Id : max, 0) + 1,
+          InterviewId: parseInt(interviewId || "0"),
           QuestionText: newQuestionText,
           QuestionOrder: prevstate.length + 1,
           IsRequired: isMandatory
@@ -163,12 +171,28 @@ function CreateInterview() {
       ]);
       setNewQuestionText('');
       setIsMandatory(false);
-      setSelectedCard(55)
+      setSelectedCard(44)
     }
   }
 
+  const handleSaveEditedQuestion = (questionId: number) => {
+
+  
+   
+    setQuestions((prevQuestions) =>
+      prevQuestions.map((question) =>
+        question.Id === questionId
+          ? { ...question, QuestionText: editedQuestionText, IsRequired: isMandatory }
+          : question
+      )
+    );
+      setEditQuestionId(null);
+      setEditedQuestionText("");
+    
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (!viewOnly && e.key === "Enter" && newQuestion.trim()) {
+    if (e.key === "Enter" && newQuestion.trim()) {
       const newQuestionObject: IQuestion = {
         Id: questions.length + 1,
         InterviewId: 1,
@@ -231,7 +255,7 @@ function CreateInterview() {
   };
  */
   const saveInvitations = async (interviewId: number, Uuid: string) => {
-    if (viewOnly) return;
+    //if (viewOnly) return;
     try {
       const emailList = Array.from(
         new Set(
@@ -294,8 +318,9 @@ function CreateInterview() {
   };
 
   const handleSaveInterview = async () => {
-    if (viewOnly) return;
+    //if (viewOnly) return;
     const interviewData: any = {
+      Uuid: interviewId,
       Title: interviewName,
       Description: description,
       Prompt: prompt,
@@ -332,6 +357,65 @@ function CreateInterview() {
     }
   };
 
+  // save in database
+  const saveInterviewAnswersFunction =async(interviewData:any)=>{
+    try {
+      const options = {
+        accessToken,
+        endpoint: `${endpoint}/interview`,
+        method: "PUT",
+        body: interviewData,
+      };
+      
+      if (accessToken) {
+        const response = await callAPI(options);
+        console.log("response", response);
+        handleNext()
+
+       }
+    } catch (error) {
+      console.error("Error saving interview:", error);
+    }
+  }
+
+   const handleNext = () => {
+    let newSkipped = skipped;
+    if (isStepSkipped(activeStep)) {
+      newSkipped = new Set(newSkipped.values());
+      newSkipped.delete(activeStep);
+    }
+    setActiveStep((prevActiveStep) => prevActiveStep + 1);
+    setSkipped(newSkipped);
+  };
+
+
+  const saveAnswersByNext = () =>{
+
+    if(activeStep === 0){
+      const interviewData: any = {
+        Uuid: interviewUuid,
+        Title: interviewName,
+        Description: description,
+        Prompt: prompt,
+        Model: "gpt-4o",
+        Status: "active",
+      };
+      saveInterviewAnswersFunction(interviewData)
+    }
+    if(activeStep === 1){
+      const interviewData: any = {
+        Uuid:interviewId,
+        WelcomeMessage: welcomeMessage,
+        WelcomeTitle: welcomeTitle,
+        CompletedMessage:completedMessage,
+        CompletedTitle:completedTitle,
+        Questions: questions
+         };
+      saveInterviewAnswersFunction(interviewData)
+    }
+
+  }
+
   const handleEditQuestion = (questionId: any) => {
     if (!viewOnly) {
       const questionToEdit = questions.find((q) => q.Id === questionId);
@@ -342,19 +426,7 @@ function CreateInterview() {
     }
   };
 
-  const handleSaveEditedQuestion = (questionId: number) => {
-    if (!viewOnly) {
-      setQuestions((prevQuestions) =>
-        prevQuestions.map((question) =>
-          question.Id === questionId
-            ? { ...question, QuestionText: editedQuestionText }
-            : question
-        )
-      );
-      setEditQuestionId(null);
-      setEditedQuestionText("");
-    }
-  };
+ 
 
   const handleCancelEdit = () => {
     if (!viewOnly) {
@@ -429,16 +501,7 @@ function CreateInterview() {
     return skipped.has(step);
   };
 
-  const handleNext = () => {
-    let newSkipped = skipped;
-    if (isStepSkipped(activeStep)) {
-      newSkipped = new Set(newSkipped.values());
-      newSkipped.delete(activeStep);
-    }
-
-    setActiveStep((prevActiveStep) => prevActiveStep + 1);
-    setSkipped(newSkipped);
-  };
+ 
 
   const handleBack = () => {
     setActiveStep((prevActiveStep) => prevActiveStep - 1);
@@ -467,6 +530,7 @@ function CreateInterview() {
 
   const handlePrompt = () => {
     setOpenDialog(true);
+    console.log("open dialog")
   }
 
 
@@ -492,6 +556,17 @@ const handleCopyInvitationLinkAuth =()=>{
   console.log(`Copied to clipboard: ${invitationLink}`);
 }
 
+const IsMandatory =(questionId:number)=>{
+  //guardar la pregunta
+}
+
+const addQuestion =()=>{
+  console.log("questions with news", questions)
+  setSelectedCard(questions.reduce((max, item) => item.Id > max ? item.Id : max, 0) + 1)
+  setQuestions(questions)
+}
+
+console.log("selectedCard", selectedCard)
   return (
     <>
       <DrawerWrapper open={open} setOpen={setOpen} />
@@ -534,7 +609,7 @@ const handleCopyInvitationLinkAuth =()=>{
                 margin="normal"
                 className={styles.textField}
                 value={interviewName}
-                onChange={(e) => !viewOnly && setInterviewName(e.target.value)} /><TextField
+                onChange={(e) => setInterviewName(e.target.value)} /><TextField
                 label={t("general.admin.description")}
                 variant="standard"
                 fullWidth
@@ -542,7 +617,7 @@ const handleCopyInvitationLinkAuth =()=>{
                 multiline
                 className={styles.textField}
                 value={description}
-                onChange={(e) => !viewOnly && setDescription(e.target.value)} /><TextField
+                onChange={(e) => setDescription(e.target.value)} /><TextField
                 label="Prompt"
                 variant="standard"
                 fullWidth
@@ -550,7 +625,8 @@ const handleCopyInvitationLinkAuth =()=>{
                 multiline
                 className={styles.textField}
                 value={prompt}
-                onChange={(e) => !viewOnly && setPrompt(e.target.value)} /><Button onClick={handlePrompt} variant="text" startIcon={<AutoAwesomeIcon />} style={{ backgroundColor: "transparent", color: "#77a1d3", padding: "10px 14px", margin: "14px 0px", width: "160px" }}>
+                onChange={(e) => setPrompt(e.target.value)} />
+                <Button onClick={handlePrompt} variant="text" startIcon={<AutoAwesomeIcon />} style={{ backgroundColor: "transparent", color: "#77a1d3", padding: "10px 14px", margin: "14px 0px", width: "160px" }}>
                 {"Refine Prompt"}
               </Button><TextField
                 variant="standard"
@@ -569,7 +645,7 @@ const handleCopyInvitationLinkAuth =()=>{
               <Typography variant="h6" className={styles.title}>
                 {t("general.admin.questions")}
               </Typography>
-              <p>Total: 2 questions</p>
+              <p>Total: {questions.length} questions</p>
               <Box
                 sx={{
                   width: '100%',
@@ -577,10 +653,10 @@ const handleCopyInvitationLinkAuth =()=>{
                   gap: 2
                 }}
               >
-                <Card key={11} >
+                <Card key={100000000} >
                   <CardActionArea
-                    onClick={() => setSelectedCard(11)}
-                    data-active={selectedCard === 11 ? '' : undefined}
+                    onClick={() => setSelectedCard(100000000)}
+                    data-active={selectedCard ===   100000000 ? '' : undefined}
                     sx={{
                       height: '100%',
                       border: '1px solid #77a2d3',
@@ -610,7 +686,7 @@ const handleCopyInvitationLinkAuth =()=>{
                 </Card>
 
                 {questions.map((question, index) => (
-                  <Card key={question.Id} >
+                  <Card key={index} >
                     <CardActionArea
                       onClick={() => setSelectedCard(question.Id)}
                       data-active={selectedCard === question.Id ? '' : undefined}
@@ -655,7 +731,7 @@ const handleCopyInvitationLinkAuth =()=>{
                         minWidth: "100px",
                         borderRadius: "20px"
                       }}
-                      onClick={() => setSelectedCard(33)}
+                      onClick={addQuestion}
                     >
                       {t("general.admin.addQuestion")}
                     </Button>
@@ -707,16 +783,16 @@ const handleCopyInvitationLinkAuth =()=>{
                   fullWidth
                   margin="normal"
                   className={styles.textField}
-                  value={titleWelcome}
-                  onChange={(e) => setTitleWelcome(e.target.value)} />
+                  value={welcomeTitle}
+                  onChange={(e) => setWelcomeTitle(e.target.value)} />
                 <TextField
                   label={"Message"}
                   variant="standard"
                   fullWidth
                   margin="normal"
                   className={styles.textField}
-                  value={messageWelcome}
-                  onChange={(e) => setMessageWelcome(e.target.value)} />
+                  value={welcomeMessage}
+                  onChange={(e) => setWelcomeMessage(e.target.value)} />
 
               </div>}
               {questions.map((question, index) => (
@@ -724,13 +800,21 @@ const handleCopyInvitationLinkAuth =()=>{
                   <div className={styles.createInterview} key={question.Id}>
                     <h2>{"Question"}</h2>
                     <TextField
+                    //id={`${question.Id}`}
                       label={"Question"}
                       variant="standard"
                       fullWidth
                       margin="normal"
                       className={styles.textField}
                       value={question.QuestionText}
-                      onChange={(e) => !viewOnly && setQuestion(e.target.value)} />
+                      onChange={(e) => {// Update the QuestionText of the correct question based on its Id
+                        const updatedQuestions = [...questions];
+                        updatedQuestions[index] = {
+                          ...updatedQuestions[index],
+                          QuestionText: e.target.value,
+                        };
+                        setQuestions(updatedQuestions); // Assuming setQuestions updates the full array
+                      }} />
                     <FormGroup style={{ display: "flex", flexDirection: "row", marginTop: "40px", justifyContent: "space-between" }}>
                       <div style={{ marginLeft: "6px" }}>
                         <Typography variant="body2" component="div">
@@ -740,11 +824,21 @@ const handleCopyInvitationLinkAuth =()=>{
                           {"Obligatory question"}
                         </Typography>
                       </div>
-                      <Switch checked={question.IsRequired} />
+                      <Switch onChange={(e) => {
+            // Update the mandatory state for the correct question based on its Id
+            const updatedQuestions = [...questions];
+            updatedQuestions[index] = {
+              ...updatedQuestions[index],
+              IsRequired: e.target.checked,
+            };
+            setQuestions(updatedQuestions); 
+          }}
+          checked={question.IsRequired}/>
                     </FormGroup>
                   </div>)
               ))}
-              {selectedCard === 33 && <div className={styles.createInterview}>
+              {selectedCard ===questions.reduce((max, item) => item.Id > max ? item.Id : max, 0) + 1 && <div className={styles.createInterview}>
+                
                 <h2>Question</h2>
                 <TextField
                   label={"Question"}
@@ -795,15 +889,15 @@ const handleCopyInvitationLinkAuth =()=>{
                       fullWidth
                       margin="normal"
                       className={styles.textField}
-                      value={titleWelcome}
-                      onChange={(e) => setTitleWelcome(e.target.value)} /><TextField
+                      value={completedTitle}
+                      onChange={(e) => setCompletedTitle(e.target.value)} /><TextField
                         label={"Message"}
                         variant="standard"
                         fullWidth
                         margin="normal"
                         className={styles.textField}
-                        value={messageWelcome}
-                        onChange={(e) => setMessageWelcome(e.target.value)} /></> : ""}
+                        value={completedMessage}
+                        onChange={(e) => setCompletedMessage(e.target.value)} /></> : ""}
                 </FormGroup>
 
               </div>}
@@ -865,7 +959,7 @@ const handleCopyInvitationLinkAuth =()=>{
                 <Box className={styles.questionContainer}>
                   <Autocomplete
                     multiple
-                    disableClearable={viewOnly}
+                    //disableClearable={viewOnly}
                   
                     options={[]}
                     fullWidth
@@ -889,7 +983,7 @@ const handleCopyInvitationLinkAuth =()=>{
                     renderInput={(params) => (
                       <TextField
                         {...params}
-                        placeholder={!viewOnly ? t("general.admin.email") : ""}
+                        placeholder={t("general.admin.email")}//!viewOnly ? t("general.admin.email") : ""}
                       />
                     )}
                   />
@@ -1048,7 +1142,7 @@ const handleCopyInvitationLinkAuth =()=>{
                   Skip
                 </Button>
               )}
-              <Button onClick={handleNext} variant="contained" style={{ display: "flex", padding: "10px 50px" }}>
+              <Button onClick={saveAnswersByNext} variant="contained" style={{ display: "flex", padding: "10px 50px" }}>
                 {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
               </Button>
             </Box>

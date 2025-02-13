@@ -66,6 +66,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   >(null);
   const [openDialog, setOpenDialog] = React.useState(false);
   const accessToken = useAuthToken();
+  console.log("accessToken", accessToken)
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
