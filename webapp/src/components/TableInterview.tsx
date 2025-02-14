@@ -546,7 +546,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   };
 
   const handleRowClick = (id: number) => {
-    navigate(`/create-edit-interview?interviewId=${id}&viewOnly=true`);
+    navigate(`/create-edit-interview?interviewId=${id}`);
   };
 
   return (

@@ -37,6 +37,9 @@ import {
   Select,
   MenuItem,
   SelectChangeEvent,
+  Snackbar,
+  Alert,
+  SnackbarCloseReason,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { IQuestion } from "../../models/IQuestion";
@@ -49,7 +52,7 @@ import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { createData } from "../../utils/tableUtil";
 import { useTranslation } from "react-i18next";
@@ -60,6 +63,9 @@ import ConfirmationDialog from "../../components/ConfirmationDialog";
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import LogoutIcon from "@mui/icons-material/Logout";
 import { QuestionStore } from "../../context/questionContext";
+
+
+
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -95,6 +101,7 @@ function CreateInterview() {
   const [question, setQuestion] = useState<string>("");
 
   const [open, setOpen] = useState<boolean>(false);
+  const [openAlert, setOpenAlert] = React.useState(false);
   const accessToken = useAuthToken();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -108,12 +115,27 @@ function CreateInterview() {
   const [statusInterview, setStatusInterview] = React.useState<string>('');
 
   const handleChangeStatus = (event: SelectChangeEvent) => {
+    console.log("value", event.target.value)
+    console.log("name", event.target.name)
     setStatusInterview(event.target.value);
   };
 
   const { t } = useTranslation();
 
 
+ 
+
+  const handleCloseAlert = (
+    event?: React.SyntheticEvent | Event,
+    reason?: SnackbarCloseReason,
+  ) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+
+    setOpen(false);
+  };
+  
   useEffect(() => {
     const fetchInterviews = async () => {
       if (interviewId) {
@@ -146,6 +168,7 @@ function CreateInterview() {
             setInterviewUuid(interview.Uuid);
             setExistingInvitations(interview.Invitations || []);
             setExistingQuestions(interview.Questions || []);
+            setStatusInterview(interview.Status)
           }
         } catch (error) {
           console.error("Error fetching interviews:", error);
@@ -171,7 +194,7 @@ function CreateInterview() {
       ]);
       setNewQuestionText('');
       setIsMandatory(false);
-      setSelectedCard(44)
+      setSelectedCard(100000001)
     }
   }
 
@@ -404,15 +427,32 @@ function CreateInterview() {
     }
     if(activeStep === 1){
       const interviewData: any = {
-        Uuid:interviewId,
+        Uuid:interviewUuid,
         WelcomeMessage: welcomeMessage,
         WelcomeTitle: welcomeTitle,
         CompletedMessage:completedMessage,
         CompletedTitle:completedTitle,
         Questions: questions
          };
+         console.log(interviewData)
       saveInterviewAnswersFunction(interviewData)
     }
+
+    if(activeStep === steps.length - 1){
+      const interviewData: any = {
+        Uuid:interviewUuid,
+        status: statusInterview,
+        AuthOnly: requireAuth,
+        Invitations: existingInvitations
+         };
+          saveInterviewAnswersFunction(interviewData)
+         //setActiveStep(0);
+         setOpenAlert(true);
+          setTimeout(() => {
+            navigate("/my-dashboard")
+         }, 4000);
+         
+    } 
 
   }
 
@@ -740,10 +780,10 @@ console.log("selectedCard", selectedCard)
 
 
                 </div>
-                <Card key={22} >
+                <Card key={100000002} >
                   <CardActionArea
-                    onClick={() => setSelectedCard(22)}
-                    data-active={selectedCard === 22 ? '' : undefined}
+                    onClick={() => setSelectedCard(100000002)}
+                    data-active={selectedCard === 100000002 ? '' : undefined}
                     sx={{
                       height: '100%',
                       border: '1px solid #77a2d3',
@@ -775,7 +815,7 @@ console.log("selectedCard", selectedCard)
               </Box>
             </div>
             <div style={{ width: "60%", padding: "40px" }}>
-              {selectedCard === 11 && <div className={styles.createInterview}>
+              {selectedCard === 100000000 && <div className={styles.createInterview}>
                 <h2>Welcome Screen</h2>
                 <TextField
                   label={"Title"}
@@ -860,7 +900,7 @@ console.log("selectedCard", selectedCard)
                   <Switch checked={isMandatory} onChange={(e) => setIsMandatory(e.target.checked)} />
                 </FormGroup>
                 <div style={{ display: "flex", padding: "9px", justifyContent: "center", marginTop: "24px" }}>
-                  <Button variant="outlined" onClick={() => setSelectedCard(44)}>
+                  <Button variant="outlined" onClick={() => setSelectedCard(100000001)}>
                     Cancel
                   </Button>
                   <Button variant="contained" onClick={saveNewQuestion}>
@@ -868,8 +908,8 @@ console.log("selectedCard", selectedCard)
                   </Button>
                 </div>
               </div>}
-              {selectedCard === 44 && <></>}
-              {selectedCard === 22 && <div className={styles.createInterview}>
+              {selectedCard === 100000001 && <></>}
+              {selectedCard === 100000002 && <div className={styles.createInterview}>
                 <h2>Thank you Screen</h2>
                 <FormGroup style={{ display: "flex", flexDirection: "row", marginTop: "40px", justifyContent: "space-between" }}>
                   <div style={{ marginLeft: "6px" }}>
@@ -938,8 +978,8 @@ console.log("selectedCard", selectedCard)
                 <MenuItem value="">
                   <em>None</em>
                 </MenuItem>
-                <MenuItem value={10}>Active</MenuItem>
-                <MenuItem value={20}>Inactive</MenuItem>
+                <MenuItem value={"active"}>active</MenuItem>
+                <MenuItem value={"inactive"}>inactive</MenuItem>
               </Select>
             </FormControl>
             {/*   <h4 style={{ marginTop: "50px", marginBottom: "-20px" }}>General Description</h4> */}
@@ -1020,9 +1060,9 @@ console.log("selectedCard", selectedCard)
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {existingInvitations.map((invitation) => (
+                    {existingInvitations.map((invitation, index) => (
                       <TableRow
-                        key={invitation.id}
+                        key={index}
                         sx={{
                           "&:last-child td, &:last-child th": { border: 0 },
                         }}
@@ -1064,14 +1104,7 @@ console.log("selectedCard", selectedCard)
                 marginBottom: "30px",
               }}
             >
-                <Button
-                  variant="contained"
-                  color="primary"
-                  onClick={handleSaveInterview}
-                  style={{ marginRight: "10px" }}
-                >
-                  {t("general.admin.save")}
-                </Button>
+              
               
             </div>
 
@@ -1119,7 +1152,7 @@ console.log("selectedCard", selectedCard)
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
                 <Box sx={{ flex: '1 1 auto' }} />
-                <Button onClick={handleReset} sx={{ mr: 1 }} >Reset</Button>
+                
               </Box>
             </React.Fragment>
           ) : (
@@ -1143,7 +1176,7 @@ console.log("selectedCard", selectedCard)
                 </Button>
               )}
               <Button onClick={saveAnswersByNext} variant="contained" style={{ display: "flex", padding: "10px 50px" }}>
-                {activeStep === steps.length - 1 ? 'Finish' : 'Next'}
+                {activeStep === steps.length - 1 ? 'Save & Finish' : 'Next'}
               </Button>
             </Box>
 
@@ -1151,6 +1184,16 @@ console.log("selectedCard", selectedCard)
         }
 
       </div >
+      <Snackbar open={openAlert} autoHideDuration={6000} onClose={handleCloseAlert}>
+  <Alert
+    onClose={handleCloseAlert}
+    severity="success"
+    variant="filled"
+    sx={{ width: '100%' }}
+  >
+    This is a success Alert inside a Snackbar!
+  </Alert>
+</Snackbar>
     </>
   );
 }
