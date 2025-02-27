@@ -21,6 +21,7 @@ import ResponseContext from '../context/responseContext';
 import DrawerWrapper from "../components/DrawerWrapper/DrawerWrapper";
 import { useMsal } from "@azure/msal-react";
 import LoginMenu from "../pages/Login/LoginMenu";
+import ResultInterview from "../pages/Resultinterview/Resultinterview";
 
 export interface AppRoutesProps {
   hideQuestions: boolean;
@@ -125,11 +126,12 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
             <Route element={<ProtectedRoute />}>
               <Route path="my-dashboard" element={<DashboardAdmin />} />
               <Route path="create-edit-interview" element={<CreateInterview />} />
+              <Route path="results-interview" element={<ResultInterview />} />
               <Route path="chat-interview" element={<ChatInterview />} />
             </Route>
             <Route path="notfound" element={<NotFound />} />
           </Routes>
-          <BottomBar />
+          {/* <BottomBar /> */}
         </ResponseContext>
       </QuestionContext>
     </Router>

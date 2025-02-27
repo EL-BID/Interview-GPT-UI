@@ -145,10 +145,10 @@ function CreateInterview() {
           if (interview) {
             console.log("interview", interview);
             setRequireAuth(interview.AuthOnly);
-            setCompletedMessage(interview.completedMessage);
-            setCompletedTitle(interview.completedTitle);
-            setWelcomeTitle(interview.titleWelcome);
-            setWelcomeMessage(interview.welcomeMessage);
+            setCompletedMessage(interview.CompletedMessage);
+            setCompletedTitle(interview.CompletedTitle);
+            setWelcomeTitle(interview.WelcomeTitle);
+            setWelcomeMessage(interview.WelcomeMessage);
             setInterviewName(interview.Title);
             setDescription(interview.Description);
             setPrompt(interview.Prompt);
@@ -158,6 +158,9 @@ function CreateInterview() {
             setExistingInvitations(interview.Invitations || []);
             setExistingQuestions(interview.Questions || []);
             setStatusInterview(interview.Status);
+            if(completedMessage || completedTitle){
+              setCheckedCcustom(true)
+            }
           }
         } catch (error) {
           console.error("Error fetching interviews:", error);
@@ -221,8 +224,8 @@ function CreateInterview() {
     }
   };
 
-  /* const saveAllQuestions = async (interviewId: number) => {
-    if (viewOnly) return;
+  const saveAllQuestions = async () => {
+  
     try {
       const existingQuestionIds = existingQuestions.map((q) => q.Id);
 
@@ -238,39 +241,64 @@ function CreateInterview() {
         }
       }
 
+      if(interviewId){
+
+      }
+      else{
+        
+      }
       for (const question of questions) {
         const isExistingQuestion = existingQuestionIds.includes(question.Id);
-        const questionData: any = {
-          InterviewId: interviewId,
-          QuestionText: question.QuestionText,
-          QuestionOrder: question.QuestionOrder,
-          IsRequired: question.IsRequired,
-        };
 
-        if (isExistingQuestion) {
-          questionData.Id = question.Id;
-        }
-
-        console.log("questionData", questionData);
-
+        if(interviewId){
+          const questionData: any = {
+            InterviewId: interviewId,
+            QuestionText: question.QuestionText,
+            QuestionOrder: question.QuestionOrder,
+            IsRequired: question.IsRequired,
+          };
+          if (isExistingQuestion) {
+            questionData.Id = question.Id;
+          }
+          
         const options = {
           accessToken,
           endpoint: `${endpoint}/question`,
           method: "PUT",
           body: questionData,
         };
-        console.log("optionsQuestions", options);
-
+  
         const responseQuestion = await callAPI(options);
-        console.log("responseQuestion", responseQuestion);
+        }
+        else{
+          const questionData: any = {
+            QuestionText: question.QuestionText,
+            QuestionOrder: question.QuestionOrder,
+            IsRequired: question.IsRequired,
+          };
+          if (isExistingQuestion) {
+            questionData.Id = question.Id;
+          }
+          
+        const options = {
+          accessToken,
+          endpoint: `${endpoint}/question`,
+          method: "PUT",
+          body: questionData,
+        };
+  
+        const responseQuestion = await callAPI(options);
+
+        }
       }
     } catch (error) {
       console.error("Error saving questions:", error);
     }
   };
- */
-  const saveInvitations = async (interviewId: number, Uuid: string) => {
+ 
+  const saveInvitations = async () => {
     //if (viewOnly) return;
+    console.log("emails", emails)
     try {
       const emailList = Array.from(
         new Set(
@@ -286,15 +314,54 @@ function CreateInterview() {
       const existingEmails = existingInvitations.map(
         (invite: any) => invite.Email
       );
-
+      console.log("emailList", emailList)
       for (const email of emailList) {
         if (!existingEmails.includes(email)) {
+
+          if(interviewId){
+            const invitationData = {
+              InvitationStatus: "pending",
+              InterviewId: interviewId,
+              Email: email,
+            };
+            const options = {
+              accessToken,
+              endpoint: `${endpoint}/invitation`,
+              method: "PUT",
+              body: invitationData,
+            };
+  
+            const response = await callAPI(options);
+            const invitationCode = response.InvitationCode;
+          console.log("Added new invitation:", response);
+          console.log("requireAuth", requireAuth);
+          if (requireAuth) {
+            console.log("requireAuth", requireAuth);
+            const link = `${window.location.origin}/${interviewUuid}`;
+
+            const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hello%20Dear%20User,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
+            console.log("mailtoLink", mailtoLink);
+
+            window.location.href = mailtoLink;
+
+            console.log("Generated invitation link:", link);
+          } else {
+            console.log("invitationCode", requireAuth);
+            const link = `${window.location.origin}/${interviewUuid}?invitationCode=${invitationCode}`;
+
+            const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hello%20Dear%20User,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
+            console.log("mailtoLink", mailtoLink);
+
+            window.location.href = mailtoLink;
+
+            console.log("Generated invitation link:", link);
+          }
+          }
+        else{
           const invitationData = {
             InvitationStatus: "pending",
-            InterviewId: interviewId,
             Email: email,
           };
-
           const options = {
             accessToken,
             endpoint: `${endpoint}/invitation`,
@@ -303,16 +370,12 @@ function CreateInterview() {
           };
 
           const response = await callAPI(options);
-          const invitationCode = response.InvitationCode;
-          console.log("Added new invitation:", response);
-          const link = `${window.location.origin}/${Uuid}?invitationCode=${invitationCode}`;
+          console.log(response, response)
+        }
+          
 
-          const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hello%20Dear%20User,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
-          console.log("mailtoLink", mailtoLink);
-
-          window.location.href = mailtoLink;
-
-          console.log("Generated invitation link:", link);
+          
+          
         }
       }
 
@@ -363,7 +426,7 @@ function CreateInterview() {
 
         /*  await saveAllQuestions(interviewId); */
 
-        await saveInvitations(interviewId, interviewUuid);
+        await saveInvitations();
 
         navigate("/my-dashboard");
       }
@@ -371,9 +434,10 @@ function CreateInterview() {
       console.error("Error saving interview:", error);
     }
   };
-console.log("existingInvitationss", existingInvitations)
+
   // save in database
   const saveInterviewAnswersFunction = async (interviewData: any) => {
+    console.log("interviewDatafucntion", interviewData)
     try {
       const options = {
         accessToken,
@@ -415,11 +479,9 @@ console.log("existingInvitationss", existingInvitations)
           Status: "active",
         };
         saveInterviewAnswersFunction(interviewData);
+      } else {
+        handleNext();
       }
-    else{
-      handleNext()
-    }
-     
     }
     if (activeStep === 1) {
       if (interviewId !== null) {
@@ -428,27 +490,30 @@ console.log("existingInvitationss", existingInvitations)
           WelcomeMessage: welcomeMessage,
           WelcomeTitle: welcomeTitle,
           CompletedMessage: completedMessage,
-          CompletedTitle: completedTitle,
-          Questions: questions,
+          CompletedTitle: completedTitle
         };
         console.log(interviewData);
         saveInterviewAnswersFunction(interviewData);
-      }  else{
-        handleNext()
+        saveAllQuestions()
+      } else {
+        handleNext();
       }
-     
     }
 
     if (activeStep === steps.length - 1) {
-      if (interviewId !== null) {
+      if (interviewId !== null && interviewUuid) {
+       
         const interviewData: any = {
           Uuid: interviewUuid,
           status: statusInterview,
-          AuthOnly: requireAuth,
-          Invitations: existingInvitations,
+          AuthOnly: requireAuth
         };
+        console.log('emailss', emails)
+        console.log('existinginvitations', existingInvitations)
+        saveInvitations();
         saveInterviewAnswersFunction(interviewData);
       } else {
+        navigate("/my-dashboard")
         const interviewData: any = {
           Title: interviewName,
           Description: description,
@@ -459,14 +524,15 @@ console.log("existingInvitationss", existingInvitations)
           WelcomeTitle: welcomeTitle,
           CompletedMessage: completedMessage,
           CompletedTitle: completedTitle,
-          Questions: questions,
           status: statusInterview,
-          AuthOnly: requireAuth,
-          Invitations: existingInvitations,
+          AuthOnly: requireAuth
         };
-        console.log("interviewDatatotaldataaa", interviewData)
+        saveAllQuestions()
+       saveInvitations()
+        console.log("interviewDatatotaldataaa", interviewData);
         saveInterviewAnswersFunction(interviewData);
       }
+     
 
       //setActiveStep(0);
       //setOpenAlert(true);
@@ -474,7 +540,7 @@ console.log("existingInvitationss", existingInvitations)
       //  navigate("/my-dashboard");
       //}, 4000);
     }
-
+ 
   };
 
   const handleEditQuestion = (questionId: any) => {
@@ -528,6 +594,7 @@ console.log("existingInvitationss", existingInvitations)
   }; */
 
   const handleChangeSwitch = () => {
+    
     setCheckedCcustom(!checkedCcustom);
   };
 
@@ -621,7 +688,7 @@ console.log("existingInvitationss", existingInvitations)
     setQuestions(questions);
   };
 
-  console.log("selectedCard", selectedCard);
+
   return (
     <>
       <DrawerWrapper open={open} setOpen={setOpen} />
@@ -1256,61 +1323,12 @@ console.log("existingInvitationss", existingInvitations)
               }}
             ></div>
 
-            <Dialog
-              open={openDialog}
-              onClose={handleCloseDialog}
-              aria-labelledby="alert-dialog-title"
-              aria-describedby="alert-dialog-description"
-            >
-              <IconButton
-                aria-label="close"
-                onClick={handleCloseDialog}
-                sx={(theme) => ({
-                  position: "absolute",
-                  right: 8,
-                  top: 8,
-                  color: theme.palette.grey[500],
-                })}
-              >
-                <CloseOutlinedIcon />
-              </IconButton>
-              <DialogTitle id="alert-dialog-title" textAlign="center">
-                {" "}
-                {"Refine prompt with AI"}
-              </DialogTitle>
-              <DialogContent>
-                <DialogContentText id="alert-dialog-description">
-                  {"Result AI"}
-                </DialogContentText>
-              </DialogContent>
-              <DialogActions>
-                <Button
-                  onClick={handleCloseDialog}
-                  color="secondary"
-                  variant="outlined"
-                >
-                  {"Refine again"}
-                </Button>
-                <Button
-                  onClick={handleConfirmAction}
-                  color="primary"
-                  variant="contained"
-                  autoFocus
-                >
-                  {"Use prompt"}
-                </Button>
-              </DialogActions>
-            </Dialog>
+          
           </div>
         )}
         {activeStep === steps.length ? (
           <React.Fragment>
-            <Typography sx={{ mt: 2, mb: 1 }}>
-              All steps completed - you&apos;re finished
-            </Typography>
-            <Box sx={{ display: "flex", flexDirection: "row", pt: 2 }}>
-              <Box sx={{ flex: "1 1 auto" }} />
-            </Box>
+            
           </React.Fragment>
         ) : (
           <Box sx={{ display: "flex", flexDirection: "row", pt: 1 }}>
@@ -1364,6 +1382,51 @@ console.log("existingInvitationss", existingInvitations)
           Your interview was saved successfully!
         </Alert>
       </Snackbar>
+      <Dialog
+              open={openDialog}
+              onClose={handleCloseDialog}
+              aria-labelledby="alert-dialog-title"
+              aria-describedby="alert-dialog-description"
+            >
+              <IconButton
+                aria-label="close"
+                onClick={handleCloseDialog}
+                sx={(theme) => ({
+                  position: "absolute",
+                  right: 8,
+                  top: 8,
+                  color: theme.palette.grey[500],
+                })}
+              >
+                <CloseOutlinedIcon />
+              </IconButton>
+              <DialogTitle id="alert-dialog-title" textAlign="center">
+                {" "}
+                {"Refine prompt with AI"}
+              </DialogTitle>
+              <DialogContent>
+                <DialogContentText id="alert-dialog-description">
+                  {"Result AI"}
+                </DialogContentText>
+              </DialogContent>
+              <DialogActions>
+                <Button
+                  onClick={handleCloseDialog}
+                  color="secondary"
+                  variant="outlined"
+                >
+                  {"Refine again"}
+                </Button>
+                <Button
+                  onClick={handleConfirmAction}
+                  color="primary"
+                  variant="contained"
+                  autoFocus
+                >
+                  {"Use prompt"}
+                </Button>
+              </DialogActions>
+            </Dialog>
     </>
   );
 }
