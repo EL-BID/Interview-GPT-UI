@@ -18,6 +18,7 @@ import {
   Tooltip,
   Typography,
   Modal,
+  Button,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AssistantIcon from "@mui/icons-material/Assistant";
@@ -66,6 +67,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   >(null);
   const [openDialog, setOpenDialog] = React.useState(false);
   const accessToken = useAuthToken();
+  console.log("accessToken", accessToken)
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
 
@@ -513,9 +515,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             : "",
           InvitationsCodes: interview.Invitations
             ? interview.Invitations.map((invite) => ({
-                email: invite.Email,
-                code: invite.InvitationCode,
-              }))
+              email: invite.Email,
+              code: invite.InvitationCode,
+            }))
             : [],
         })),
         getComparator(order, orderBy)
@@ -545,8 +547,11 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   };
 
   const handleRowClick = (id: number) => {
-    navigate(`/create-edit-interview?interviewId=${id}&viewOnly=true`);
+    navigate(`/create-edit-interview?interviewId=${id}`);
   };
+  const goResults = (id: number) => {
+    navigate(`/results-interview?interviewId=${id}`);
+  }
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -611,9 +616,22 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                     <TableCell align="left">
                       {format(new Date(row.CreatedAt), "dd-MM-yyyy")}
                     </TableCell>
-                    <TableCell align="left">{"cell"}</TableCell>
+                    <TableCell align="left" padding="none" scope="row" style={{ width: "20px" }}>{"cell"}</TableCell>
 
-                    <TableCell align="left">{"cell"}</TableCell>
+                    <TableCell align="left" style={{ width: "180px" }}
+                      component="th"
+                      id={labelId}
+                      scope="row"
+                      padding="none">
+                      <Button style={{ padding: "10px", fontSize: "14px", margin: "1px", width: "80%" }} variant="contained" color="primary"
+                        onClick={(e) => {
+                        
+                          e.stopPropagation();
+                          goResults(row.Id)
+                        }
+
+                        }
+                      >Result</Button></TableCell>
 
                     {/* <TableCell align="right">
                       <LinearProgress

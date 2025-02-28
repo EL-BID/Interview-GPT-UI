@@ -15,12 +15,13 @@ import DashboardAdmin from "../pages/Dashboard/DashboardAdmin";
 import Login from "../pages/Login/LoginMenu";
 import CreateInterview from "../pages/CreateInterview/CreateInterview";
 import NotFound from "../pages/NogPage/NoPage";
-import ChatInterview from '../pages/ChatInterview/ChatInterview';
-import QuestionContext from '../context/questionContext';
-import ResponseContext from '../context/responseContext';
+import ChatInterview from "../pages/ChatInterview/ChatInterview";
+import QuestionContext from "../context/questionContext";
+import ResponseContext from "../context/responseContext";
 import DrawerWrapper from "../components/DrawerWrapper/DrawerWrapper";
 import { useMsal } from "@azure/msal-react";
 import LoginMenu from "../pages/Login/LoginMenu";
+import ResultInterview from "../pages/Resultinterview/Resultinterview";
 
 export interface AppRoutesProps {
   hideQuestions: boolean;
@@ -41,6 +42,9 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
   setDarkMode,
 }) => {
   const { accounts } = useMsal();
+  const shouldHideBottomBar =
+    location.pathname.includes("result") ||
+    location.pathname.includes("questions");
   return (
     <Router>
       <QuestionContext>
@@ -51,20 +55,49 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
             <Route
               path="/public/:uuid/*"
               element={
-                <FetchUuid >
+                <FetchUuid>
                   <Routes>
-                    <Route path="" element={<Home hideQuestions={hideQuestions}
-                      darkMode={darkMode}
-                      setDarkMode={setDarkMode} publicMode={true} />} />
-                    <Route path="introduction" element={<PreQuestionnaire hideQuestions={hideQuestions}
-                      darkMode={darkMode}
-                      setDarkMode={setDarkMode} />} />
-                    <Route path="questions/:questionId" element={<Questions hideQuestions={hideQuestions}
-                      darkMode={darkMode}
-                      setDarkMode={setDarkMode} />} />
-                    <Route path="result" element={<Result hideQuestions={hideQuestions}
-                      darkMode={darkMode}
-                      setDarkMode={setDarkMode} />} />
+                    <Route
+                      path=""
+                      element={
+                        <Home
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                          publicMode={true}
+                        />
+                      }
+                    />
+                    <Route
+                      path="introduction"
+                      element={
+                        <PreQuestionnaire
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route
+                      path="questions/:questionId"
+                      element={
+                        <Questions
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route
+                      path="result"
+                      element={
+                        <Result
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
                     <Route path="notfound" element={<NotFound />} />
                   </Routes>
                 </FetchUuid>
@@ -82,7 +115,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                           hideQuestions={hideQuestions}
                           darkMode={darkMode}
                           setDarkMode={setDarkMode}
-                          publicMode={false} 
+                          publicMode={false}
                         />
                       }
                     />
@@ -125,11 +158,17 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
             <Route element={<ProtectedRoute />}>
               <Route path="my-dashboard" element={<DashboardAdmin />} />
               <Route path="create-edit-interview" element={<CreateInterview />} />
+              <Route path="results-interview" element={<ResultInterview />} />
+              <Route
+                path="create-edit-interview"
+                element={<CreateInterview />}
+              />
               <Route path="chat-interview" element={<ChatInterview />} />
             </Route>
             <Route path="notfound" element={<NotFound />} />
           </Routes>
-          <BottomBar />
+          {/* <BottomBar /> */}
+          {/*shouldHideBottomBar ? <BottomBar /> : null*/}
         </ResponseContext>
       </QuestionContext>
     </Router>

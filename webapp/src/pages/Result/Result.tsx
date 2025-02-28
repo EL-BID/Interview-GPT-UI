@@ -1,12 +1,29 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
-import { Box, Button, TextField, CircularProgress, Alert, Dialog, DialogTitle, Typography, DialogContent, Rating, DialogActions } from "@mui/material";
+import {
+  Box,
+  Button,
+  TextField,
+  CircularProgress,
+  Alert,
+  Dialog,
+  DialogTitle,
+  Typography,
+  DialogContent,
+  Rating,
+  DialogActions,
+} from "@mui/material";
+import CachedIcon from "@mui/icons-material/Cached";
 import AutorenewIcon from "@mui/icons-material/Autorenew";
 import { IInterviewState } from "../../models/IInterviewState";
 import { AppDispatch, RootState } from "../../store/store";
 import { useDispatch, useSelector } from "react-redux";
-import { generateInterviewGPT, generateResultGPT } from "../../services/interview.service";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import {
+  generateInterviewGPT,
+  generateResultGPT,
+} from "../../services/interview.service";
 import { callAPI } from "../../services/interview.service";
 import confeti from "../../assets/confeti.png";
 import { useTranslation } from "react-i18next";
@@ -46,25 +63,23 @@ const Result: React.FC<AppRoutesProps> = ({
   const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
   const { t } = useTranslation();
   const accessToken = useAuthToken();
-  const { 
-    interview, 
+  const {
+    interview,
     currentQuestion,
     currentQuestionIndex,
     sessionId,
     questions,
     setCurrentQuestionIndex,
-    setCurrentQuestion } = useContext(QuestionStore);
+    setCurrentQuestion,
+    completedMessage,
+    completedTitle,
+  } = useContext(QuestionStore);
 
+  const [step, setStep] = useState<"summary" | "rating" | "thankYou">(
+    "summary"
+  );
 
-  const { responses,
-    updateAnswer
-  } = useContext(responseStore);
-
-
-  const sendInterview = async () => {
-    setOpen(true);
-
-  };
+  const { responses } = useContext(responseStore);
 
   const regenerateResponse = () => {
     setShowLoader(true);
@@ -78,7 +93,6 @@ const Result: React.FC<AppRoutesProps> = ({
       await generateInterviewGPT(
         finalPrompt,
         (response: any) => {
-          console.log(response);
           setResponseInterview(response);
           setAnswerByUser(response);
         },
@@ -87,7 +101,6 @@ const Result: React.FC<AppRoutesProps> = ({
       setIsStreaming(false);
       setResponseInterview((prev) => prev.replace(/[*#_]/g, ""));
       setAnswerByUser((prev) => prev.replace(/[*#_]/g, ""));
-      console.log('answerByUser', answerByUser)
     };
     iaGeneration();
   };
@@ -95,82 +108,86 @@ const Result: React.FC<AppRoutesProps> = ({
   const handleClose = () => setOpen(false);
 
   const handleConfirm = async () => {
-
     try {
       const ResultUser = answerByUser !== responseInterview ? answerByUser : "";
       const ResultAi = responseInterview;
+      const baseBody = {
+        SessionId: sessionId,
+      };
 
-      if(invitationCode){
-        const resultBody = {
-          InvitationCode: invitationCode || "",
-          SessionId: sessionId,
-          ResultAi: ResultAi
-        };
-
-        const response = await callAPI({
-          method: "PUT",
-          endpoint: `${endpoint}/public/result`,
-          body: resultBody,
-        });
-        if (response !== null) {
-          setCongratulations(true);
-          setMessageError(false);
-        } else {
+      if (invitationCode && rating !== null) {
+        try {
+          const response = await callAPI({
+            method: "PUT",
+            endpoint: `${endpoint}/public/result`,
+            body: {
+              ...baseBody,
+              ResultAi,
+              InvitationCode: invitationCode || "",
+            },
+          });
+          await callAPI({
+            method: "PUT",
+            endpoint: `${endpoint}/public/session`,
+            body: {
+              ...baseBody,
+              UserRating: rating,
+              Id: interview?.Id,
+              InvitationCode: invitationCode || "",
+            },
+          });
+          if (response !== null) {
+            setStep("thankYou");
+            setMessageError(false);
+          }
+        } catch (error) {
           setMessageError(true);
-          setCongratulations(false);
-        }
-
-      }
-      if(accessToken){
-
-        const resultBody = {
-          SessionId: sessionId,
-          ResultAi: ResultAi
-        };
-
-        const response = await callAPI({
-          accessToken,
-          method: "PUT",
-          endpoint: `${endpoint}/result`,
-          body: resultBody,
-        });
-        if (response !== null) {
-          setCongratulations(true);
-          setMessageError(false);
-        } else {
-          setMessageError(true);
-          setCongratulations(false);
         }
       }
-      
+      if (accessToken && !invitationCode && rating !== null) {
+        try {
+          const response = await callAPI({
+            accessToken,
+            method: "PUT",
+            endpoint: `${endpoint}/result`,
+            body: { ...baseBody, ResultAi },
+          });
+          await callAPI({
+            accessToken,
+            method: "PUT",
+            endpoint: `${endpoint}/session`,
+            body: { ...baseBody, Id: interview?.Id, UserRating: rating },
+          });
+          if (response !== null) {
+            setStep("thankYou");
+            setMessageError(false);
+          }
+        } catch (error) {
+          setMessageError(true);
+        }
+      }
 
       //    ResultUser: ResultUser,
 
-    
-     /*  console.log("All answers saved successfully.", response); */
-
+      /*  console.log("All answers saved successfully.", response); */
     } catch (error) {
       console.error("Error saving answers:", error);
     }
-  }
-
+  };
 
   useEffect(() => {
-
     const callResult = async () => {
-      const result = await generateResultGPT()
-      console.log('resultpuedesi', result)
-    }
-
-  }, [])
+      const result = await generateResultGPT();
+      console.log("resultpuedesi", result);
+    };
+  }, []);
 
   useEffect(() => {
-    
-
     if (interview !== null && responses !== null) {
       const userInterviewData = questions!.map(
         (quest, index) =>
-          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${responses[quest.Id].ResponseText
+          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${
+            responses[quest.Id]?.ResponseText
           }`
       );
 
@@ -201,10 +218,146 @@ const Result: React.FC<AppRoutesProps> = ({
   }, [interview, responses]);
 
   const goBack = () => {
-    navigate(-1);
+    switch (step) {
+      case "summary":
+        navigate(-1);
+        break;
+      case "rating":
+        setStep("summary");
+        break;
+      case "thankYou":
+        navigate(-1);
+        break;
+    }
   };
 
+  const handleSteps = () => {
+    switch (step) {
+      case "summary":
+        return (
+          <>
+            <h1> {t("general.done")}</h1>
+            {/* <p>{t("general.setdownload")}</p>{" "} */}
+            {showLoader ? (
+              <Box sx={{ display: "flex", marginBottom: 5 }}>
+                <Loading
+                  message={t("general.loadingmessage")}
+                  size={50}
+                  color="secondary"
+                />
+              </Box>
+            ) : (
+              <Box className={styles.summaryTextarea}>
+                <TextField
+                  value={answerByUser}
+                  onChange={(e) => setAnswerByUser(e.target.value)}
+                  variant="standard"
+                  multiline
+                  minRows={5}
+                  maxRows={30}
+                  inputProps={{ cols: 40 }}
+                  fullWidth
+                  disabled={isStreaming}
+                />
+                <Button
+                  onClick={() => {
+                    setShowFeedbackPromptDialog(true);
+                  }}
+                  disabled={isStreaming}
+                  disableElevation
+                  className={styles.regenerateButton}
+                  sx={{
+                    backgroundColor: isStreaming ? 'transparent' : '#f5f5f5',
+                    boxShadow: 'none',
+                    margin: 0,
+                    opacity: isStreaming ? 0.3 : 1,
+                    '&:hover': {
+                      backgroundColor: isStreaming ? 'transparent' : '#eeeeee'
+                    }
+                  }}
+                >
+                  <CachedIcon
+                    sx={{
+                      color: "#000",
+                      border: "none",
+                    }}
+                  />
+                </Button>
+              </Box>
+            )}{" "}
+            <Button
+              variant="contained"
+              onClick={() => {
+                setStep("rating");
+              }}
+              disabled={isStreaming}
+              sx={{ width: "80%", marginTop: "auto" }}
+            >
+              {t("general.sendSummary")}
+            </Button>
+          </>
+        );
+      case "rating":
+        return (
+          <>
+            <Typography variant="h6">
+              {t("general.confirmSubmission")}
+            </Typography>
 
+            <Typography variant="body1" gutterBottom>
+              {t("general.generationDisclaimer")}
+            </Typography>
+            <Box mt={2} textAlign="center">
+              <Typography variant="subtitle1">
+                {t("general.ratingTitle")}
+              </Typography>
+              <Rating
+                value={rating !== null ? rating / 2 : 0}
+                onChange={(_, newValue) =>
+                  setRating(newValue !== null ? newValue * 2 : 1)
+                }
+                size="large"
+                precision={0.5}
+              />
+            </Box>
+
+            <Box display={"flex"} justifyContent={"space-between"} mt={2}>
+              <Button onClick={handleClose} color="secondary">
+                {t("general.cancel")}
+              </Button>
+              <Button
+                onClick={handleConfirm}
+                variant="contained"
+                color="primary"
+                disabled={rating === null}
+              >
+                {t("general.confirm")}
+              </Button>
+            </Box>
+          </>
+        );
+      case "thankYou":
+        return (
+          <>
+            {" "}
+            <h1>
+              {completedTitle !== null ? completedTitle : t("general.thankYou")}
+            </h1>{" "}
+            <p>
+              {completedMessage !== null
+                ? completedMessage
+                : t("general.thankYouMessage")}
+            </p>
+            <Button
+              variant="contained"
+              sx={{ width: "80%", marginTop: "auto" }}
+            >
+              OK
+            </Button>
+          </>
+        );
+    }
+  };
 
   return (
     <>
@@ -234,107 +387,22 @@ const Result: React.FC<AppRoutesProps> = ({
               {t("general.invalid")}
             </Alert>
           ) : null}
-
-          {congratulations ? (
-            <>
-              {" "}
-              <h1>{t("general.done")}</h1>{" "}
-              <img
-                src={confeti}
-                alt="My Image Description"
-                style={{ width: "5%", height: "auto" }}
-              ></img>
-            </>
-          ) : (
-            <>
-              <h1> {t("general.done")}</h1>
-              <p>{t("general.setdownload")}</p>
-              {showLoader ? (
-                <Box sx={{ display: "flex", marginBottom: 5 }}>
-                  <Loading
-                    message={t("general.loadingmessage")}
-                    size={50}
-                    color="secondary"
-                  />
-                </Box>
-              ) : (
-                <TextField
-                  value={answerByUser}
-                  onChange={(e) => setAnswerByUser(e.target.value)}
-                  variant="outlined"
-                  multiline
-                  minRows={5}
-                  maxRows={20}
-                  inputProps={{ cols: 40 }}
-                  fullWidth
-                  disabled={isStreaming}
-                />
-              )}
-
-              <Box
-                sx={{
-                  paddingTop: "12px",
-                  display: "flex",
-                  flexDirection: "row",
-                }}
-              >
-                <Button
-                  className={styles.buttonBack}
-                  variant="outlined"
-                  onClick={goBack}
-                >
-                  {t("general.back")}
-                </Button>
-                <Button
-                  variant="contained"
-                  sx={{ display: "flex", justifyContent: "center" }}
-                  onClick={() => {
-                    setShowFeedbackPromptDialog(true);
-                  }}
-                  disabled={isStreaming}
-                >
-                  {t("general.regenerate")}
-                  <AutorenewIcon sx={{ marginLeft: 0.5 }} />
-                </Button>
-                <Button
-                  variant="contained"
-                  onClick={sendInterview}
-                  disabled={isStreaming}
-                >
-                  {t("general.submit")}
-                </Button>
-              </Box>
-              <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
-                <DialogTitle>
-                  <Typography variant="h6">Confirm Your Submission</Typography>
-                </DialogTitle>
-                <DialogContent>
-                  <Typography variant="body1" gutterBottom>
-                    Your responses were generated with the assistance of AI. We recommend reviewing them before submission, as AI may occasionally produce inaccurate or incomplete content.
-                  </Typography>
-                  <Box mt={2} textAlign="center">
-                    <Typography variant="subtitle1">How helpful was the AI in assisting you today?</Typography>
-                    <br />
-                    <Rating
-                      value={rating}
-                      onChange={(_, newValue) => setRating(newValue)}
-                      size="large"
-                      precision={0.5}
-                    />
-                  </Box>
-                </DialogContent>
-                <DialogActions>
-                  <Button onClick={handleClose} color="secondary">
-                    Cancel
-                  </Button>
-                  <Button onClick={handleConfirm} variant="contained" color="primary" disabled={rating === null}>
-                    Confirm
-                  </Button>
-                </DialogActions>
-              </Dialog>
-
-            </>
-          )}
+          <Button
+            variant="text"
+            sx={{
+              position: "absolute",
+              backgroundColor: "transparent",
+              border: "none",
+              boxShadow: "none",
+              left: 0,
+              "&:hover": {
+                backgroundColor: "transparent",
+              },
+            }}
+          >
+            <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
+          </Button>
+          {handleSteps()}
         </div>
       </div>
     </>

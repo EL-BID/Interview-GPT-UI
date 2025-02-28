@@ -1,10 +1,18 @@
-import React, { useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { IQuestion } from "../../models/IQuestion";
 import {
   Box,
   Button,
   IconButton,
+  LinearProgress,
   TextField,
+  Typography,
   useMediaQuery,
 } from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -14,9 +22,10 @@ import { AppDispatch, RootState } from "../../store/store";
 import { saveAnswer } from "../../store/slices/answerQuestionSlice";
 
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
-import { Mic, MicOff } from "@mui/icons-material";
+import { Pause, PlayArrow, DeleteOutlineOutlined } from "@mui/icons-material";
 
 import SendIcon from "@mui/icons-material/Send";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import styles from "./Questionnaire.module.scss";
 
 import SpeechRecognition, {
@@ -37,6 +46,8 @@ import { IAnswerData } from "../../models/IAnswer";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { AppRoutesProps } from "../../routes/AppRoutes";
 import UpperBar from "../../components/UpperBar";
+import FeedbackSlider from "../../components/FeedbackSlider/FeedbackSlider";
+import { set } from "date-fns";
 
 const Questions: React.FC<AppRoutesProps> = ({
   darkMode,
@@ -47,116 +58,76 @@ const Questions: React.FC<AppRoutesProps> = ({
   const uuidMatch = location.pathname.match(/([a-f0-9\-]+)\/questions\/\d+$/);
   const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
 
-
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const { t } = useTranslation();
-  const {
-    transcript,
-    listening,
-    resetTranscript,
-    browserSupportsSpeechRecognition,
-  } = useSpeechRecognition();
-
-
-
+  const { transcript, listening, resetTranscript, isMicrophoneAvailable } =
+    useSpeechRecognition();
 
   const [answer, setAnswer] = useState<string>("");
   const [storedAnswers, setStoredAnswers] = useState<{ [key: number]: any }>(
     {}
   );
-  const feedbackTextarea = useRef<HTMLDivElement>(null);
+  const answerTextarea = useRef<HTMLDivElement>(null);
   const isSmall = useMediaQuery("(max-width:960px)");
   const [isDisabled, setIsDisabled] = useState(true);
   const [feedback, setFeedback] = useState<string>("");
+  const [showFeedback, setShowFeedback] = useState<boolean>(false);
+
   const [wasQuestionAnswered, setwasQuestionAnswered] =
     useState<boolean>(false);
 
   const accessToken = useAuthToken();
 
-  const { currentQuestion,
+  const {
+    currentQuestion,
     currentQuestionIndex,
     sessionId,
     questions,
     setCurrentQuestionIndex,
-    setCurrentQuestion } = useContext(QuestionStore);
+    setCurrentQuestion,
+  } = useContext(QuestionStore);
 
+  const { responses, updateAnswer } = useContext(responseStore);
 
-  const { responses,
-    updateAnswer
-  } = useContext(responseStore);
-
-
-
-  useEffect(() => {
-    setAnswer(transcript);
-  }, [transcript]);
-
-
-  const createAnswer = useCallback((responseText: string): IAnswerData => ({
-    InvitationCode: invitationCode || "",
-    SessionId: sessionId,
-    ResponseText: responseText,
-    InterviewQuestionId: currentQuestion?.Id || 0,
-  }), [invitationCode, sessionId, currentQuestion?.Id]);
-
-
+  const createAnswer = useCallback(
+    (responseText: string): IAnswerData => ({
+      InvitationCode: invitationCode || "",
+      SessionId: sessionId,
+      ResponseText: responseText,
+      InterviewQuestionId: currentQuestion?.Id || 0,
+    }),
+    [invitationCode, sessionId, currentQuestion?.Id]
+  );
 
   useEffect(() => {
-    if (currentQuestion && currentQuestion.Id !== undefined && responses[currentQuestion.Id]?.ResponseText !== answer) {
-      const savedResponse = responses[currentQuestion.Id]?.ResponseText || '';
+    if (
+      currentQuestion &&
+      currentQuestion.Id !== undefined &&
+      responses[currentQuestion.Id]?.ResponseText !== answer
+    ) {
+      const savedResponse = responses[currentQuestion.Id]?.ResponseText || "";
       setAnswer(savedResponse);
     }
   }, [currentQuestion, responses]);
 
-
- /*  const saveAllAnswers = async (
-    currentAnswer: string,
-    currentQuestionId: number
-  ) => {
-    const updatedAnswers = {
-      ...answers,
-      [currentQuestionId]: currentAnswer,
-    };
-
-    try {
-      for (const questionId in updatedAnswers) {
-        const responseText = updatedAnswers[questionId];
-        const storedAnswer = storedAnswers[questionId];
-        const responseBody = {
-          InvitationCode: invitationCode || "",
-          InterviewQuestionId: parseInt(questionId),
-          ResponseText: responseText,
-          ...(storedAnswer?.Id && { Id: storedAnswer.Id }),
-        };
-
-        await callAPI({
-          method: "PUT",
-          endpoint: `${endpoint}/public/response`,
-          body: responseBody,
-        });
-      } */
-
-
   const handleNextQuestion = async () => {
-
     if (!currentQuestion?.Id) return;
     resetTranscript();
 
     if (currentQuestionIndex < (questions.length || 0) - 1) {
       setFeedback("");
-      if(invitationCode){
+      setShowFeedback(false);
+      if (invitationCode) {
         navigate(
-          `/public/${uuid}/questions/${currentQuestionIndex + 2
+          `/public/${uuid}/questions/${
+            currentQuestionIndex + 2
           }?invitationCode=${invitationCode}`
         );
+      } else if (accessToken) {
+        navigate(`/${uuid}/questions/${currentQuestionIndex + 2}`);
       }
-      else if(accessToken){
-        navigate(
-          `/${uuid}/questions/${currentQuestionIndex + 2}`
-        );
-      }
-      
+
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setCurrentQuestion(questions[currentQuestionIndex + 1]);
       const newAnswer = createAnswer(answer);
@@ -164,31 +135,29 @@ const Questions: React.FC<AppRoutesProps> = ({
     } else {
       const newAnswer = createAnswer(answer);
       await updateAnswer(currentQuestion.Id, newAnswer);
-      if(invitationCode){
+      if (invitationCode) {
         navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
-      }
-      else if(accessToken){
+      } else if (accessToken) {
         navigate(`/${uuid}/Result`);
       }
-      
     }
   };
 
   const goBack = () => {
     if (!currentQuestion) return;
-    const savedResponse = responses[currentQuestion.Id]?.ResponseText || '';
+    const savedResponse = responses[currentQuestion.Id]?.ResponseText || "";
     setAnswer(savedResponse);
+    setFeedback("");
+    setShowFeedback(false);
     setCurrentQuestionIndex(currentQuestionIndex - 1);
     setCurrentQuestion(questions[currentQuestionIndex - 1]);
     navigate(-1);
     const newAnswer = createAnswer(answer);
     try {
       updateAnswer(currentQuestion.Id, newAnswer);
+    } catch (e) {
+      console.error(e);
     }
-    catch (e) {
-      console.error(e)
-    }
-
   };
 
   const handleSpeak = (text: string) => {
@@ -201,6 +170,12 @@ const Questions: React.FC<AppRoutesProps> = ({
       alert("Lo siento, tu navegador no soporta esta característica.");
     }
   };
+  useEffect(() => {
+    if (!listening && transcript !== "") {
+      setAnswer((answer) => answer + " " + transcript);
+      handleGenerateFeedback();
+    }
+  }, [listening]);
 
   const handleGenerateFeedback = async () => {
     if (feedback !== "") {
@@ -213,12 +188,9 @@ const Questions: React.FC<AppRoutesProps> = ({
       }),
       (response: any) => {
         setFeedback(response);
-        if (feedbackTextarea.current) {
-          feedbackTextarea.current.scrollTop =
-            feedbackTextarea.current.scrollHeight;
-        }
+        setShowFeedback(true);
       },
-      () => { }
+      () => {}
     );
     if (feedback.includes("La pregunta fue respondida correctamente.")) {
       setwasQuestionAnswered(true);
@@ -240,66 +212,113 @@ const Questions: React.FC<AppRoutesProps> = ({
           className={styles.container_center}
           style={isSmall ? { justifyContent: "space-between" } : {}}
         >
-          <div style={{ marginBottom: "40px" }}>
-            <p>
+          <div
+            style={{ marginBottom: "40px", marginTop: "20px", width: "100%" }}
+          >
+            <LinearProgress
+              variant="determinate"
+              value={(100 / questions.length) * (currentQuestionIndex + 1)}
+            />
+            <br></br>
+            <Button
+              variant="text"
+              sx={{
+                position: "absolute",
+                backgroundColor: "transparent",
+                border: "none",
+                boxShadow: "none",
+                left: 0,
+                "&:hover": {
+                  backgroundColor: "transparent",
+                },
+              }}
+            >
+              <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
+            </Button>
+
+            <Typography variant="h6" sx={{ fontWeight: "bold" }}>
               {t("general.question")} {currentQuestionIndex + 1}
-              <br />
-              <br />
+            </Typography>
+            <p style={{ margin: 0 }}>
               {currentQuestionIndex + 1}
               {t("general.progress")}
               {questions.length}
-              {/* {data?.Questions[currentQuestionIndex].Id} */}
             </p>
+
             <h2>
               {currentQuestion?.QuestionText}{" "}
               <IconButton
-                onClick={() =>
-                  handleSpeak(
-                    currentQuestion?.QuestionText || ""
-                  )
-                }
+                onClick={() => handleSpeak(currentQuestion?.QuestionText || "")}
               >
                 <HeadphonesOutlinedIcon />{" "}
               </IconButton>
             </h2>
-            <p>{t("general.useMic")}</p>
-            <Button
-              variant="text"
-              className={
-                listening
-                  ? styles.button_stoprecording
-                  : styles.button_recording
-              }
-              onClick={() => {
-                if (!listening)
-                  SpeechRecognition.startListening({
-                    continuous: true,
-                    language: "es-CO",
-                  });
-                else SpeechRecognition.stopListening();
-              }}
-              startIcon={
-                listening ? (
-                  <MicOff className={styles.icon_button} />
-                ) : (
-                  <Mic className={styles.icon_button} />
-                )
-              }
+          {/* <p>{t("general.useMic")}</p> */}
+            <Box
+              display={"flex"}
+              //justifyContent={"space-between"}
+              margin={"0 auto"}
+              maxWidth={"400px"}
+              width={"80%"}
             >
-              {listening ? t("general.stopcapture") : t("general.capture")}
-            </Button>
+              <Button
+                variant="text"
+                sx={{ width: "70%", borderRadius: "20px" }}
+                className={
+                  listening
+                    ? styles.button_stoprecording
+                    : styles.button_recording
+                }
+                onClick={() => {
+                  if (!listening && isMicrophoneAvailable)
+                    SpeechRecognition.startListening({
+                      language: "es-CO",
+                    });
+                  else {
+                    SpeechRecognition.stopListening();
+                  }
+                }}
+                startIcon={
+                  listening ? (
+                    <Pause className={styles.icon_button} />
+                  ) : (
+                    <PlayArrow className={styles.icon_button} />
+                  )
+                }
+              >
+                {listening ? t("general.recording") : t("general.capture")}
+              </Button>
+              <IconButton
+                onClick={() => {
+                  setAnswer("");
+                  setShowFeedback(false);
+                  setFeedback("");
+                  resetTranscript();
+                }}
+              >
+                <DeleteOutlineOutlined />
+              </IconButton>
+            </Box>
+            <br></br>
+            <TextField
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              variant="outlined"
+              multiline
+              minRows={5}
+              maxRows={12}
+              inputProps={{ cols: 40 }}
+              fullWidth
+              inputRef={answerTextarea}
+              sx={{ 
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: '10px'
+                }
+              }}
+            />
           </div>
-          <TextField
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            variant="outlined"
-            multiline
-            minRows={5}
-            maxRows={12}
-            inputProps={{ cols: 40 }}
-            fullWidth
-          ></TextField>
-          {feedback !== "" ? (
+
+          {/* {feedback !== "" ? (
             <TextField
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
@@ -309,92 +328,74 @@ const Questions: React.FC<AppRoutesProps> = ({
               maxRows={7}
               style={{ marginTop: "20px" }}
               inputProps={{ cols: 40 }}
-              inputRef={feedbackTextarea}
+              inputRef={answerTextarea}
               fullWidth
             ></TextField>
-          ) : null}
+          ) : null} */}
 
-          <Box
+          <Button
+            variant="contained"
+            onClick={
+              feedback !== "" ? handleNextQuestion : handleGenerateFeedback
+            }
+            disabled={
+              currentQuestion?.IsRequired
+                ? answer.length > 0
+                  ? false
+                  : true
+                : false
+            }
             sx={{
-              paddingTop: "12px",
-              display: "flex",
-              flexDirection: "row",
+              width: "90%",
+              maxWidth: "400px",
+              backgroundColor: isDisabled ? "lightgray" : "primary.main",
+              "&:hover": {
+                backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+              },
             }}
           >
-           <Button
-              className={styles.buttonBack}
-              variant="outlined"
-              onClick={goBack}
-            >
-              {t("general.back")}
-            </Button>
-          {currentQuestionIndex < (questions.length || 0) - 1 ? (
-            <Button
-              variant="contained"
-              onClick={
-                feedback !== "" ? handleNextQuestion : handleGenerateFeedback
+            {t(
+              `general.${
+                currentQuestionIndex < (questions.length || 0) - 1
+                  ? "next"
+                  : "generate"
+              }`
+            )}
+          </Button>
+          <FeedbackSlider
+            isVisible={showFeedback}
+            feedback={feedback}
+            onNext={handleNextQuestion}
+            onEdit={() => {
+              if (answerTextarea.current) {
+                answerTextarea.current.focus();
               }
-              /* disabled={
-                currentQuestion?.IsRequired
-                  ? answer.length > 0 && wasQuestionAnswered
-                    ? false
-                    : true
-                  : false
-              } */
-              sx={{
-                backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                "&:hover": {
-                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                },
-              }}
-            >
-              {t(feedback === "" ? "general.validate" : "general.next")}
-            </Button>
-          ) : (
-            <Button
-              variant="contained"
-              onClick={handleNextQuestion}
-              disabled={
-                currentQuestion?.IsRequired
-                  ? answer.length > 0
-                    ? false
-                    : true
-                  : false
-              }
-              sx={{
-                backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                "&:hover": {
-                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                },
-              }}
-            >
-              {t("general.generate")}
-            </Button>
-          )}
-          {feedback !== "" &&
+              setShowFeedback(false);
+            }}
+          />
+          {/* {feedback !== "" &&
             !currentQuestion?.IsRequired &&
             !wasQuestionAnswered ? (
-            <Button
-              variant="contained"
-              onClick={handleNextQuestion}
-              disabled={
-                currentQuestion?.IsRequired
-                  ? answer.length > 0
-                    ? false
-                    : true
-                  : false
-              }
-              sx={{
-                backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                "&:hover": {
-                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                },
-              }}
+              <Button
+                variant="contained"
+                onClick={handleNextQuestion}
+                disabled={
+                  currentQuestion?.IsRequired
+                    ? answer.length > 0
+                      ? false
+                      : true
+                    : false
+                }
+                sx={{
+                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                  "&:hover": {
+                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                  },
+                }}
               >
                 {t("general.next")}
               </Button>
-            ) : null}
-          </Box>
+            ) : null} */}
         </div>
       </div>
     </>
