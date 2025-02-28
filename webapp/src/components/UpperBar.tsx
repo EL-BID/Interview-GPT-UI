@@ -1,6 +1,22 @@
-import { AppBar, Divider, Drawer, Icon, IconButton, Link, List, ListItem, ListItemButton, ListItemIcon, ListItemText, SwipeableDrawer, Toolbar, Typography, styled } from '@mui/material'
-import React, { useEffect, useState } from 'react'
-import MenuIcon from '@mui/icons-material/Menu';
+import {
+  AppBar,
+  Divider,
+  Drawer,
+  Icon,
+  IconButton,
+  Link,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  SwipeableDrawer,
+  Toolbar,
+  Typography,
+  styled,
+} from "@mui/material";
+import React, { useContext, useEffect, useState } from "react";
+import MenuIcon from "@mui/icons-material/Menu";
 import { theme } from "../theme";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -18,12 +34,16 @@ import SettingsIcon from "@mui/icons-material/Settings";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import { IInterviewState } from "../models/IInterviewState";
-import { IQuestion } from "../models/IQuestion";
-import ChangeLanguage from './ChangeLanguage';
+import { IQuestion, IResponse } from "../models/IQuestion";
+import ChangeLanguage from "./ChangeLanguage";
+import { QuestionStore } from "../context/questionContext";
+import { responseStore } from "../context/responseContext";
 
 function UpperBar(props: IUpperBar) {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
+  const { interview, questions } = useContext(QuestionStore);
+  const { responses } = useContext(responseStore);
   const { data, loading, error } = useSelector(
     (state: { interview: IInterviewState }) => state.interview
   );
@@ -101,8 +121,16 @@ function UpperBar(props: IUpperBar) {
             darkMode={darkMode}
             handleThemeChange={handleDarkMode}
           /> */}
-          <div style={{display:'flex', justifyContent:'center', alignContent:'center', flexDirection:'row-reverse' }}>{!uuid && <SignOutButton />}
-          <ChangeLanguage/>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignContent: "center",
+              flexDirection: "row-reverse",
+            }}
+          >
+            {!uuid && <SignOutButton />}
+            <ChangeLanguage />
           </div>
         </Toolbar>
       </AppBar>
@@ -131,15 +159,15 @@ function UpperBar(props: IUpperBar) {
         </DrawerHeader>
         <Divider />
 
-        {/* <List style={{ flex: 1, overflowY: "auto" }}>
-          {data?.Questions.map((question, index) => (
+        <List style={{ flex: 1, overflowY: "auto" }}>
+          {questions.map((question, index) => (
             <ListItem key={question.Id} disablePadding>
               <ListItemButton
                 onClick={() => goQuestion(question.QuestionOrder, question)}
               >
                 <ListItemText primary={question.QuestionText} />
                 <ListItemIcon>
-                  {isAnswered ? (
+                  {responses[question.Id]?.ResponseText !== "" ? (
                     <CheckCircleOutlineIcon />
                   ) : (
                     <RadioButtonUncheckedIcon />
@@ -148,7 +176,7 @@ function UpperBar(props: IUpperBar) {
               </ListItemButton>
             </ListItem>
           ))}
-        </List> */}
+        </List>
 
         <List>
           <ListItem disablePadding style={{ borderTop: "1px solid #ccc" }}>
@@ -165,4 +193,4 @@ function UpperBar(props: IUpperBar) {
   );
 }
 
-export default UpperBar
+export default UpperBar;

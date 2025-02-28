@@ -12,13 +12,17 @@ import UpperBar from "../../components/UpperBar";
 import { AppRoutesProps, HomeRoutesProps } from "../../routes/AppRoutes";
 import LoginMenu from "../Login/LoginMenu";
 
-const Home: FC<HomeRoutesProps> = ({ hideQuestions, darkMode, setDarkMode, publicMode }) => {
+const Home: FC<HomeRoutesProps> = ({
+  hideQuestions,
+  darkMode,
+  setDarkMode,
+  publicMode,
+}) => {
   const navigate = useNavigate();
   // const uuid = useSelector((state: RootState) => state.uuidData.uuid);
   const [searchParams] = useSearchParams();
   const uuidMatch = location.pathname.match(/([a-f0-9\-]+)$/);
   const uuid = uuidMatch && uuidMatch[1];
-
 
   const invitationCode = searchParams.get("invitationCode");
   // const invitationCode = searchParams.get("invitationCode");
@@ -28,10 +32,9 @@ const Home: FC<HomeRoutesProps> = ({ hideQuestions, darkMode, setDarkMode, publi
   const { t } = useTranslation();
   const startInterview = () => {
     if (invitationCode === null) {
-      navigate(`/${uuid}/introduction?invitationCode=${invitationcodevalue}`)
-      setOpenSnackbar(true)
-    }
-    else {
+      navigate(`/${uuid}/introduction?invitationCode=${invitationcodevalue}`);
+      setOpenSnackbar(true);
+    } else {
       navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
     }
   };
@@ -50,7 +53,6 @@ const Home: FC<HomeRoutesProps> = ({ hideQuestions, darkMode, setDarkMode, publi
       />
       <div className={styles.container}>
         <div className={styles.container_center}>
-
           <Snackbar
             open={openSnackbar}
             autoHideDuration={6000}
@@ -64,69 +66,72 @@ const Home: FC<HomeRoutesProps> = ({ hideQuestions, darkMode, setDarkMode, publi
               flexDirection: "row",
             }}
           >
-            {
-              publicMode ? (
-                invitationCode !== null ? (
-                  <div style={{ display: 'flex', flexDirection: 'column' }}><div className={styles.textWithBlur}>
+            {publicMode ? (
+              invitationCode !== null ? (
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  <div className={styles.textWithBlur}>
                     <h1> {t("general.welcome")}</h1>
                     <p>{t("general.welcomemessage")}</p>
-                  </div><Button
+                  </div>
+                  <Button
                     variant="contained"
                     color="primary"
                     onClick={startInterview}
                   >
-                      {t("general.buttontobegin")}
-                    </Button></div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div className={styles.textWithBlur}>
-                      <h1> {t("general.welcome")}</h1>
-                      <p>{t("general.welcomemessage")}</p>
-                    </div>
-                    <TextField
-                      placeholder="Enter invitation code"
-                      value={invitationcodevalue}
-                      onChange={(e) => setInvitationcodevalue(e.target.value)}
-                      variant="outlined"
-                      fullWidth
-                      InputProps={{
-                        sx: {
-                          textAlignLast: 'center',
-                          '&::placeholder': {
-                            textAlignLast: 'center',
-                          },
-                        },
-                      }}
-                    />
-                    <br />
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      onClick={startInterview}
-                      disabled={!invitationcodevalue}
-                      sx={{
-                        backgroundColor: invitationcodevalue ? 'primary.main' : 'lightgray',
-                        '&:hover': {
-                          backgroundColor: invitationcodevalue ? 'primary.dark' : 'lightgray',
-                        },
-                      }}
-                    >
-                      {t("general.buttontobegin")}
-                    </Button>
-                  </div>
-                )
+                    {t("general.buttontobegin")}
+                  </Button>
+                </div>
               ) : (
-                <LoginMenu />
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  <div className={styles.textWithBlur}>
+                    <h1> {t("general.welcome")}</h1>
+                    <p>{t("general.welcomemessage")}</p>
+                  </div>
+                  <TextField
+                    placeholder="Enter invitation code"
+                    value={invitationcodevalue}
+                    onChange={(e) => setInvitationcodevalue(e.target.value)}
+                    variant="outlined"
+                    fullWidth
+                    InputProps={{
+                      sx: {
+                        textAlignLast: "center",
+                        "&::placeholder": {
+                          textAlignLast: "center",
+                        },
+                      },
+                    }}
+                  />
+                  <br />
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={startInterview}
+                    disabled={!invitationcodevalue}
+                    sx={{
+                      backgroundColor: invitationcodevalue
+                        ? "primary.main"
+                        : "lightgray",
+                      "&:hover": {
+                        backgroundColor: invitationcodevalue
+                          ? "primary.dark"
+                          : "lightgray",
+                      },
+                    }}
+                  >
+                    {t("general.buttontobegin")}
+                  </Button>
+                </div>
               )
-            }
-
-
+            ) : (
+              <LoginMenu />
+            )}
           </Box>
         </div>
         <AnimationComponent></AnimationComponent>
       </div>
-    </>)
-}
-
+    </>
+  );
+};
 
 export default Home;
