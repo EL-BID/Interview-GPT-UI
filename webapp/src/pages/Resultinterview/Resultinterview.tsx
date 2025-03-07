@@ -138,7 +138,7 @@ function ResultInterview() {
                             <TableContainer>
                                 <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
                                     
-                                    <TableBody>
+                                    {/* <TableBody>
                                         {["HolidayVillage", "HolidayVillage"].map((row: any, index: any) => {
                                            
 
@@ -178,7 +178,7 @@ function ResultInterview() {
                                             );
                                         })}
                                        
-                                    </TableBody>
+                                    </TableBody> */}
                                 </Table>
                             </TableContainer>
                         </CustomTabPanel>
