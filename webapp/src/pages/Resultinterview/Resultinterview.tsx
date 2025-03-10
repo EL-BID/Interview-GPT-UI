@@ -144,6 +144,7 @@ function ResultInterview() {
 
                                             return (
                                                 <TableRow
+                                                    key={index}
                                                     hover
                                                     
                                                 >

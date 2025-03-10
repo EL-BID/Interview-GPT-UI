@@ -108,34 +108,15 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
             </>
           ) : (
             <>
-              <p style={{ padding: "40px", textAlign:"start" }}>
-              {`Thank you for completing our questionnaire!`}<br></br>
-
-  {`Your data won't be stored—it's only used for organizing and analyzing responses.`}<br></br><br></br>
-
-{`🔊 Click to listen to the questions.`}<br></br>
-{`🎤 Click to record your answers.`}<br></br><br></br>
-
-{`Feedback: After responding, use the validation button for instant feedback to refine your answers.`}
+              <h2>{t("general.instructions")}</h2>
+              <p style={{ textAlign:"start" }}>
+                {t("general.instructionsThankYou")}<br></br>
+                {t("general.instructionsDataUsage")}<br></br><br></br>
+                {t("general.instructionsAudio")}<br></br>
+                {t("general.instructionsMic")}<br></br><br></br>
+                {t("general.instructionsFeedback")}
               </p>
 
-           
-
-              {/* Instructions heading 
-              <h2> {t("general.instrucc")} </h2>
-
-              <p>{t("general.instruccTextThank1")}</p>
-
-              <p>{t("general.instruccTextThank2")}</p>
-              <p>
-                {t("general.instruccTextThank3")} <HeadphonesOutlinedIcon />{" "}
-                {t("general.instruccTextThank4")} <KeyboardVoiceOutlinedIcon />{" "}*/}
-
-
-              {/* <p>
-                <FeedbackIcon />
-                {t("general.instruccTextThank5")}
-              </p>*/}
               <Button
                 variant="contained"
                 sx={{

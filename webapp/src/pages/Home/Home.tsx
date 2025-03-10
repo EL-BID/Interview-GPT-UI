@@ -23,9 +23,18 @@ const Home: FC<HomeRoutesProps> = ({
   const [searchParams] = useSearchParams();
   const uuidMatch = location.pathname.match(/([a-f0-9\-]+)$/);
   const uuid = uuidMatch && uuidMatch[1];
-
   const invitationCode = searchParams.get("invitationCode");
-  // const invitationCode = searchParams.get("invitationCode");
+
+  // Añadir useEffect para redirección automática
+  useEffect(() => {
+    if (invitationCode) {
+      if (publicMode) {
+        navigate(`/public/${uuid}/introduction?invitationCode=${invitationCode}`);
+      } else {
+        navigate(`/${uuid}/introduction?invitationCode=${invitationCode}`);
+      }
+    }
+  }, [invitationCode, uuid, navigate, publicMode]);
 
   const [invitationcodevalue, setInvitationcodevalue] = useState<string>("");
   const [openSnackbar, setOpenSnackbar] = useState<boolean>(false);

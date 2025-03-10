@@ -14,6 +14,7 @@ import {
   TextField,
   Typography,
   useMediaQuery,
+  CircularProgress,
 } from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -48,6 +49,7 @@ import { AppRoutesProps } from "../../routes/AppRoutes";
 import UpperBar from "../../components/UpperBar";
 import FeedbackSlider from "../../components/FeedbackSlider/FeedbackSlider";
 import { set } from "date-fns";
+import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
 
 const Questions: React.FC<AppRoutesProps> = ({
   darkMode,
@@ -100,6 +102,9 @@ const Questions: React.FC<AppRoutesProps> = ({
     [invitationCode, sessionId, currentQuestion?.Id]
   );
 
+  const [hasTextChanged, setHasTextChanged] = useState<boolean>(false);
+  const [previousAnswer, setPreviousAnswer] = useState<string>("");
+
   useEffect(() => {
     if (
       currentQuestion &&
@@ -108,8 +113,39 @@ const Questions: React.FC<AppRoutesProps> = ({
     ) {
       const savedResponse = responses[currentQuestion.Id]?.ResponseText || "";
       setAnswer(savedResponse);
+      setPreviousAnswer(savedResponse);
+      setHasTextChanged(false);
     }
   }, [currentQuestion, responses]);
+
+  const handleAnswerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newValue = e.target.value;
+    setAnswer(newValue);
+    setHasTextChanged(newValue !== previousAnswer);
+  };
+
+  useEffect(() => {
+    if (!listening && transcript !== "") {
+      const newText = transcript.trim();
+      setAnswer(prevAnswer => {
+        if (prevAnswer.trim().endsWith(newText)) {
+          return prevAnswer;
+        }
+        const updatedAnswer = prevAnswer.trim() + " " + newText;
+        setHasTextChanged(updatedAnswer !== previousAnswer);
+        return updatedAnswer;
+      });
+      resetTranscript();
+    }
+  }, [listening, transcript, previousAnswer]);
+
+  const handleClear = () => {
+    setAnswer("");
+    setShowFeedback(false);
+    setFeedback("");
+    resetTranscript();
+    setHasTextChanged(true);
+  };
 
   const handleNextQuestion = async () => {
     if (!currentQuestion?.Id) return;
@@ -170,30 +206,43 @@ const Questions: React.FC<AppRoutesProps> = ({
       alert("Lo siento, tu navegador no soporta esta característica.");
     }
   };
-  useEffect(() => {
-    if (!listening && transcript !== "") {
-      setAnswer((answer) => answer + " " + transcript);
-      handleGenerateFeedback();
-    }
-  }, [listening]);
+
+  const [isLoadingFeedback, setIsLoadingFeedback] = useState<boolean>(false);
 
   const handleGenerateFeedback = async () => {
     if (feedback !== "") {
       setFeedback("");
     }
-    await generateInterviewGPT(
-      replacePrompts(prompts.generateAnswerFeedback, {
-        question: currentQuestion?.QuestionText || "",
-        answer,
-      }),
-      (response: any) => {
-        setFeedback(response);
-        setShowFeedback(true);
-      },
-      () => {}
-    );
-    if (feedback.includes("La pregunta fue respondida correctamente.")) {
-      setwasQuestionAnswered(true);
+    setIsLoadingFeedback(true);
+    try {
+      await generateInterviewGPT(
+        replacePrompts(prompts.generateAnswerFeedback, {
+          question: currentQuestion?.QuestionText || "",
+          answer,
+        }),
+        (response: any) => {
+          setFeedback(response);
+          setShowFeedback(true);
+        },
+        () => {}
+      );
+      if (feedback.includes("La pregunta fue respondida correctamente.")) {
+        setwasQuestionAnswered(true);
+      }
+    } finally {
+      setIsLoadingFeedback(false);
+    }
+  };
+
+  const handleRecording = () => {
+    if (!listening && isMicrophoneAvailable) {
+      resetTranscript();
+      SpeechRecognition.startListening({
+        language: "es-CO",
+        continuous: true
+      });
+    } else {
+      SpeechRecognition.stopListening();
     }
   };
 
@@ -269,15 +318,7 @@ const Questions: React.FC<AppRoutesProps> = ({
                     ? styles.button_stoprecording
                     : styles.button_recording
                 }
-                onClick={() => {
-                  if (!listening && isMicrophoneAvailable)
-                    SpeechRecognition.startListening({
-                      language: "es-CO",
-                    });
-                  else {
-                    SpeechRecognition.stopListening();
-                  }
-                }}
+                onClick={handleRecording}
                 startIcon={
                   listening ? (
                     <Pause className={styles.icon_button} />
@@ -288,21 +329,14 @@ const Questions: React.FC<AppRoutesProps> = ({
               >
                 {listening ? t("general.recording") : t("general.capture")}
               </Button>
-              <IconButton
-                onClick={() => {
-                  setAnswer("");
-                  setShowFeedback(false);
-                  setFeedback("");
-                  resetTranscript();
-                }}
-              >
+              <IconButton onClick={handleClear}>
                 <DeleteOutlineOutlined />
               </IconButton>
             </Box>
             <br></br>
             <TextField
               value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
+              onChange={handleAnswerChange}
               variant="outlined"
               multiline
               minRows={5}
@@ -316,28 +350,68 @@ const Questions: React.FC<AppRoutesProps> = ({
                 }
               }}
             />
+            
+            <Box 
+              sx={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: 1,
+                mt: 1,
+                ml: 1
+              }}
+            >
+              <Button
+                size="small"
+                variant="contained"
+                onClick={handleGenerateFeedback}
+                disabled={isLoadingFeedback || answer.trim().length === 0 || !hasTextChanged}
+                sx={{ 
+                  minWidth: 'unset',
+                  width: '36px',
+                  height: '36px',
+                  padding: '0 !important',
+                  borderRadius: '6px',
+                  backgroundColor: '#2196f3',
+                  '&:hover': {
+                    backgroundColor: '#1976d2'
+                  },
+                  '&.Mui-disabled': {
+                    backgroundColor: '#90caf9',
+                    opacity: 0.3
+                  },
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  lineHeight: 1,
+                  '& .MuiButton-startIcon': {
+                    margin: 0
+                  }
+                }}
+              >
+                {isLoadingFeedback ? (
+                  <CircularProgress size={22} sx={{ color: 'white' }} />
+                ) : (
+                  <RateReviewOutlinedIcon sx={{ 
+                    fontSize: 22, 
+                    color: 'white',
+                    margin: 0,
+                    padding: 0
+                  }} />
+                )}
+              </Button>
+              <Typography 
+                variant="caption" 
+                color="text.secondary"
+                sx={{ fontSize: '0.75rem' }}
+              >
+                {t("general.getFeedback")}
+              </Typography>
+            </Box>
           </div>
-
-          {/* {feedback !== "" ? (
-            <TextField
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              variant="outlined"
-              multiline
-              minRows={3}
-              maxRows={7}
-              style={{ marginTop: "20px" }}
-              inputProps={{ cols: 40 }}
-              inputRef={answerTextarea}
-              fullWidth
-            ></TextField>
-          ) : null} */}
 
           <Button
             variant="contained"
-            onClick={
-              feedback !== "" ? handleNextQuestion : handleGenerateFeedback
-            }
+            onClick={handleNextQuestion}
             disabled={
               currentQuestion?.IsRequired
                 ? answer.length > 0
@@ -372,30 +446,8 @@ const Questions: React.FC<AppRoutesProps> = ({
               }
               setShowFeedback(false);
             }}
+            onClose={() => setShowFeedback(false)}
           />
-          {/* {feedback !== "" &&
-            !currentQuestion?.IsRequired &&
-            !wasQuestionAnswered ? (
-              <Button
-                variant="contained"
-                onClick={handleNextQuestion}
-                disabled={
-                  currentQuestion?.IsRequired
-                    ? answer.length > 0
-                      ? false
-                      : true
-                    : false
-                }
-                sx={{
-                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                  "&:hover": {
-                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                  },
-                }}
-              >
-                {t("general.next")}
-              </Button>
-            ) : null} */}
         </div>
       </div>
     </>

@@ -86,6 +86,12 @@
       "welcomechat": "Hola! Bienvenido a la entrevista acerca de {{interviewTitle}}. Que te gustaria saber acerca de esta entrevista?",
       "back": "Atras",
       "viewTitle": "Ver Entrevista"
-    }
+    },
+    "instructions": "Instrucciones",
+    "instructionsThankYou": "¡Gracias por completar nuestro cuestionario!",
+    "instructionsDataUsage": "Tus datos no serán almacenados, solo se utilizarán para organizar y analizar las respuestas.",
+    "instructionsAudio": "🔊 Haz clic para escuchar las preguntas.",
+    "instructionsMic": "🎤 Haz clic para grabar tus respuestas.",
+    "instructionsFeedback": "Retroalimentación: Después de responder, usa el botón de validación para obtener retroalimentación instantánea y mejorar tus respuestas."
   }
 }

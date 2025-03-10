@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect, useState, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import styles from "./Result.module.scss";
 import {
@@ -81,17 +81,32 @@ const Result: React.FC<AppRoutesProps> = ({
 
   const { responses } = useContext(responseStore);
 
-  const regenerateResponse = () => {
+  const hasGeneratedRef = useRef(false);
+
+  const [userFeedback, setUserFeedback] = useState<string>("");
+
+  const regenerateResponse = (newFeedback?: string) => {
     setShowLoader(true);
-    setResponseInterview(""); // Resetear la respuesta mientras se genera una nueva
-    setAnswerByUser("");
+    setResponseInterview(""); 
     setIsStreaming(true);
+
+    // Usamos el nuevo feedback si está disponible, sino usamos el del estado
+    const feedbackToUse = newFeedback || userFeedback;
+
+    const promptWithFeedback = replacePrompts(prompts.regenerateWithUserFeedback, {
+      feedback: answerByUser,
+      userFeedback: feedbackToUse
+    });
+
+    console.log('Prompt with feedback', promptWithFeedback);
+    console.log('User feedback', feedbackToUse);
 
     const iaGeneration = async () => {
       setShowLoader(true);
+      setAnswerByUser("");
       setResponseInterview("");
       await generateInterviewGPT(
-        finalPrompt,
+        promptWithFeedback,
         (response: any) => {
           setResponseInterview(response);
           setAnswerByUser(response);
@@ -175,24 +190,26 @@ const Result: React.FC<AppRoutesProps> = ({
     }
   };
 
-  useEffect(() => {
-    const callResult = async () => {
-      const result = await generateResultGPT();
-      console.log("resultpuedesi", result);
-    };
-  }, []);
+  //useEffect(() => {
+    //const callResult = async () => {
+      //const result = await generateResultGPT();
+      //console.log("resultpuedesi", result);
+    //};
+  //}, []);
 
   useEffect(() => {
-    if (interview !== null && responses !== null) {
+    // Solo ejecutar cuando interview tenga datos válidos y responses exista
+    if (interview?.Id && interview?.Prompt && responses && 
+        Object.keys(responses).length > 0 && !hasGeneratedRef.current) {
+      console.log('Generating interview with complete data', responses);
+      hasGeneratedRef.current = true;
+      
       const userInterviewData = questions!.map(
-        (quest, index) =>
-          `\n${index + 1}-quest:${quest.QuestionText}\n ans:${
-            responses[quest.Id]?.ResponseText
-          }`
+        (quest, index) => `\n${index + 1}-quest:${quest.QuestionText}\n ans:${responses[quest.Id]?.ResponseText}`
       );
 
       const prompt = replacePrompts(prompts.generateResultFeedback, {
-        prompt: interview!.Prompt,
+        prompt: interview.Prompt,
         userInterviewData: userInterviewData.join(""),
       });
       setFinalPrompt(prompt);
@@ -200,8 +217,7 @@ const Result: React.FC<AppRoutesProps> = ({
       const openFunc = async () => {
         setShowLoader(true);
         setIsStreaming(true);
-        await generateInterviewGPT(
-          prompt,
+        await generateInterviewGPT(prompt,
           (response: any) => {
             setResponseInterview(response);
             setAnswerByUser(response);
@@ -215,7 +231,7 @@ const Result: React.FC<AppRoutesProps> = ({
 
       openFunc();
     }
-  }, [interview, responses]);
+  }, [interview]); 
 
   const goBack = () => {
     switch (step) {
@@ -255,9 +271,39 @@ const Result: React.FC<AppRoutesProps> = ({
                   multiline
                   minRows={5}
                   maxRows={30}
-                  inputProps={{ cols: 40 }}
                   fullWidth
                   disabled={isStreaming}
+                  sx={{
+                    '& .MuiInputBase-root': {
+                      backgroundColor: '#fff',
+                      padding: '10px',
+                      overflow: 'visible',
+                      display: 'block',
+                      whiteSpace: 'pre-wrap',
+                      wordWrap: 'break-word',
+                    },
+                    '& .MuiInputBase-input': {
+                      overflow: 'visible',
+                      maxHeight: 'none',
+                      height: 'auto',
+                      whiteSpace: 'pre-wrap',
+                    },
+                    height: 'auto',
+                    width: '100%',
+                    '& textarea': {
+                      overflow: 'visible !important',
+                      WebkitLineClamp: 'none',
+                      display: 'block !important'
+                    }
+                  }}
+                  InputProps={{
+                    style: { 
+                      overflow: 'visible',
+                      display: 'block'
+                    },
+                    onResize: undefined,
+                    onResizeCapture: undefined
+                  }}
                 />
                 <Button
                   onClick={() => {
@@ -368,16 +414,14 @@ const Result: React.FC<AppRoutesProps> = ({
       />
       <FeedbackDialog
         open={showFeedbackPromptDialog}
-        onClose={() => setShowFeedbackPromptDialog(false)}
+        onClose={() => {
+          setShowFeedbackPromptDialog(false);
+          setUserFeedback(""); 
+        }}
         onConfirm={(feedback) => {
           setShowFeedbackPromptDialog(false);
-          setFinalPrompt(
-            replacePrompts(prompts.regenerateWithUserFeedback, {
-              feedback: answerByUser,
-              userFeedback: feedback,
-            })
-          );
-          regenerateResponse();
+          setUserFeedback(feedback);
+          regenerateResponse(feedback); // Pasamos el feedback directamente
         }}
       />
       <div className={styles.container}>

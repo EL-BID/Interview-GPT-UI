@@ -21,7 +21,7 @@
     "sendSummary": "Send Summary",
     "confirmSubmission": "Confirm Your Submission",
     "ratingTitle": "How helpful was the AI in assisting you today?",
-    "startInterview": "Start my Interview",
+    "startInterview": "Start",
     "thankYou": "Thank you!",
     "thankYouMessage": "Thank you for participating in this interview",
     "question": "Question",
@@ -88,6 +88,13 @@
       "cancel": "Cancel",
       "welcomechat": "Hello! Welcome to the interview about {{interviewTitle}}. What would you like to know about this interview?",
       "back": "Back"
-    }
+    },
+    "instructions": "Instructions",
+    "instructionsThankYou": "Thank you for completing our questionnaire!",
+    "instructionsDataUsage": "Your data won't be stored—it's only used for organizing and analyzing responses.",
+    "instructionsAudio": "🔊 Click to listen to the questions.",
+    "instructionsMic": "🎤 Click to record your answers.",
+    "instructionsFeedback": "Feedback: After responding, use the validation button for instant feedback to refine your answers.",
+    "getFeedback": "get your feedback"
   }
 }
