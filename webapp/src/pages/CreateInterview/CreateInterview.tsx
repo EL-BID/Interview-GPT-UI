@@ -65,6 +65,8 @@ import { QuestionStore } from "../../context/questionContext";
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import Menu from '@mui/material/Menu';
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import questionImage from "../../assets/questions.png";
+import messageImage from "../../assets/greeting.png";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -257,9 +259,9 @@ function CreateInterview() {
           continue;
         }
 
-        if (interviewId) {
+        if (interviewId || newInterview?.Id) {
           const questionData: any = {
-            InterviewId: parseInt(interviewId),
+            InterviewId: interviewId && parseInt(interviewId ) || newInterview?.Id,
             QuestionText: question.QuestionText,
             QuestionOrder: question.QuestionOrder,
             IsRequired: question.IsRequired,
@@ -291,6 +293,7 @@ function CreateInterview() {
           }
         }
       }
+
     } catch (error) {
       console.error("Error in saveAllQuestions:", error);
     }
@@ -321,7 +324,7 @@ function CreateInterview() {
           if (interviewId) {
             const invitationData = {
               InvitationStatus: "pending",
-              InterviewId: parseInt(interviewId),
+              InterviewId: parseInt(interviewId) || newInterview.Id,
               Email: email,
             };
             const options = {
@@ -332,11 +335,12 @@ function CreateInterview() {
             };
 
             const response = await callAPI(options);
+            console.log('invitationssss', response)
             const invitationCode = response.InvitationCode;
 
             if (requireAuth) {
 
-              const link = `${window.location.origin}/${interviewUuid}`;
+              const link = `${window.location.origin}/${interviewUuid || newInterview.Uuid}`;
 
               const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
 
@@ -345,7 +349,7 @@ function CreateInterview() {
 
             } else {
 
-              const link = `${window.location.origin}/${interviewUuid}?invitationCode=${invitationCode}`;
+              const link = `${window.location.origin}/${interviewUuid || newInterview.Uuid}?invitationCode=${invitationCode}`;
 
               const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
 
@@ -359,6 +363,7 @@ function CreateInterview() {
             const invitationData = {
               InvitationStatus: "pending",
               Email: email,
+              InterviewId: newInterview.Id
             };
             const options = {
               accessToken,
@@ -448,6 +453,7 @@ function CreateInterview() {
         const response = await callAPI(options);
         if (response) {
           setNewInterview(response)
+          console.log("responsenewinterve", response)
         }
         handleNext();
       }
@@ -480,7 +486,6 @@ function CreateInterview() {
 
     }
     if (activeStep === 1) {
-
       const interviewData: any = {
         Uuid: interviewUuid || newInterview?.Uuid,
         WelcomeMessage: welcomeMessage,
@@ -495,10 +500,10 @@ function CreateInterview() {
     }
 
     if (activeStep === steps.length - 1) {
-      if (interviewId !== null && interviewUuid) {
+      if (interviewId !== null && interviewUuid || newInterview.Id !== null && newInterview?.Uuid) {
 
         const interviewData: any = {
-          Uuid: interviewUuid,
+          Uuid: interviewUuid || newInterview?.Uuid,
           status: statusInterview,
           AuthOnly: requireAuth
         };
@@ -553,33 +558,6 @@ function CreateInterview() {
     }
   };
 
-
-  /* const handleMoveQuestion = (questionId: any, action: string) => {
-    if (!viewOnly) {
-      setQuestions((prevQuestions) => {
-        const index = prevQuestions.findIndex((q) => q.Id === questionId);
-
-        if (index === -1) return prevQuestions;
-
-        const newQuestions = [...prevQuestions];
-
-        if (action === "up" && index > 0) {
-          const temp = newQuestions[index - 1];
-          newQuestions[index - 1] = newQuestions[index];
-          newQuestions[index] = temp;
-        } else if (action === "down" && index < newQuestions.length - 1) {
-          const temp = newQuestions[index + 1];
-          newQuestions[index + 1] = newQuestions[index];
-          newQuestions[index] = temp;
-        }
-
-        return newQuestions.map((q, idx) => ({
-          ...q,
-          QuestionOrder: idx + 1,
-        }));
-      });
-    }
-  }; */
 
   const handleChangeSwitch = () => {
 
@@ -871,7 +849,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                        <LogoutIcon />
+                        <img src={messageImage} alt="image" width={40}/>
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Hello"}
@@ -884,15 +862,16 @@ function CreateInterview() {
                     </Box>
                   </CardActionArea>
                 </Card>
-                        <br></br>
+                <br></br>
                 <DragDropContext onDragEnd={handleDragEnd}>
                   <Droppable droppableId="questionsList">
                     {(provided) => (
                       <Box
                         {...provided.droppableProps}
                         ref={provided.innerRef}
-                        sx={{ width: "100%",  margin: "auto" }}
+                        sx={{ width: "100%", margin: "auto", position: "relative" }}
                       >
+
                         {questions.map((question, index) => (
                           <Draggable key={question.Id} draggableId={question.Id.toString()} index={index}>
                             {(provided, snapshot) => (
@@ -906,11 +885,12 @@ function CreateInterview() {
                                   selectedCard === question.Id ? "" : undefined
                                 }
                                 sx={{
+                                  position: "relative", // Ensure relative position for stacking
                                   height: "100%",
                                   border: "1px solid #77a2d3",
                                   "&[data-active]": {
                                     backgroundColor: "action.selected",
-            
+
                                     "&:hover": {
                                       backgroundColor: "action.selectedHover",
                                     },
@@ -923,78 +903,80 @@ function CreateInterview() {
                                   cursor: "grab",
                                 }}>
 
-                                
-                                  <Box sx={{ position: 'absolute', top: 8, right: 8 }}>
-                                    <IconButton
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        setAnchorEl(event.currentTarget);
-                                        setSelectedCardRemove(question.Id);
-                                      }}
+                                <Box sx={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
+                                  <IconButton
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      setAnchorEl(event.currentTarget);
+                                      setSelectedCardRemove(question.Id);
+                                    }}
+                                    sx={{ zIndex: 10000, backgroundColor: "transparent" }}
+                                    size="small"
+                                    color="inherit"
+                                  >
+                                    <MoreVertRoundedIcon />
+                                  </IconButton>
+                                  <Menu
+                                    id="basic-menu"
+                                    anchorEl={anchorEl}
+                                    open={openMenu}
+                                    onClose={handleClose}
+                                    MenuListProps={{
+                                      'aria-labelledby': 'basic-button',
 
-                                      size="small"
-                                      color="inherit"
-                                    >
-                                      <MoreVertRoundedIcon />
-                                    </IconButton>
-                                    <Menu
-                                      id="basic-menu"
-                                      anchorEl={anchorEl}
-                                      open={openMenu}
-                                      onClose={handleClose}
-                                      MenuListProps={{
-                                        'aria-labelledby': 'basic-button',
-                                      }}
-                                    >
-                                      <MenuItem onClick={() => {
-                                        setOpenDialogConfirmation(true);
-                                        setAnchorEl(null);
+                                    }}
 
-                                      }}>
-                                        <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
-                                        Remove
-                                      </MenuItem>
+                                  >
+                                    <MenuItem onClick={() => {
+                                      setOpenDialogConfirmation(true);
+                                      setAnchorEl(null);
 
-                                    </Menu>
-                                  </Box>
-                                  <Box
-                                    sx={{
+                                    }}>
+                                      <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
+                                      Remove
+                                    </MenuItem>
+
+                                  </Menu>
+                                </Box>
+
+                                <Box
+                                  sx={{
+                                    display: "flex",
+                                    height: "100%",
+                                    width: "100%",
+                                    alignItems: "center",
+                                    gap: 2,
+                                    padding: "6px",
+                                  }}
+                                >
+                                  {/* <LogoutIcon /> */} {/* Your icon */}
+                                  <div
+                                    style={{
                                       display: "flex",
-                                      height: "100%",
-                                      width: "100%",
+                                      alignContent: "center",
                                       alignItems: "center",
-                                      gap: 2,
-                                      padding: "6px",
                                     }}
                                   >
-                                    {/* <LogoutIcon /> */} {/* Your icon */}
-                                    <div
-                                      style={{
-                                        display: "flex",
-                                        alignContent: "center",
-                                        alignItems: "center",
-                                      }}
-                                    >
-                                      <LogoutIcon />
-                                      <div style={{ marginLeft: "6px" }}>
-                                        <Typography variant="body2" component="div">
-                                          {question.QuestionText}
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary">
-                                          {"Audio response"}
-                                        </Typography>
-                                      </div>
+                                    <img src={questionImage} alt="image" width={40} />
+                                    <div style={{ marginLeft: "6px" }}>
+                                      <Typography variant="body2" component="div">
+                                        {question.QuestionText}
+                                      </Typography>
+                                      <Typography variant="body2" color="text.secondary">
+                                        {"Audio response"}
+                                      </Typography>
                                     </div>
-                                  </Box>
-                             
+                                  </div>
+                                </Box>
+
                               </Card>
                             )}
                           </Draggable>
                         ))}
-                       
-                     
-                       {provided.placeholder}
-                       </Box>
+
+
+                        {provided.placeholder}
+                      </Box>
                     )}
                   </Droppable>
                 </DragDropContext>
@@ -1054,7 +1036,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                        <LogoutIcon />
+                        <img src={messageImage} alt="image" width={40}/>
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Thank you!"}
