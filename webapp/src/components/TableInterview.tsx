@@ -60,7 +60,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [selectedUuid, setSelectedUuid] = React.useState<string | null>(null);
   const [response, setResponse] = React.useState<string | null>(null);
-  const [loader, setLoader] = React.useState<boolean>(false);
   const [loadertable, setLoadertable] = React.useState<boolean>(false);
   const [modalOpen, setModalOpen] = React.useState(false);
   const [qtyResults, setQtyResults] = React.useState<{ [key: string]: any }>({});
@@ -89,36 +88,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       }
     };
 
-    // const handleGenerateResponsesSummary = async () => {
-    //   if (selectedInterviewId) {
-    //     const interview = interviews.find(
-    //       (interview) => interview.Id === selectedInterviewId
-    //     );
-    //     if (interview) {
-    //       let promptText = "";
-    //       interview.Invitations!.forEach((invitation) => {
-    //         invitation.Responses.forEach((response) => {
-    //           const question = interview.Questions!.find(
-    //             (q) => q.Id === response.InterviewQuestionId
-    //           );
-    //           if (question) {
-    //             promptText += `Generate a summary report based on the following questions and answers:\n\nQuestion: ${question.QuestionText}\nAnswer: ${response.ResponseText}\n\n`;
-    //           }
-    //         });
-    //       });
-
-    //       setLoader(true);
-    //       setResponse("");
-    //       handleOpenModal();
-
-    //       await generateInterviewGPT(promptText, setResponse, setLoader);
-    //     }
-    //   }
-    // };
-
-    // const handleOpenChat = () => {
-    //   navigate(`/chat-interview?interviewId=${selectedInterviewId}`);
-    // }
+  
 
     return (
       <Toolbar
@@ -719,45 +689,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-      <Modal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        aria-labelledby="modal-response-title"
-        aria-describedby="modal-response-description"
-      >
-        <Box
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: 800,
-            bgcolor: "background.paper",
-            border: "2px solid #000",
-            boxShadow: 24,
-            p: 4,
-          }}
-        >
-          {loader ? (
-            <Box sx={{ display: "flex", justifyContent: "center" }}>
-              <Loading
-                message={t("general.loadingmessage")}
-                size={50}
-                color="secondary"
-              />
-            </Box>
-          ) : (
-            <>
-              <Typography id="modal-response-title" variant="h6" component="h2">
-                {t("general.admin.summary")}
-              </Typography>
-              <Typography id="modal-response-description" sx={{ mt: 2 }}>
-                <TextConverter text={response} />
-              </Typography>
-            </>
-          )}
-        </Box>
-      </Modal>
+      
 
       <ConfirmationDialog
         open={openDialog}

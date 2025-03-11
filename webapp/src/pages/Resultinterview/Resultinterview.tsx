@@ -1,12 +1,26 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./Resultinterview.module.scss";
 import DrawerWrapper from "../../components/DrawerWrapper/DrawerWrapper";
-import { Box, Button, Card, CardActionArea, CardContent, Checkbox, Tab, Table, TableBody, TableCell, TableContainer, TableRow, Tabs, Typography } from "@mui/material";
+import { Box, Button, Card, CardActionArea, CardContent, Checkbox, Grid, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tabs, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
+import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
+import AutoAwesomeTwoToneIcon from '@mui/icons-material/AutoAwesomeTwoTone';
+import SpaceDashboardTwoToneIcon from '@mui/icons-material/SpaceDashboardTwoTone';
 
 import LogoutIcon from "@mui/icons-material/Logout";
 import HeadTableComponent from "../../components/HeadTableComponent";
+import ChatInterview from "../ChatInterview/ChatInterview";
+import SummaryInterview from "../SummaryInterview/SummaryInterview";
+import { useAuthToken } from "../../hooks/useAuthToken";
+import { callAPI } from "../../services/interview.service";
+import { IInterview, IInterviewApi2, IResponse } from "../../models/IQuestion";
+import { PieChart } from '@mui/x-charts/PieChart';
+import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
+import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
+import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
+
+
 
 function ResultInterview() {
 
@@ -16,7 +30,20 @@ function ResultInterview() {
     const interviewId = searchParams.get("interviewId");
     const [value, setValue] = React.useState(0);
     const [selectedCard, setSelectedCard] = React.useState(0);
+    const accessToken = useAuthToken();
+    const [respuestaInterview, setRespuestaInterview] = useState<IResponse[]>([]);
+    const [interview, setInterview] = React.useState<IInterviewApi2>();
 
+
+    const [orderDirection, setOrderDirection] = useState<"asc" | "desc">("asc");
+
+
+    const handleSort = () => {
+        setOrderDirection(orderDirection === "asc" ? "desc" : "asc");
+    };
+
+
+    const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 
     const handleChange = (event: React.SyntheticEvent, newValue: number) => {
         setValue(newValue);
@@ -35,6 +62,49 @@ function ResultInterview() {
             'aria-controls': `simple-tabpanel-${index}`,
         };
     }
+
+
+    //invitations list
+
+    useEffect(() => {
+        const fetchInterviews = async () => {
+            if (interviewId) {
+                try {
+                    const options = {
+                        accessToken,
+                        method: "GET",
+                        endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/interviews?All=yes`,
+                    };
+                    const response = await callAPI(options);
+                    console.log("response", response);
+
+                    if (response) {
+                        const interview = response.find(
+                            (item: any) => item.Id.toString() === interviewId
+                        );
+
+                        const optionRespuesta = {
+                            accessToken,
+                            method: "GET",
+                            endpoint: `${endpoint}/response?InterviewUuid=${interview.Uuid}`
+                        }
+                        const responseInterview = await callAPI(optionRespuesta);
+                        console.log('interview', interview)
+                        setInterview(interview)
+                        if (interview && interview !== undefined) setRespuestaInterview(responseInterview)
+                    }
+
+
+
+                } catch (error) {
+                    console.error("Error fetching interviews:", error);
+                }
+            }
+        };
+
+        fetchInterviews();
+    }, [interviewId, accessToken, endpoint]);
+
 
     function CustomTabPanel(props: TabPanelProps) {
         const { children, value, index, ...other } = props;
@@ -71,7 +141,8 @@ function ResultInterview() {
         },
     ];
 
-    
+
+
 
 
     return (
@@ -81,112 +152,241 @@ function ResultInterview() {
                 <div className={styles.summary}>
                     <div className={styles.summarygroup}>
                         <div className={styles.summarycount}>
+                            <Typography
+                                variant="h2"
+                                sx={{
+                                    mb: "15px",
+                                    fontWeight: "bold",
+                                    textTransform: "uppercase",
+                                    display: "inline-block",
+                                    paddingBottom: "5px"
+                                }}
+                            >
+                                {interview ? `Interview Results: ${interview.Title}` : "Interview Results"}
+                            </Typography>
 
-                            <Typography variant="h2" sx={{ mb: "15px" }}>
-                                {`Results`}{" "}
-                            </Typography>
-                            <Typography variant="subtitle1">
-                                {`Interview ID: ${interviewId}`}
-                            </Typography>
+                            {/* Subtitle with Additional Info */}
+                            {interview && (
+                                <>
+                                    <Typography variant="subtitle1" sx={{ fontStyle: "italic", mt: 1 }}>
+                                        {`"${interview.Title}" - Analyzed Results`}
+                                    </Typography>
+
+                                    <Typography variant="body1" sx={{ mt: 1, display: "flex", alignItems: "center", }}>
+                                        <CalendarMonthRoundedIcon /><strong style={{ marginLeft: "5px" }}>Created On:</strong> {new Date(interview.CreatedAt).toLocaleDateString()}
+                                    </Typography>
+
+                                    <Typography variant="body1" sx={{ mt: 1, display: "flex", alignItems: "center" }}>
+                                        <PeopleAltRoundedIcon /><strong style={{ marginLeft: "5px" }}>Invitations:</strong> {interview.Invitations.length}
+                                    </Typography>
+                                </>
+                            )}
                         </div>
 
                     </div>
                     <Box sx={{ width: '100%' }}>
                         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                             <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
-                                <Tab iconPosition="start" icon={<LogoutIcon />} label="General" {...a11yProps(0)} />
-                                <Tab iconPosition="start" icon={<LogoutIcon />} label="Summary" {...a11yProps(1)} />
-                                <Tab iconPosition="start" icon={<LogoutIcon />} label="Chat with answers" {...a11yProps(2)} />
+                                <Tab iconPosition="start" icon={<SpaceDashboardTwoToneIcon />} label="General" {...a11yProps(0)} />
+                                <Tab iconPosition="start" icon={<ArticleRoundedIcon />} label="Summary" {...a11yProps(1)} />
+                                <Tab iconPosition="start" icon={<AutoAwesomeTwoToneIcon />} label="Chat with answers" ></Tab>
                             </Tabs>
                         </Box>
                         <CustomTabPanel value={value} index={0}>
-                            <Box
-                                sx={{
-                                    width: '100%',
-                                    display: 'grid',
-                                    gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))',
-                                    gap: 2,
-                                }}
-                            >
-                                {cards.map((card, index) => (
-                                    <Card key={index}>
-                                        <CardActionArea
-                                            onClick={() => setSelectedCard(index)}
-                                            data-active={selectedCard === index ? '' : undefined}
-                                            sx={{
-                                                height: '100%',
-                                                '&[data-active]': {
-                                                    backgroundColor: 'action.selected',
-                                                    '&:hover': {
-                                                        backgroundColor: 'action.selectedHover',
+                            <Box sx={{ padding: 3 }}>
+                                <Grid container spacing={3}>
+                                    {/* Interview Details */}
+                                    <Grid item xs={12} md={6}>
+                                        <Paper elevation={3} sx={{ padding: 3 }}>
+                                            <Typography variant="h5" gutterBottom>
+                                                Interview Details
+                                            </Typography>
+                                            <Box sx={{ padding: 2, backgroundColor: "#f5f5f5", borderRadius: "8px" }}>
+                                                {[
+                                                    { label: "Interview ID", value: interviewId },
+                                                    { label: "Description", value: interview?.Description },
+                                                    { label: "Prompt", value: interview?.Prompt },
+                                                    { label: "Number of Questions", value: interview?.Questions.length },
+                                                    { label: "Date of Creation", value: interview?.CreatedAt },
+                                                    { label: "Created by", value: interview?.CreatedBy },
+
+                                                ].map((item, idx) => (
+                                                    <Typography key={idx} variant="body1">
+                                                        <strong>{item.label}:</strong> {item.value}
+                                                    </Typography>
+                                                ))}
+                                            </Box>
+
+                                        </Paper>
+                                        <br></br>
+                                        <Paper elevation={3} sx={{ padding: 3 }}>
+                                            {/* Title */}
+                                            <Typography variant="h5" gutterBottom>
+                                                Questions Details
+                                            </Typography>
+
+                                            {/* Stack for Proper Layout */}
+                                            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                                                {interview?.Questions.map((item, idx) => (
+                                                    <Box key={idx} sx={{ padding: 2, backgroundColor: "#f5f5f5", borderRadius: "8px" }}>
+                                                        <Typography variant="body1">
+                                                            <strong>Question ID:</strong> {item.Id}
+                                                        </Typography>
+                                                        <Typography variant="body1">
+                                                            <strong>Question:</strong> {item.QuestionText}
+                                                        </Typography>
+                                                        <Typography variant="body1">
+                                                            <strong>Required:</strong> {item.IsRequired ? "Yes" : "No"}
+                                                        </Typography>
+                                                    </Box>
+                                                ))}
+                                            </Box>
+                                        </Paper>
+                                        <br></br>
+                                        <Paper elevation={3} sx={{ padding: 3 }}>
+                                            {/* Title */}
+                                            <Typography variant="h5" gutterBottom>
+                                                Invitations Details
+                                            </Typography>
+
+                                            {/* Stack for Proper Layout */}
+                                            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                                                {interview?.Invitations.map((item, idx) => (
+                                                    <Box key={idx} sx={{ padding: 2, backgroundColor: "#f5f5f5", borderRadius: "8px" }}>
+                                                        <Typography variant="body1">
+                                                            <strong>Invitation ID:</strong> {item.Id}
+                                                        </Typography>
+                                                        <Typography variant="body1">
+                                                            <strong>Email:</strong> {item.Email}
+                                                        </Typography>
+                                                        <Typography variant="body1">
+                                                            <strong>Status:</strong> {item.InvitationStatus}
+                                                        </Typography>
+
+
+                                                    </Box>
+                                                ))}
+                                            </Box>
+                                        </Paper>
+
+                                    </Grid>
+
+                                    {/* Pie Chart Section */}
+                                    <Grid item xs={12} md={6}>
+                                        <Paper elevation={3} sx={{ padding: 3, display: "flex", flexDirection: "column", alignItems: "center" }}>
+                                            {/* Title for the Chart */}
+                                            <Typography
+                                                variant="h6"
+                                                sx={{ fontWeight: "bold", marginBottom: 2, textAlign: "center" }}
+                                            >
+                                                Responses vs. Invitations
+                                            </Typography>
+
+                                            {/* Pie Chart */}
+                                            <PieChart
+                                                sx={{ maxWidth: 400 }}
+                                                series={[
+                                                    {
+                                                        data: [
+                                                            {
+                                                                id: 0,
+                                                                value: respuestaInterview.length || 0,
+                                                                label: `${respuestaInterview.length || 0} Responses`
+                                                            },
+                                                            {
+                                                                id: 1,
+                                                                value: (interview?.Invitations.length || 0) - (respuestaInterview.length || 0),
+                                                                label: `${(interview?.Invitations.length || 0) - (respuestaInterview.length || 0)} No Response`
+                                                            },
+                                                        ],
+                                                        innerRadius: 50, // Adds a donut effect for clarity
+                                                        outerRadius: 100,
+                                                        paddingAngle: 3, // Adds spacing between slices for better readability
+                                                        cx: "40%", // Centers the pie chart horizontally
+                                                        cy: "50%", // Centers the pie chart vertically
                                                     },
-                                                },
-                                            }}
-                                        >
-                                            <CardContent sx={{ height: '100%' }}>
-                                                <Typography variant="h5" component="div">
-                                                    {"20"}
-                                                </Typography>
-                                                <Typography variant="body2" color="text.secondary">
-                                                    {"invitations"}
-                                                </Typography>
-                                            </CardContent>
-                                        </CardActionArea>
-                                    </Card>
-                                ))}
-                            </Box>
-                            <TableContainer>
-                                <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle">
-                                    
-                                    {/* <TableBody>
-                                        {["HolidayVillage", "HolidayVillage"].map((row: any, index: any) => {
-                                           
+                                                ]}
+                                                width={400}
+                                                height={300}
+                                                slotProps={{
+                                                    legend: {
+                                                        direction: "column", // Stacks legend items vertically
+                                                        position: { vertical: "middle", horizontal: "right" }, // Places legend on the right
+                                                        padding: 10,
+                                                        itemGap: 10, // Space between legend items
+                                                        labelStyle: { fontSize: 14, fontWeight: "bold" }
+                                                    },
+                                                }}
+                                            />
+                                        </Paper>
+                                    </Grid>
+                                </Grid>
 
-                                            return (
-                                                <TableRow
-                                                    hover
-                                                    
-                                                >
-                                                    <TableCell padding="checkbox">
-                                                        
-                                                    </TableCell>
-                                                    <TableCell
-                                                        component="th"
-                                                        id={index}
-                                                        scope="row"
-                                                        padding="none"
-                                                        
-                                                        sx={{ cursor: "pointer" }}
-                                                    >
-                                                        {row.Title}
-                                                    </TableCell>
-                                                    <TableCell align="left">{row.Status}</TableCell>
-                                                    <TableCell align="left">
-                                                       {"hola"}
-                                                    </TableCell>
-                                                    <TableCell align="left" padding="none" scope="row" style={{ width: "20px" }}>{"cell"}</TableCell>
+                                <br />
 
-                                                    <TableCell align="left" style={{ width: "180px" }}
-                                                        component="th"
-                                                        id={index}
-                                                        scope="row"
-                                                        padding="none">
-                                                        </TableCell>
-
-                                                 
+                                {/* Improved Table */}
+                                <TableContainer component={Paper}>
+                                    <Table>
+                                        <TableHead>
+                                            <TableRow>
+                                                {[
+                                                    "Response ID",
+                                                    "Interview ID",
+                                                    "Question ID",
+                                                    "Response",
+                                                    "Session ID",
+                                                    "Created At",
+                                                    "Updated At",
+                                                ].map((head, idx) => (
+                                                    <TableCell key={idx}>
+                                                        <TableSortLabel active={idx === 0} direction={orderDirection} onClick={handleSort}>
+                                                            {head}
+                                                        </TableSortLabel>
+                                                    </TableCell>
+                                                ))}
+                                            </TableRow>
+                                        </TableHead>
+                                        <TableBody>
+                                            {respuestaInterview.map((response, index) => (
+                                                <TableRow key={index}>
+                                                    <TableCell>{response.Id}</TableCell>
+                                                    <TableCell>{response.InterviewId}</TableCell>
+                                                    <TableCell>{response.InterviewQuestionId}</TableCell>
+                                                    <TableCell>{response.ResponseText}</TableCell>
+                                                    <TableCell>{response.SessionId}</TableCell>
+                                                    <TableCell>
+                                                        {new Intl.DateTimeFormat("en-US", {
+                                                            year: "numeric",
+                                                            month: "short",
+                                                            day: "2-digit",
+                                                            hour: "2-digit",
+                                                            minute: "2-digit",
+                                                            second: "2-digit",
+                                                        }).format(new Date(response.CreatedAt))}
+                                                    </TableCell>
+                                                    <TableCell>
+                                                        {new Intl.DateTimeFormat("en-US", {
+                                                            year: "numeric",
+                                                            month: "short",
+                                                            day: "2-digit",
+                                                            hour: "2-digit",
+                                                            minute: "2-digit",
+                                                            second: "2-digit",
+                                                        }).format(new Date(response.UpdatedAt))}
+                                                    </TableCell>
                                                 </TableRow>
-                                            );
-                                        })}
-                                       
-                                    </TableBody> */}
-                                </Table>
-                            </TableContainer>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                                </TableContainer>
+                            </Box>
+
                         </CustomTabPanel>
                         <CustomTabPanel value={value} index={1}>
-                            Item Two
+                            <SummaryInterview />
                         </CustomTabPanel>
                         <CustomTabPanel value={value} index={2}>
-                            Item Three
+                            <ChatInterview />
                         </CustomTabPanel>
                     </Box>
                 </div>

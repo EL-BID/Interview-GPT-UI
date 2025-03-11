@@ -29,6 +29,8 @@ export interface IResponse {
   ResponseText: string;
   CreatedAt: string;
   UpdatedAt: string;
+  InterviewId?:string, 
+  SessionId?:number
 }
 
 export interface IResults {
@@ -50,3 +52,24 @@ export interface IInvitations {
   Results: IResults[];
   Responses: IResponse[];
 }
+
+export interface IInterviewApi2 {
+  AuthOnly:boolean,
+  CompletedMessage:string,
+  CompletedTitle:string,
+  CreatedAt:string,
+  CreatedBy:string,
+  Description:string,
+  Id:number,
+  InvitationOnly:boolean,
+  Invitations: IInvitations[],
+  Model:string,
+  Prompt:string,
+  Questions: IQuestion[],
+  Status:string,
+  Title:string,
+  Uuid:string,
+  WelcomeMessage:string,
+  WelcomeTitle:string
+}
+
