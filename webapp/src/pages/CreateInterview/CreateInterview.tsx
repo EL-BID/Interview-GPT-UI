@@ -40,6 +40,7 @@ import {
   Snackbar,
   Alert,
   SnackbarCloseReason,
+  CircularProgress,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { IQuestion } from "../../models/IQuestion";
@@ -63,6 +64,7 @@ import ConfirmationDialog from "../../components/ConfirmationDialog";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { QuestionStore } from "../../context/questionContext";
+import { generateInterviewGPT } from "../../services/interview.service";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -107,6 +109,9 @@ function CreateInterview() {
 
   const [statusInterview, setStatusInterview] = React.useState<string>("");
 
+  const [refinedPrompt, setRefinedPrompt] = useState<string>("");
+  const [isRefining, setIsRefining] = useState<boolean>(false);
+
   const handleChangeStatus = (event: SelectChangeEvent) => {
     console.log("value", event.target.value);
     console.log("name", event.target.name);
@@ -136,7 +141,7 @@ function CreateInterview() {
             endpoint: `${endpoint}/interviews?All=yes`,
           };
           const response = await callAPI(options);
-          console.log("response", response);
+        
 
           const interview = response.find(
             (item: any) => item.Id.toString() === interviewId
@@ -649,21 +654,39 @@ function CreateInterview() {
 
   //steps
 
-  const handlePrompt = () => {
+  const handlePrompt = async () => {
+    if (!prompt.trim()) {
+      return; // No ejecutar si el prompt está vacío
+    }
+
     setOpenDialog(true);
-    console.log("open dialog");
+    setIsRefining(true);
+    setRefinedPrompt("");
+
+    const refinementPrompt = `Refina y mejora el siguiente prompt para que sea más claro y conciso, manteniendo la esencia y el objetivo del mismo: "${prompt}"`;
+
+    try {
+      await generateInterviewGPT(
+        refinementPrompt,
+        (response: string) => {
+          setRefinedPrompt(response);
+        },
+        setIsRefining
+      );
+    } catch (error) {
+      console.error("Error refinando el prompt:", error);
+      setIsRefining(false);
+    }
   };
 
   const handleCloseDialog = () => {
     setOpenDialog(false);
   };
 
-  const handleConfirmAction = async () => {
-    setOpenDialog(true);
-    //setLoadertable(true);
-    //redo
-    //setLoadertable(false);
-    console.log("Interview eliminated!");
+  const handleConfirmAction = () => {
+    setPrompt(refinedPrompt); // Actualizar el prompt original con el refinado
+    setOpenDialog(false);
+    setRefinedPrompt("");
   };
 
   const RequireAuthentication = () => {
@@ -688,6 +711,25 @@ function CreateInterview() {
     setQuestions(questions);
   };
 
+  const handleRefineAgain = async () => {
+    setIsRefining(true);
+    setRefinedPrompt(""); // Limpiamos el prompt refinado anterior
+    
+    const refinementPrompt = `Refina y mejora el siguiente prompt para que sea más claro y conciso, manteniendo la esencia y el objetivo del mismo: "${prompt}"`;
+
+    try {
+      await generateInterviewGPT(
+        refinementPrompt,
+        (response: string) => {
+          setRefinedPrompt(response); // Simplemente asignamos la nueva respuesta
+        },
+        setIsRefining
+      );
+    } catch (error) {
+      console.error("Error refinando el prompt:", error);
+      setIsRefining(false);
+    }
+  };
 
   return (
     <>
@@ -1383,50 +1425,55 @@ function CreateInterview() {
         </Alert>
       </Snackbar>
       <Dialog
-              open={openDialog}
-              onClose={handleCloseDialog}
-              aria-labelledby="alert-dialog-title"
-              aria-describedby="alert-dialog-description"
-            >
-              <IconButton
-                aria-label="close"
-                onClick={handleCloseDialog}
-                sx={(theme) => ({
-                  position: "absolute",
-                  right: 8,
-                  top: 8,
-                  color: theme.palette.grey[500],
-                })}
-              >
-                <CloseOutlinedIcon />
-              </IconButton>
-              <DialogTitle id="alert-dialog-title" textAlign="center">
-                {" "}
-                {"Refine prompt with AI"}
-              </DialogTitle>
-              <DialogContent>
-                <DialogContentText id="alert-dialog-description">
-                  {"Result AI"}
-                </DialogContentText>
-              </DialogContent>
-              <DialogActions>
-                <Button
-                  onClick={handleCloseDialog}
-                  color="secondary"
-                  variant="outlined"
-                >
-                  {"Refine again"}
-                </Button>
-                <Button
-                  onClick={handleConfirmAction}
-                  color="primary"
-                  variant="contained"
-                  autoFocus
-                >
-                  {"Use prompt"}
-                </Button>
-              </DialogActions>
-            </Dialog>
+        open={openDialog}
+        onClose={handleCloseDialog}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+      >
+        <IconButton
+          aria-label="close"
+          onClick={handleCloseDialog}
+          sx={(theme) => ({
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: theme.palette.grey[500],
+          })}
+        >
+          <CloseOutlinedIcon />
+        </IconButton>
+        <DialogTitle id="alert-dialog-title" textAlign="center">
+          {"Refine prompt with AI"}
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText id="alert-dialog-description">
+            {isRefining ? (
+              <CircularProgress size={24} />
+            ) : (
+              refinedPrompt || "No refined prompt generated yet"
+            )}
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={handleRefineAgain}
+            color="secondary"
+            variant="outlined"
+            disabled={isRefining}
+          >
+            {"Refine again"}
+          </Button>
+          <Button
+            onClick={handleConfirmAction}
+            color="primary"
+            variant="contained"
+            autoFocus
+            disabled={isRefining || !refinedPrompt}
+          >
+            {"Use prompt"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }

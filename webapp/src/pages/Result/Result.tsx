@@ -300,9 +300,7 @@ const Result: React.FC<AppRoutesProps> = ({
                     style: { 
                       overflow: 'visible',
                       display: 'block'
-                    },
-                    onResize: undefined,
-                    onResizeCapture: undefined
+                    }
                   }}
                 />
                 <Button
