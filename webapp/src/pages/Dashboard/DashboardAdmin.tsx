@@ -35,10 +35,13 @@ function DashboardAdmin() {
         if (accessToken || updateTable) {
           setLoading(true);
           const response = await callAPI(options);
-          console.log("response", response);
+          if(response){
+            console.log("response", response);
           setInterviews(response);
           setLoading(false);
           setUpdateTable(false);
+          }
+          
         }
       } catch (err) {
         console.error("Error getting interviews:", err);

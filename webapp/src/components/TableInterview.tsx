@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import HeadTableComponent from "./HeadTableComponent";
 import {
   Box,
@@ -43,6 +43,7 @@ import LinearProgress, {
 } from "@mui/material/LinearProgress";
 import ConfirmationDialog from "./ConfirmationDialog";
 import Loading from "./Loading";
+import ResultInterview from "../pages/Resultinterview/Resultinterview";
 
 type Order = "asc" | "desc";
 
@@ -59,9 +60,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [rowsPerPage, setRowsPerPage] = React.useState(5);
   const [selectedUuid, setSelectedUuid] = React.useState<string | null>(null);
   const [response, setResponse] = React.useState<string | null>(null);
-  const [loader, setLoader] = React.useState<boolean>(false);
   const [loadertable, setLoadertable] = React.useState<boolean>(false);
   const [modalOpen, setModalOpen] = React.useState(false);
+  const [qtyResults, setQtyResults] = React.useState<{ [key: string]: any }>({});
+
   const [selectedInterviewId, setSelectedInterviewId] = React.useState<
     number | null
   >(null);
@@ -69,12 +71,13 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const accessToken = useAuthToken();
   console.log("accessToken", accessToken)
   const navigate = useNavigate();
-  const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
+  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 
   const { t } = useTranslation();
   interface EnhancedTableToolbarProps {
     numSelected: number;
   }
+
 
   function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
     const { numSelected } = props;
@@ -85,36 +88,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       }
     };
 
-    // const handleGenerateResponsesSummary = async () => {
-    //   if (selectedInterviewId) {
-    //     const interview = interviews.find(
-    //       (interview) => interview.Id === selectedInterviewId
-    //     );
-    //     if (interview) {
-    //       let promptText = "";
-    //       interview.Invitations!.forEach((invitation) => {
-    //         invitation.Responses.forEach((response) => {
-    //           const question = interview.Questions!.find(
-    //             (q) => q.Id === response.InterviewQuestionId
-    //           );
-    //           if (question) {
-    //             promptText += `Generate a summary report based on the following questions and answers:\n\nQuestion: ${question.QuestionText}\nAnswer: ${response.ResponseText}\n\n`;
-    //           }
-    //         });
-    //       });
-
-    //       setLoader(true);
-    //       setResponse("");
-    //       handleOpenModal();
-
-    //       await generateInterviewGPT(promptText, setResponse, setLoader);
-    //     }
-    //   }
-    // };
-
-    // const handleOpenChat = () => {
-    //   navigate(`/chat-interview?interviewId=${selectedInterviewId}`);
-    // }
+  
 
     return (
       <Toolbar
@@ -273,6 +247,8 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     }
   };
 
+
+
   const deleteInterview = async () => {
     if (!selectedUuid) {
       console.error("No interview selected for deletion");
@@ -292,11 +268,12 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     try {
       if (Invitations && Invitations.length > 0) {
         for (const invitation of Invitations || []) {
+
           if (invitation.Responses && invitation.Responses.length > 0) {
             for (const response of invitation.Responses || []) {
-              console.log("Id", response.Id);
               try {
                 const deleteResponse = await callAPI({
+                  accessToken,
                   method: "DELETE",
                   endpoint: `${endpoint}/public/response`,
                   body: { Id: response.Id },
@@ -318,6 +295,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             for (const result of invitation.Results || []) {
               try {
                 const deleteresult = await callAPI({
+                  accessToken,
                   method: "DELETE",
                   endpoint: `${endpoint}/public/result`,
                   body: {
@@ -553,6 +531,43 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     navigate(`/results-interview?interviewId=${id}`);
   }
 
+  useEffect(() => {
+    const fetchResults = async () => {
+      try {
+        const newResults: { [key: string]: any } = {};
+        for (const row of visibleRows) {
+          const options = {
+            accessToken,
+            method: "GET",
+            endpoint: `${endpoint}/results?InterviewId=${row.Id}&Admin=true`
+          };
+
+          const response = await callAPI(options);
+          if (response) {
+
+                 newResults[row.Id] = response.length 
+               }
+          
+        }
+        setQtyResults(newResults)
+      }
+      catch (e) {
+        console.log(e)
+      }
+
+
+     
+    }
+    fetchResults()
+
+
+
+  }, [visibleRows, ResultInterview, accessToken])
+
+
+
+
+
   return (
     <Box sx={{ width: "100%" }}>
       <Paper
@@ -574,11 +589,17 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               onRequestSort={handleRequestSort}
               rowCount={interviews.length}
             />
+
             <TableBody>
               {visibleRows.map((row: any, index: any) => {
                 const isItemSelected = isSelected(row.Id);
                 const labelId = `enhanced-table-checkbox-${index}`;
-
+                {
+                  row.Invitations && row.Invitations.map((invitation: any) => {
+                    const responses = invitation.Responses || [];
+                    console.log(`Invitation ${invitation.Id} has ${responses.length} responses`);
+                  })
+                }
                 return (
                   <TableRow
                     hover
@@ -616,7 +637,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                     <TableCell align="left">
                       {format(new Date(row.CreatedAt), "dd-MM-yyyy")}
                     </TableCell>
-                    <TableCell align="left" padding="none" scope="row" style={{ width: "20px" }}>{"cell"}</TableCell>
+
+                    <TableCell align="left" padding="none" scope="row" style={{ width: "20px" }}>
+                      {qtyResults[row.Id] !== undefined ? `${qtyResults[row.Id]}%` : 'no data'}
+                    </TableCell>
 
                     <TableCell align="left" style={{ width: "180px" }}
                       component="th"
@@ -625,7 +649,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                       padding="none">
                       <Button style={{ padding: "10px", fontSize: "14px", margin: "1px", width: "80%" }} variant="contained" color="primary"
                         onClick={(e) => {
-                        
+
                           e.stopPropagation();
                           goResults(row.Id)
                         }
@@ -665,45 +689,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-      <Modal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        aria-labelledby="modal-response-title"
-        aria-describedby="modal-response-description"
-      >
-        <Box
-          sx={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-            width: 800,
-            bgcolor: "background.paper",
-            border: "2px solid #000",
-            boxShadow: 24,
-            p: 4,
-          }}
-        >
-          {loader ? (
-            <Box sx={{ display: "flex", justifyContent: "center" }}>
-              <Loading
-                message={t("general.loadingmessage")}
-                size={50}
-                color="secondary"
-              />
-            </Box>
-          ) : (
-            <>
-              <Typography id="modal-response-title" variant="h6" component="h2">
-                {t("general.admin.summary")}
-              </Typography>
-              <Typography id="modal-response-description" sx={{ mt: 2 }}>
-                <TextConverter text={response} />
-              </Typography>
-            </>
-          )}
-        </Box>
-      </Modal>
+      
 
       <ConfirmationDialog
         open={openDialog}

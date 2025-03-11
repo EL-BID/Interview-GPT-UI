@@ -17,7 +17,7 @@ export const responseStore = createContext<{
 }>({
   responses: {},
   loading: false,
-  updateAnswer: async () => {},
+  updateAnswer: async () => { },
 });
 
 responseStore.displayName = "ResponseContext";
