@@ -50,7 +50,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { callAPI } from "../../services/interview.service";
+import { callAPI, generateInterviewGPT } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -65,8 +65,11 @@ import { QuestionStore } from "../../context/questionContext";
 import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
 import Menu from '@mui/material/Menu';
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
-import questionImage from "../../assets/questions.png";
+import questionImage from "../../assets/quest.png";
 import messageImage from "../../assets/greeting.png";
+import Result from "../Result/Result";
+import MarkUnreadChatAltRoundedIcon from '@mui/icons-material/MarkUnreadChatAltRounded';
+import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -99,6 +102,15 @@ function CreateInterview() {
   const [selectedCardRemove, setSelectedCardRemove] = React.useState(0);
   const [newInterview, setNewInterview] = useState<any>();
   const [existingQuestionIds, setExistingQuestionIds] = useState<number[]>([]);
+  const [response, setResponse] = useState<string>('');
+  const [loader, setLoader] = useState<boolean>(false);
+  const [error, setError] = useState<string>('');
+  
+
+
+
+
+
 
 
 
@@ -261,7 +273,7 @@ function CreateInterview() {
 
         if (interviewId || newInterview?.Id) {
           const questionData: any = {
-            InterviewId: interviewId && parseInt(interviewId ) || newInterview?.Id,
+            InterviewId: interviewId && parseInt(interviewId) || newInterview?.Id,
             QuestionText: question.QuestionText,
             QuestionOrder: question.QuestionOrder,
             IsRequired: question.IsRequired,
@@ -615,9 +627,27 @@ function CreateInterview() {
 
   //steps
 
-  const handlePrompt = () => {
+  const handlePrompt = async() => {
     setOpenDialog(true);
     console.log("open dialog");
+
+
+    let promptText = "Improve the prompt following the initial prompt:\n\n";
+    if (prompt) {
+      promptText += `initial prompt: ${prompt}\n\n`;
+
+    }
+    setLoader(true);
+    setResponse(""); // Reset response before streaming starts
+
+    try {
+      await generateInterviewGPT(promptText, setResponse, setLoader);
+    } catch (err) {
+      console.error("Error generating response:", err);
+      setError("Failed to generate response.");
+      setLoader(false);
+    }
+
   };
 
   const handleCloseDialog = () => {
@@ -625,7 +655,8 @@ function CreateInterview() {
   };
 
   const handleConfirmAction = async () => {
-    setOpenDialog(true);
+    setOpenDialog(false);
+    setPrompt(response)
     //setLoadertable(true);
     //redo
     //setLoadertable(false);
@@ -708,6 +739,13 @@ function CreateInterview() {
 
     setQuestions(reorderedWithOrder);
   };
+
+
+
+
+
+
+
 
   return (
     <>
@@ -849,7 +887,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                        <img src={messageImage} alt="image" width={40}/>
+                        <MarkUnreadChatAltRoundedIcon/>
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Hello"}
@@ -955,9 +993,10 @@ function CreateInterview() {
                                       display: "flex",
                                       alignContent: "center",
                                       alignItems: "center",
+                                      marginRight: "10px"
                                     }}
                                   >
-                                    <img src={questionImage} alt="image" width={40} />
+                                    < ArticleRoundedIcon/>
                                     <div style={{ marginLeft: "6px" }}>
                                       <Typography variant="body2" component="div">
                                         {question.QuestionText}
@@ -1036,7 +1075,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                        <img src={messageImage} alt="image" width={40}/>
+                        <img src={messageImage} alt="image" width={40} />
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Thank you!"}
@@ -1500,7 +1539,7 @@ function CreateInterview() {
         </DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
-            {"Result AI"}
+            {response}
           </DialogContentText>
         </DialogContent>
         <DialogActions>

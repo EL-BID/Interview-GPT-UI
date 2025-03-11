@@ -175,7 +175,7 @@ function SummaryInterview() {
                         {t("general.admin.summary")}
                     </Typography>
                     <Typography id="modal-response-description" sx={{ mt: 2 }}>
-                        <TextConverter text={response || t("general.noDataAvailable")} />
+                        <TextConverter text={response || t("Loading")} />
                     </Typography>
                 </>
             )}

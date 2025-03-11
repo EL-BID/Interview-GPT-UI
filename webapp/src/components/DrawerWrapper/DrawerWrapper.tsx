@@ -9,6 +9,7 @@ import { useMsal } from "@azure/msal-react";
 import { getInitials, getFirstAndLastName } from "../../utils/authUtils";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import ViewSidebarRoundedIcon from '@mui/icons-material/ViewSidebarRounded';
 
 const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
   open,
@@ -97,11 +98,11 @@ const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
         style={{ alignItems: open ? "flex-start" : "center" }}
       >
         <div className={styles.drawerHeader}>
-          <Avatar sx={{ bgcolor: "#b7d6f9" }}>{name}</Avatar>
+          <Avatar sx={{ bgcolor: "#28496b" }}>{name}</Avatar>
           {open ? (
             <section>
               <h3>{fullName}</h3>
-              <p>{t("general.admin.admin")}</p>
+              <p style={{color:'#28496b'}}>{t("general.admin.admin")}</p>
             </section>
           ) : null}
         </div>
@@ -132,7 +133,7 @@ const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
         onClick={toggleDrawer}
       >
         {open ? <p>Interview GPT</p> : null}
-        <FactCheckIcon />
+        <ViewSidebarRoundedIcon />
       </button>
     </Drawer>
   );

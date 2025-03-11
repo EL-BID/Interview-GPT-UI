@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import styles from "./Resultinterview.module.scss";
+import { useAuthToken } from "../../hooks/useAuthToken";
 import DrawerWrapper from "../../components/DrawerWrapper/DrawerWrapper";
 import { Box, Button, Card, CardActionArea, CardContent, Checkbox, Grid, Paper, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TableSortLabel, Tabs, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
@@ -12,7 +13,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import HeadTableComponent from "../../components/HeadTableComponent";
 import ChatInterview from "../ChatInterview/ChatInterview";
 import SummaryInterview from "../SummaryInterview/SummaryInterview";
-import { useAuthToken } from "../../hooks/useAuthToken";
+
 import { callAPI } from "../../services/interview.service";
 import { IInterview, IInterviewApi2, IResponse } from "../../models/IQuestion";
 import { PieChart } from '@mui/x-charts/PieChart';
@@ -31,7 +32,7 @@ function ResultInterview() {
     const [value, setValue] = React.useState(0);
     const [selectedCard, setSelectedCard] = React.useState(0);
     const accessToken = useAuthToken();
-    const [respuestaInterview, setRespuestaInterview] = useState<IResponse[]>([]);
+    const [respuestaInterview, setRespuestaInterview] = useState<any[]>([]);
     const [interview, setInterview] = React.useState<IInterviewApi2>();
 
 
@@ -68,7 +69,8 @@ function ResultInterview() {
 
     useEffect(() => {
         const fetchInterviews = async () => {
-            if (interviewId) {
+            console.log("accessTokenmotiv", accessToken)
+            if (interviewId && accessToken) {
                 try {
                     const options = {
                         accessToken,
@@ -82,15 +84,26 @@ function ResultInterview() {
                         const interview = response.find(
                             (item: any) => item.Id.toString() === interviewId
                         );
+                        // setInterview(interview)
+                        // const optionRespuesta = {
+                        //     accessToken,
+                        //     method: "GET",
+                        //     endpoint: `${endpoint}/response?InterviewUuid=${interview.Uuid}`
+                        // }
+                        // const responseInterview = await callAPI(optionRespuesta);
+                        // console.log('interview', interview)
 
+
+                        setInterview(interview)
                         const optionRespuesta = {
                             accessToken,
                             method: "GET",
-                            endpoint: `${endpoint}/response?InterviewUuid=${interview.Uuid}`
+                            endpoint: `${endpoint}/results?InterviewId=${interview.Id}&Admin=true`
                         }
                         const responseInterview = await callAPI(optionRespuesta);
                         console.log('interview', interview)
-                        setInterview(interview)
+
+                         
                         if (interview && interview !== undefined) setRespuestaInterview(responseInterview)
                     }
 
@@ -121,25 +134,6 @@ function ResultInterview() {
             </div>
         );
     }
-
-
-    const cards = [
-        {
-            id: 1,
-            title: 'Plants',
-            description: 'Plants are essential for all life.',
-        },
-        {
-            id: 2,
-            title: 'Animals',
-            description: 'Animals are a part of nature.',
-        },
-        {
-            id: 3,
-            title: 'Humans',
-            description: 'Humans depend on plants and animals for survival.',
-        },
-    ];
 
 
 
@@ -330,11 +324,10 @@ function ResultInterview() {
                                         <TableHead>
                                             <TableRow>
                                                 {[
-                                                    "Response ID",
+                                                    "Result ID",
                                                     "Interview ID",
-                                                    "Question ID",
-                                                    "Response",
                                                     "Session ID",
+                                                    "Response",
                                                     "Created At",
                                                     "Updated At",
                                                 ].map((head, idx) => (
@@ -351,9 +344,8 @@ function ResultInterview() {
                                                 <TableRow key={index}>
                                                     <TableCell>{response.Id}</TableCell>
                                                     <TableCell>{response.InterviewId}</TableCell>
-                                                    <TableCell>{response.InterviewQuestionId}</TableCell>
-                                                    <TableCell>{response.ResponseText}</TableCell>
                                                     <TableCell>{response.SessionId}</TableCell>
+                                                    <TableCell>{response.ResultAi}</TableCell>
                                                     <TableCell>
                                                         {new Intl.DateTimeFormat("en-US", {
                                                             year: "numeric",

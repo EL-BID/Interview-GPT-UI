@@ -16,7 +16,7 @@ import TextConverter from "../../utils/TextConverter";
 import { useTranslation } from "react-i18next";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
-const endpoint = "https://fa-np-tl-interviewai.azurewebsites.net/api";
+const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 
 function ChatInterview() {
   const [chatHistory, setChatHistory] = useState<
