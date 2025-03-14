@@ -18,14 +18,12 @@ import {
 } from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../store/store";
-import { saveAnswer } from "../../store/slices/answerQuestionSlice";
+
 
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
 import { Pause, PlayArrow, DeleteOutlineOutlined } from "@mui/icons-material";
 
-import SendIcon from "@mui/icons-material/Send";
+
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import styles from "./Questionnaire.module.scss";
 
@@ -33,8 +31,6 @@ import SpeechRecognition, {
   useSpeechRecognition,
 } from "react-speech-recognition";
 import prompts from "../../services/prompts.json";
-import { fetchQuestions } from "../../store/slices/questionsSlice";
-import { IInterviewState } from "../../models/IInterviewState";
 import {
   callAPI,
   generateInterviewGPT,
