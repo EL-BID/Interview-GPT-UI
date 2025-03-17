@@ -56,7 +56,13 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
       if (response) {
         const listAnswersByQuestionId: any = response.reduce(
           (acc: any, ans: any) => {
-            acc[ans.InterviewQuestionId] = ans;
+            acc[ans.InterviewQuestionId] = {
+              Id: ans.Id,
+              ResponseText: ans.ResponseText,
+              InterviewQuestionId: ans.InterviewQuestionId,
+              SessionId: ans.SessionId,
+              InvitationCode: ans.InvitationCode
+            };
             return acc;
           },
           {}
@@ -79,7 +85,13 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
       if (response) {
         const listAnswersByQuestionId: any = response.reduce(
           (acc: any, ans: any) => {
-            acc[ans.InterviewQuestionId] = ans;
+            acc[ans.InterviewQuestionId] = {
+              Id: ans.Id,
+              ResponseText: ans.ResponseText,
+              InterviewQuestionId: ans.InterviewQuestionId,
+              SessionId: ans.SessionId,
+              InvitationCode: ans.InvitationCode
+            };
             return acc;
           },
           {}

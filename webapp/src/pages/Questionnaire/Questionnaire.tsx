@@ -102,6 +102,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   const [previousAnswer, setPreviousAnswer] = useState<string>("");
 
   useEffect(() => {
+  console.log("responses",responses)
     if (
       currentQuestion &&
       currentQuestion.Id !== undefined &&
@@ -147,6 +148,16 @@ const Questions: React.FC<AppRoutesProps> = ({
     if (!currentQuestion?.Id) return;
     resetTranscript();
 
+    // Obtener la respuesta guardada para la pregunta actual
+    const savedResponse = responses[currentQuestion.Id]
+    console.log("savedResponse",savedResponse)
+    
+    // Crear el objeto de respuesta incluyendo el Id si existe una respuesta previa
+    const newAnswer = {
+      ...createAnswer(answer),
+      ...(savedResponse?.Id && { Id: savedResponse.Id })
+    };
+
     if (currentQuestionIndex < (questions.length || 0) - 1) {
       setFeedback("");
       setShowFeedback(false);
@@ -162,10 +173,8 @@ const Questions: React.FC<AppRoutesProps> = ({
 
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setCurrentQuestion(questions[currentQuestionIndex + 1]);
-      const newAnswer = createAnswer(answer);
       await updateAnswer(currentQuestion.Id, newAnswer);
     } else {
-      const newAnswer = createAnswer(answer);
       await updateAnswer(currentQuestion.Id, newAnswer);
       if (invitationCode) {
         navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);

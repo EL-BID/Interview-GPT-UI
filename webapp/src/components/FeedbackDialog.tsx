@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -7,8 +7,10 @@ import {
   Button,
   TextField,
 } from "@mui/material";
-
 import { useTranslation } from "react-i18next";
+import { callAPI } from "../services/interview.service";
+import { QuestionStore } from "../context/questionContext";
+import { useSearchParams } from "react-router-dom";
 
 interface FeedbackDialogProps {
   open: boolean;
@@ -23,6 +25,32 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 }) => {
   const { t } = useTranslation();
   const [feedback, setFeedback] = useState<string>("");
+  const { sessionId } = useContext(QuestionStore);
+  const [searchParams] = useSearchParams();
+  const invitationCode = searchParams.get("invitationCode");
+  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+
+  useEffect(() => {
+    const fetchCustomInstructions = async () => {
+      if (invitationCode && sessionId) {
+        try {
+          const response = await callAPI({
+            method: "GET",
+            endpoint: `${endpoint}/public/session?InvitationCode=${invitationCode}&Id=${sessionId}`,
+          });
+          
+          if (response?.CustomInstructions) {
+            setFeedback(response.CustomInstructions);
+          }
+        } catch (error) {
+          console.error('Error fetching custom instructions:', error);
+        }
+      }
+    };
+
+    fetchCustomInstructions();
+  }, [invitationCode, sessionId]);
+
   return (
     <Dialog
       open={open}
