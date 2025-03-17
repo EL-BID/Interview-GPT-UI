@@ -1096,7 +1096,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                        <img src={messageImage} alt="image" width={40} />
+                         <MarkUnreadChatAltRoundedIcon/>
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Thank you!"}
@@ -1317,7 +1317,7 @@ function CreateInterview() {
               style={{
                 display: "flex",
                 flexDirection: "row",
-                marginTop: "40px",
+                marginTop: "20px",
                 justifyContent: "space-between",
               }}
             >
@@ -1329,12 +1329,14 @@ function CreateInterview() {
                   {"Users require authentication to enter to the interview"}
                 </Typography>
               </div>
-              <Switch checked={requireAuth} onChange={RequireAuthentication} />
+              <Switch checked={requireAuth} onChange={RequireAuthentication}/>
             </FormGroup>
-            <FormControl variant="standard" sx={{ m: 1, width: "100%" }}>
-              <InputLabel id="demo-simple-select-standard-label">
-                Status
-              </InputLabel>
+
+            <FormControl variant="standard" sx={{ m: 1, width: "100%", marginTop:"40px" }}>
+           
+            <Typography variant="body2" component="div">
+                  {"Status"}
+                </Typography>
               <Select
                 labelId="demo-simple-select-standard-label"
                 id="demo-simple-select-standard"
@@ -1348,6 +1350,7 @@ function CreateInterview() {
                 <MenuItem value={"active"}>active</MenuItem>
                 <MenuItem value={"inactive"}>inactive</MenuItem>
               </Select>
+        
             </FormControl>
             {/*   <h4 style={{ marginTop: "50px", marginBottom: "-20px" }}>General Description</h4> */}
             <Typography
@@ -1359,15 +1362,16 @@ function CreateInterview() {
             </Typography>
             <div
               style={{
-                marginTop: "32px",
+                marginTop: "20px",
+                marginLeft: "6px" 
               }}
               className={styles.stepContainer}
             >
-              <div className={styles.column}>
-                <Typography variant="h6" className={styles.title}>
-                  {t("general.admin.invitationEmail")}
+              <div className={styles.column} >
+              <Typography variant="body2" component="div" sx={{marginBottom:"10px"}}>
+              {t("general.admin.invitationEmail")}
                 </Typography>
-                <Box className={styles.questionContainer}>
+                <Box className={styles.questionContainer} >
                   <Autocomplete
                     multiple
                     //disableClearable={viewOnly}
@@ -1419,7 +1423,7 @@ function CreateInterview() {
                 </Box>
               ) : null
             ) : interviewId ? (
-              <TableContainer component={Paper}>
+              <TableContainer component={Paper} sx={{marginLeft: "6px"}} >
                 <Table sx={{ minWidth: 650 }} aria-label="simple table">
                   <TableHead>
                     <TableRow>

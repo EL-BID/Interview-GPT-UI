@@ -21,6 +21,14 @@ import CalendarMonthRoundedIcon from '@mui/icons-material/CalendarMonthRounded';
 import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
 import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 
+interface responseInterview {
+    Id: number,
+    SessionId: number,
+    InterviewQuestionId: number,
+    ResponseText: string,
+    CreatedAt: string,
+    UpdatedAt: string
+}
 
 
 function ResultInterview() {
@@ -34,6 +42,7 @@ function ResultInterview() {
     const accessToken = useAuthToken();
     const [respuestaInterview, setRespuestaInterview] = useState<any[]>([]);
     const [interview, setInterview] = React.useState<IInterviewApi2>();
+    const [responsesUser, setResponsesUser] = React.useState<number>(0)
 
 
     const [orderDirection, setOrderDirection] = useState<"asc" | "desc">("asc");
@@ -75,7 +84,7 @@ function ResultInterview() {
                     const options = {
                         accessToken,
                         method: "GET",
-                        endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/interviews?All=yes`,
+                        endpoint: `${endpoint}/interviews?All=yes`,
                     };
                     const response = await callAPI(options);
                     console.log("response", response);
@@ -84,27 +93,40 @@ function ResultInterview() {
                         const interview = response.find(
                             (item: any) => item.Id.toString() === interviewId
                         );
-                        // setInterview(interview)
-                        // const optionRespuesta = {
-                        //     accessToken,
-                        //     method: "GET",
-                        //     endpoint: `${endpoint}/response?InterviewUuid=${interview.Uuid}`
-                        // }
-                        // const responseInterview = await callAPI(optionRespuesta);
-                        // console.log('interview', interview)
-
 
                         setInterview(interview)
-                        const optionRespuesta = {
+
+                        const optionInterview = {
                             accessToken,
                             method: "GET",
-                            endpoint: `${endpoint}/results?InterviewId=${interview.Id}&Admin=true`
+                            endpoint: `${endpoint}/interview?Admin=true&Uuid=${interview.Uuid}`
                         }
-                        const responseInterview = await callAPI(optionRespuesta);
-                        console.log('interview', interview)
+                        const onlyInterview = await callAPI(optionInterview);
+                        console.log('interviewonlyonly', onlyInterview.Sessions)
 
-                         
-                        if (interview && interview !== undefined) setRespuestaInterview(responseInterview)
+                        const responsesByInterview = onlyInterview.Sessions.flatMap((session:any) =>
+                            session.Responses.map((response:any) => ({
+                                User: session.SessionUser,
+                                Id: response.Id,
+                                SessionId: response.SessionId,
+                                QuestionId: response.InterviewQuestionId,
+                                ResponseText: response.ResponseText,
+                                CreatedAt: response.CreatedAt,
+                                UpdatedAt: response.UpdatedAt
+                            }))
+                        );
+                        setRespuestaInterview(responsesByInterview)
+
+                        const userCount = new Set(
+                            onlyInterview.Sessions
+                                .filter((session:any) => session.SessionUser) // Ensure the session has a user
+                                .map((session:any) => session.SessionId) // Extract unique users
+                        ).size;
+                        setResponsesUser(userCount)
+
+
+
+
                     }
 
 
@@ -273,7 +295,7 @@ function ResultInterview() {
                                                 variant="h6"
                                                 sx={{ fontWeight: "bold", marginBottom: 2, textAlign: "center" }}
                                             >
-                                                Responses vs. Invitations
+                                                Answered vs. Awaiting response
                                             </Typography>
 
                                             {/* Pie Chart */}
@@ -284,19 +306,19 @@ function ResultInterview() {
                                                         data: [
                                                             {
                                                                 id: 0,
-                                                                value: respuestaInterview.length || 0,
-                                                                label: `${respuestaInterview.length || 0} Responses`
+                                                                value: responsesUser || 0,
+                                                                label: `${responsesUser || 0} Answered `
                                                             },
                                                             {
                                                                 id: 1,
-                                                                value: (interview?.Invitations.length || 0) - (respuestaInterview.length || 0),
-                                                                label: `${(interview?.Invitations.length || 0) - (respuestaInterview.length || 0)} No Response`
+                                                                value: (interview?.Invitations.length || 0) - (responsesUser || 0),
+                                                                label: `${(interview?.Invitations.length || 0) - (responsesUser || 0)} Awaiting response`
                                                             },
                                                         ],
                                                         innerRadius: 50, // Adds a donut effect for clarity
                                                         outerRadius: 100,
                                                         paddingAngle: 3, // Adds spacing between slices for better readability
-                                                        cx: "40%", // Centers the pie chart horizontally
+                                                        cx: "35%", // Centers the pie chart horizontally
                                                         cy: "50%", // Centers the pie chart vertically
                                                     },
                                                 ]}
@@ -324,8 +346,8 @@ function ResultInterview() {
                                         <TableHead>
                                             <TableRow>
                                                 {[
-                                                    "Result ID",
-                                                    "Interview ID",
+                                                    "User",
+                                                    "Response ID",
                                                     "Session ID",
                                                     "Response",
                                                     "Created At",
@@ -342,10 +364,10 @@ function ResultInterview() {
                                         <TableBody>
                                             {respuestaInterview.map((response, index) => (
                                                 <TableRow key={index}>
+                                                    <TableCell>{response.User}</TableCell>
                                                     <TableCell>{response.Id}</TableCell>
-                                                    <TableCell>{response.InterviewId}</TableCell>
                                                     <TableCell>{response.SessionId}</TableCell>
-                                                    <TableCell>{response.ResultAi}</TableCell>
+                                                    <TableCell>{response.ResponseText}</TableCell>
                                                     <TableCell>
                                                         {new Intl.DateTimeFormat("en-US", {
                                                             year: "numeric",
