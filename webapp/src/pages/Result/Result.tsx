@@ -92,10 +92,12 @@ const Result: React.FC<AppRoutesProps> = ({
 
     // Usamos el nuevo feedback si está disponible, sino usamos el del estado
     const feedbackToUse = newFeedback || userFeedback;
+    
 
     const promptWithFeedback = replacePrompts(prompts.regenerateWithUserFeedback, {
       feedback: answerByUser,
-      userFeedback: feedbackToUse
+      userFeedback: feedbackToUse, 
+      adminPrompt: interview?.Prompt || ""
     });
 
     console.log('Prompt with feedback', promptWithFeedback);
@@ -141,16 +143,30 @@ const Result: React.FC<AppRoutesProps> = ({
               InvitationCode: invitationCode || "",
             },
           });
+
           await callAPI({
             method: "PUT",
             endpoint: `${endpoint}/public/session`,
             body: {
               ...baseBody,
               UserRating: rating,
-              Id: interview?.Id,
+              Id: sessionId,
               InvitationCode: invitationCode || "",
+              Status: "Completed",
+              CustomInstructions: userFeedback
             },
           });
+         
+          //await callAPI({
+            //method: "POST",
+            //endpoint: `${endpoint}/public/sessionSubmit`,
+            //body: {
+              //Id: sessionId,
+              //InvitationCode: invitationCode || "",
+              //FinalResult: ResultAi,
+            //},
+          //});
+
           if (response !== null) {
             setStep("thankYou");
             setMessageError(false);
