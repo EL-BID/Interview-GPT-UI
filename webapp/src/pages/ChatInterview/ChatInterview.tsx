@@ -47,30 +47,43 @@ function ChatInterview() {
           };
           const response = await callAPI(options);
 
-          const interview = response.find(
-            (item: any) => item.Id.toString() === interviewId
-          );
-          console.log("interview", interview);
-          setInterviewData(interview);
+          
+          if(response){
+            const interview = response.find(
+              (item: any) => item.Id.toString() === interviewId
+            );
+
+            const options2 = {
+              accessToken,
+              method: "GET",
+              endpoint: `${endpoint}/interview?Admin=true&Uuid=${interview.Uuid}`,
+          };
+          const response2 = await callAPI(options2);
+          console.log('response2', response2)
+            setInterviewData(response2);
+            const initialGreeting = t("general.admin.welcomechat", {
+              interviewTitle: interview.Title,
+            });
+            const initialMessage = {
+              role: "assistant",
+              content: initialGreeting,
+              isComplete: true,
+            };
+            setChatHistory([initialMessage]);
+            messageHistoryRef.current.push(initialMessage);
+          }
+            
+         
 
           // Add initial AI greeting
-          const initialGreeting = t("general.admin.welcomechat", {
-            interviewTitle: interview.Title,
-          });
-          const initialMessage = {
-            role: "assistant",
-            content: initialGreeting,
-            isComplete: true,
-          };
-          setChatHistory([initialMessage]);
-          messageHistoryRef.current.push(initialMessage);
+         
         } catch (error) {
           console.error("Error fetching interviews:", error);
         }
       }
     };
     fetchInterviewData();
-  }, [interviewId, accessToken]);
+  }, [interviewId, accessToken, endpoint]);
 
   const scrollToBottom = useCallback(() => {
     if (chatBoxRef.current) {
