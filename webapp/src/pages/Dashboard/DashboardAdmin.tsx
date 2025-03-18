@@ -17,41 +17,60 @@ function DashboardAdmin() {
   const [error, setError] = useState(null);
   const [updateTable, setUpdateTable] = useState(false);
   const [open, setOpen] = useState<boolean>(false);
+  const [totalInterviews, setTotalInterviews] = useState<any>([]);
+  
+
   const accessToken = useAuthToken();
   const { accounts } = useMsal();
   const firstName = getFirstName(accounts[0]);
-
+const endpoint="https://fa-np-tl-interviewai-staging.azurewebsites.net/api"
   const navigate = useNavigate();
   const { t } = useTranslation();
   useEffect(() => {
     const fetchInterviews = async () => {
-      try {
-        const options = {
-          accessToken,
-          endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/interviews?All=yes`,
-          method: "GET",
-        };
+        try {
+            const totalInterviews: any[] = []; // Ensure it's an array
 
-        if (accessToken || updateTable) {
-          setLoading(true);
-          const response = await callAPI(options);
-          if(response){
-            console.log("response", response);
-          setInterviews(response);
-          setLoading(false);
-          setUpdateTable(false);
-          }
-          
+            const options = {
+                accessToken,
+                endpoint: `${endpoint}/interviews?All=yes`,
+                method: "GET",
+            };
+
+            if (accessToken || updateTable) {
+                setLoading(true);
+                const response = await callAPI(options);
+                setInterviews(response)
+                
+                if (response) {
+                    const uuidInterviews = response.map((resp: any) => resp.Uuid);
+
+                    // Use for...of to await each API call sequentially
+                    for (const e of uuidInterviews) {
+                        const options2 = {
+                            accessToken,
+                            method: "GET",
+                            endpoint: `${endpoint}/interview?Admin=true&Uuid=${e}`,
+                        };
+                        const response2 = await callAPI(options2);
+                        totalInterviews.push(response2);
+                    }
+
+                    console.log("Total Interviews:", totalInterviews);
+                    setTotalInterviews(totalInterviews)
+                    //; // Store fetched interviews
+                    setLoading(false);
+                    setUpdateTable(false);
+                }
+            }
+        } catch (err) {
+            console.error("Error getting interviews:", err);
+            setUpdateTable(false);
         }
-      } catch (err) {
-        console.error("Error getting interviews:", err);
-        setUpdateTable(false);
-        //setError(err.text)
-      }
     };
 
     fetchInterviews();
-  }, [accessToken, updateTable]);
+}, [accessToken, updateTable]);
 
   const createNewInterview = () => {
     navigate("/create-edit-interview");
@@ -106,7 +125,7 @@ function DashboardAdmin() {
           )}
           {!loading && interviews.length > 0 ? (
             <TableInterview
-              interviews={interviews}
+              interviews={totalInterviews}
               setUpdateTable={setUpdateTable}
             />
           ) : null}

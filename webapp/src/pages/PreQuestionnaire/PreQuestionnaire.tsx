@@ -75,7 +75,7 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
               },
             }}
           >
-            <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
+            {/* <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} /> */}
           </Button>
           {step === "welcome" ? (
             <>
