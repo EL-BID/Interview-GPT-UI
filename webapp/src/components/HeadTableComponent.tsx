@@ -73,12 +73,12 @@ function HeadTableComponent(props: EnhancedTableProps) {
       label: t("general.admin.CreatedAt"),
     },
 
-    {
-      id: "ResponseRate",
-      numeric: false,
-      disablePadding: false,
-      label: t("general.admin.responseRate"),
-    },
+    // {
+    //   id: "ResponseRate",
+    //   numeric: false,
+    //   disablePadding: false,
+    //   label: t("general.admin.responseRate"),
+    // },
     {
       id: "ViewSummary",
       numeric: false,

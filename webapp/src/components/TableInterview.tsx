@@ -48,7 +48,7 @@ import ResultInterview from "../pages/Resultinterview/Resultinterview";
 type Order = "asc" | "desc";
 
 interface TableInterviewProps {
-  interviews: IInterviewItem[];
+  interviews: any[];
   setUpdateTable: any;
 }
 
@@ -88,7 +88,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       }
     };
 
-  
+
 
     return (
       <Toolbar
@@ -167,7 +167,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     );
   }
 
-  const downloadInterview = () => {
+  const downloadInterview = async () => {
     const selectedInterviews = interviews.filter((interview) =>
       selected.includes(interview.Id)
     );
@@ -177,17 +177,37 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       return;
     }
 
+
+
     try {
       const csvData = [];
+      const results = []
 
       for (const interview of selectedInterviews) {
         console.log("interview", interview);
-        for (const invitation of interview.Invitations || []) {
+
+        const options = {
+          accessToken,
+          endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/results?InterviewId=${interview.Id}&Admin=true`,
+          method: "GET",
+        };
+
+
+        const res = await callAPI(options);
+
+
+
+
+
+        for (const session of interview.Sessions || []) {
           for (const question of interview.Questions || []) {
-            const response = invitation.Responses?.find(
-              (resp) => resp.InterviewQuestionId === question.Id
-            );
-            const result = invitation.Results?.[0];
+
+
+            const responses = session.Responses.find((q: any) => q.InterviewQuestionId === question.Id);
+            const resultai = res.find((q: any) => q.SessionId === session.Id);
+
+
+            //const result = invitation.Results?.[0];
 
             csvData.push({
               InterviewId: interview.Id,
@@ -197,16 +217,22 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               Prompt: interview.Prompt,
               Model: interview.Model,
               Uuid: interview.Uuid,
-              Status: interview.Status,
-              Email: invitation.Email,
+              Status: interview.Status, 
+              //Email: invitation.Email,
               Question: question.QuestionText,
-              Response: response ? response.ResponseText : "",
-              ResultAi: result ? result.ResultAi : "",
-              ResultUser: result ? result.ResultUser : "",
-              ResultCreatedAt: result ? result.CreatedAt : "",
-              ResultUpdatedAt: result ? result.UpdatedAt : "",
+              Session: session.Id,
+              SessionUser: session.SessionUser,
+              Response: responses ? responses.ResponseText : "",
+
+              ResultAi: resultai ? resultai.ResultAi : "",
+              //ResultUser: result ? result.ResultUser : "",
+              ResultCreatedAt: responses ? responses.CreatedAt : "",
+              ResultUpdatedAt: responses ? responses.UpdatedAt : "",
             });
           }
+
+
+
         }
       }
 
@@ -219,11 +245,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         "Model",
         "Uuid",
         "Status",
-        "Email",
         "Question",
         "Response",
         "ResultAi",
-        "ResultUser",
         "ResultCreatedAt",
         "ResultUpdatedAt",
       ];
@@ -489,10 +513,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           ...interview,
           Questions: interview.Questions ? interview.Questions.join(", ") : "",
           InvitationsEmails: interview.Invitations
-            ? interview.Invitations.map((invite) => invite.Email).join(", ")
+            ? interview.Invitations.map((invite: any) => invite.Email).join(", ")
             : "",
           InvitationsCodes: interview.Invitations
-            ? interview.Invitations.map((invite) => ({
+            ? interview.Invitations.map((invite: any) => ({
               email: invite.Email,
               code: invite.InvitationCode,
             }))
@@ -536,35 +560,46 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       try {
         const newResults: { [key: string]: any } = {};
         for (const row of visibleRows) {
-          const options = {
+         
+
+          // if (response) {
+
+          //   newResults[row.Id] = response.length
+          // }
+
+          const optionInterview = {
             accessToken,
             method: "GET",
-            endpoint: `${endpoint}/results?InterviewId=${row.Id}&Admin=true`
-          };
-
-          const response = await callAPI(options);
-          if (response) {
-
-                 newResults[row.Id] = response.length 
-               }
-          
-        }
+            endpoint: `${endpoint}/interview?Admin=true&Uuid=${row.Uuid}`
+          }
+          const onlyInterview = await callAPI(optionInterview);
+          const userCount = new Set(
+            onlyInterview.Sessions
+                .filter((session:any) => session.SessionUser) // Ensure the session has a user
+                .map((session:any) => session.SessionId) // Extract unique users
+        ).size;
+        newResults[row.Id] = userCount
+        console.log("newResults", newResults)
+        
         setQtyResults(newResults)
+      
+        }
+        
+
+      
       }
       catch (e) {
         console.log(e)
       }
 
 
-     
+
     }
     fetchResults()
 
 
 
-  }, [visibleRows, ResultInterview, accessToken])
-
-
+  }, [visibleRows, ResultInterview, accessToken, interviews])
 
 
 
@@ -597,9 +632,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 {
                   row.Invitations && row.Invitations.map((invitation: any) => {
                     const responses = invitation.Responses || [];
-                    console.log(`Invitation ${invitation.Id} has ${responses.length} responses`);
+             
                   })
                 }
+
                 return (
                   <TableRow
                     hover
@@ -638,9 +674,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                       {format(new Date(row.CreatedAt), "dd-MM-yyyy")}
                     </TableCell>
 
-                    <TableCell align="left" padding="none" scope="row" style={{ width: "20px" }}>
-                      {qtyResults[row.Id] !== undefined ? `${qtyResults[row.Id]}%` : 'no data'}
-                    </TableCell>
+                    {/* <TableCell align="left" padding="none" scope="row" style={{ width: "20px" }}>
+                     
+                      {qtyResults !== undefined ? `${qtyResults[row.Id]}/${row.Invitations.length} ` : 'no data'}
+                    </TableCell> */}
 
                     <TableCell align="left" style={{ width: "180px" }}
                       component="th"
@@ -689,7 +726,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           onRowsPerPageChange={handleChangeRowsPerPage}
         />
       </Paper>
-      
+
 
       <ConfirmationDialog
         open={openDialog}

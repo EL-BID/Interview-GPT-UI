@@ -120,7 +120,7 @@ function ResultInterview() {
                         const userCount = new Set(
                             onlyInterview.Sessions
                                 .filter((session:any) => session.SessionUser) // Ensure the session has a user
-                                .map((session:any) => session.SessionId) // Extract unique users
+                                .map((session:any) => session.SessionUser) // Extract unique users
                         ).size;
                         setResponsesUser(userCount)
 
