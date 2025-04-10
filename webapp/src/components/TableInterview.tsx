@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useContext, useEffect } from "react";
 import HeadTableComponent from "./HeadTableComponent";
 import {
   Box,
@@ -19,6 +19,8 @@ import {
   Typography,
   Modal,
   Button,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AssistantIcon from "@mui/icons-material/Assistant";
@@ -44,6 +46,8 @@ import LinearProgress, {
 import ConfirmationDialog from "./ConfirmationDialog";
 import Loading from "./Loading";
 import ResultInterview from "../pages/Resultinterview/Resultinterview";
+import { MessageStore } from "../context/messageContext";
+
 
 type Order = "asc" | "desc";
 
@@ -72,6 +76,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   console.log("accessToken", accessToken)
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+
+  
+  const { openMessage, setOpenMessage, showMessage, setShowMessage } = useContext(MessageStore);
+
 
   const { t } = useTranslation();
   interface EnhancedTableToolbarProps {
@@ -217,7 +225,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               Prompt: interview.Prompt,
               Model: interview.Model,
               Uuid: interview.Uuid,
-              Status: interview.Status, 
+              Status: interview.Status,
               //Email: invitation.Email,
               Question: question.QuestionText,
               Session: session.Id,
@@ -283,6 +291,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       (interview) => interview.Uuid === selectedUuid
     );
 
+
     if (!interview) {
       console.error("Interview not found");
       return;
@@ -290,117 +299,156 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     const { Uuid, Questions, Invitations } = interview;
 
     try {
-      if (Invitations && Invitations.length > 0) {
-        for (const invitation of Invitations || []) {
+      const interviewResponse = await callAPI({
+        accessToken,
+        method: "GET",
+        endpoint: `${endpoint}/interview?Admin=true&Uuid=${Uuid}`,
+      });
 
-          if (invitation.Responses && invitation.Responses.length > 0) {
-            for (const response of invitation.Responses || []) {
-              try {
-                const deleteResponse = await callAPI({
-                  accessToken,
-                  method: "DELETE",
-                  endpoint: `${endpoint}/public/response`,
-                  body: { Id: response.Id },
-                });
-
-                console.log("deleteResponse", deleteResponse);
-              } catch (error) {
-                console.error(
-                  `Failed to delete response with Id ${response.Id}:`,
-                  error
-                );
-              }
-            }
-          } else {
-            console.log("No responses to delete for this invitation");
-          }
-
-          if (invitation.Results && invitation.Results.length > 0) {
-            for (const result of invitation.Results || []) {
-              try {
-                const deleteresult = await callAPI({
-                  accessToken,
-                  method: "DELETE",
-                  endpoint: `${endpoint}/public/result`,
-                  body: {
-                    Id: result.Id,
-                    InvitationCode: invitation.InvitationCode,
-                  },
-                });
-                console.log("deleteresult", deleteresult);
-              } catch (error) {
-                console.error(
-                  `Failed to delete result with Id ${result.Id}:`,
-                  error
-                );
-              }
-            }
-          } else {
-            console.log("No results to delete for this invitation");
-          }
-
-          try {
-            const deleteinvitation = await callAPI({
-              accessToken,
-              method: "DELETE",
-              endpoint: `${endpoint}/invitation`,
-              body: { Id: invitation.Id },
-            });
-            console.log("deleteinvitation", deleteinvitation);
-          } catch (error) {
-            console.error(
-              `Failed to delete invitation with Id ${invitation.Id}:`,
-              error
-            );
-          }
+      if (interviewResponse) {
+        const deleteinter = {
+          Uuid: Uuid,
+          IsDeleted: true
         }
-      } else {
-        console.log("No invitations to delete");
-      }
+        try {
+          const interviewResponse = await callAPI({
+            accessToken,
+            method: "PUT",
+            endpoint: `${endpoint}/interview?Admin=true&Uuid=${Uuid}`,
+            body: deleteinter
+          });
+          setUpdateTable(true);
+          setOpenMessage(true)
+          setShowMessage({message:"Your interview was deleted successfully!", label:"success"});
 
-      if (Questions && Questions.length > 0) {
-        for (const question of Questions || []) {
-          try {
-            const deleteQuestion = await callAPI({
-              accessToken,
-              method: "DELETE",
-              endpoint: `${endpoint}/question`,
-              body: { Id: question.Id },
-            });
-            console.log("deleteQuestion", deleteQuestion);
-          } catch (error) {
-            console.error(
-              `Failed to delete question with Id ${question.Id}:`,
-              error
-            );
-          }
+          //     navigate("/my-dashboard");
+          console.log('interview has been deleted')
         }
-      } else {
-        console.log("No questions to delete");
+        catch (e) {
+          console.log(e)
+        }
+
+
       }
 
-      try {
-        const deleteInterview = await callAPI({
-          accessToken,
-          method: "DELETE",
-          endpoint: `${endpoint}/interview`,
-          body: { Uuid },
-        });
-        console.log("deleteInterview", deleteInterview);
-
-        console.log(
-          `Interview ${interview.Title} and all related data deleted successfully`
-        );
-
-        setUpdateTable(true);
-
-        navigate("/my-dashboard");
-      } catch (error) {
-        console.error(`Failed to delete interview with Uuid ${Uuid}:`, error);
-      }
-    } catch (error) {
-      console.error("Error deleting interview:", error);
     }
+    catch (e) {
+      console.log(e)
+    }
+
+
+    // try {
+    //   if (Invitations && Invitations.length > 0) {
+    //     for (const invitation of Invitations || []) {
+
+    //       if (invitation.Responses && invitation.Responses.length > 0) {
+    //         for (const response of invitation.Responses || []) {
+    //           try {
+    //             const deleteResponse = await callAPI({
+    //               accessToken,
+    //               method: "DELETE",
+    //               endpoint: `${endpoint}/public/response`,
+    //               body: { Id: response.Id },
+    //             });
+
+    //             console.log("deleteResponse", deleteResponse);
+    //           } catch (error) {
+    //             console.error(
+    //               `Failed to delete response with Id ${response.Id}:`,
+    //               error
+    //             );
+    //           }
+    //         }
+    //       } else {
+    //         console.log("No responses to delete for this invitation");
+    //       }
+
+    //       if (invitation.Results && invitation.Results.length > 0) {
+    //         for (const result of invitation.Results || []) {
+    //           try {
+    //             const deleteresult = await callAPI({
+    //               accessToken,
+    //               method: "DELETE",
+    //               endpoint: `${endpoint}/public/result`,
+    //               body: {
+    //                 Id: result.Id,
+    //                 InvitationCode: invitation.InvitationCode,
+    //               },
+    //             });
+    //             console.log("deleteresult", deleteresult);
+    //           } catch (error) {
+    //             console.error(
+    //               `Failed to delete result with Id ${result.Id}:`,
+    //               error
+    //             );
+    //           }
+    //         }
+    //       } else {
+    //         console.log("No results to delete for this invitation");
+    //       }
+
+    //       try {
+    //         const deleteinvitation = await callAPI({
+    //           accessToken,
+    //           method: "DELETE",
+    //           endpoint: `${endpoint}/invitation`,
+    //           body: { Id: invitation.Id },
+    //         });
+    //         console.log("deleteinvitation", deleteinvitation);
+    //       } catch (error) {
+    //         console.error(
+    //           `Failed to delete invitation with Id ${invitation.Id}:`,
+    //           error
+    //         );
+    //       }
+    //     }
+    //   } else {
+    //     console.log("No invitations to delete");
+    //   }
+
+    //   if (Questions && Questions.length > 0) {
+    //     for (const question of Questions || []) {
+    //       try {
+    //         const deleteQuestion = await callAPI({
+    //           accessToken,
+    //           method: "DELETE",
+    //           endpoint: `${endpoint}/question`,
+    //           body: { Id: question.Id },
+    //         });
+    //         console.log("deleteQuestion", deleteQuestion);
+    //       } catch (error) {
+    //         console.error(
+    //           `Failed to delete question with Id ${question.Id}:`,
+    //           error
+    //         );
+    //       }
+    //     }
+    //   } else {
+    //     console.log("No questions to delete");
+    //   }
+
+    //   try {
+    //     const deleteInterview = await callAPI({
+    //       accessToken,
+    //       method: "DELETE",
+    //       endpoint: `${endpoint}/interview`,
+    //       body: { Uuid },
+    //     });
+    //     console.log("deleteInterview", deleteInterview);
+
+    //     console.log(
+    //       `Interview ${interview.Title} and all related data deleted successfully`
+    //     );
+
+    //     setUpdateTable(true);
+
+    //     navigate("/my-dashboard");
+    //   } catch (error) {
+    //     console.error(`Failed to delete interview with Uuid ${Uuid}:`, error);
+    //   }
+    // } catch (error) {
+    //   console.error("Error deleting interview:", error);
+    // }
   };
 
   const handleRequestSort = (
@@ -543,6 +591,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const handleConfirmAction = async () => {
     setOpenDialog(false);
     setLoadertable(true);
+
     await deleteInterview();
     setLoadertable(false);
     console.log("Interview eliminated!");
@@ -560,7 +609,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       try {
         const newResults: { [key: string]: any } = {};
         for (const row of visibleRows) {
-         
+
 
           // if (response) {
 
@@ -575,18 +624,18 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           const onlyInterview = await callAPI(optionInterview);
           const userCount = new Set(
             onlyInterview.Sessions
-                .filter((session:any) => session.SessionUser) // Ensure the session has a user
-                .map((session:any) => session.SessionId) // Extract unique users
-        ).size;
-        newResults[row.Id] = userCount
-        console.log("newResults", newResults)
-        
-        setQtyResults(newResults)
-      
-        }
-        
+              .filter((session: any) => session.SessionUser) // Ensure the session has a user
+              .map((session: any) => session.SessionId) // Extract unique users
+          ).size;
+          newResults[row.Id] = userCount
+          console.log("newResults", newResults)
 
-      
+          setQtyResults(newResults)
+
+        }
+
+
+
       }
       catch (e) {
         console.log(e)
@@ -632,7 +681,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 {
                   row.Invitations && row.Invitations.map((invitation: any) => {
                     const responses = invitation.Responses || [];
-             
+
                   })
                 }
 
@@ -734,6 +783,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         onConfirm={handleConfirmAction}
         message={t("general.admin.deleteInterview")}
       />
+       
     </Box>
   );
 }

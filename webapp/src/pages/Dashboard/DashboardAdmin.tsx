@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import styles from "./DashboardAdmin.module.scss";
 import TableInterview from "../../components/TableInterview";
-import { Box, Button, Chip, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, Snackbar, Typography, SnackbarCloseReason } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
@@ -10,6 +10,7 @@ import Loading from "../../components/Loading";
 import DrawerWrapper from "../../components/DrawerWrapper/DrawerWrapper";
 import { getFirstName } from "../../utils/authUtils";
 import { useMsal } from "@azure/msal-react";
+import { MessageStore } from "../../context/messageContext";
 
 function DashboardAdmin() {
   const [interviews, setInterviews] = useState([]);
@@ -18,60 +19,63 @@ function DashboardAdmin() {
   const [updateTable, setUpdateTable] = useState(false);
   const [open, setOpen] = useState<boolean>(false);
   const [totalInterviews, setTotalInterviews] = useState<any>([]);
-  
+  // const [openAlertDelete, setOpenAlertDelete] = React.useState(false);
+
+
 
   const accessToken = useAuthToken();
   const { accounts } = useMsal();
   const firstName = getFirstName(accounts[0]);
-const endpoint="https://fa-np-tl-interviewai-staging.azurewebsites.net/api"
+  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api"
   const navigate = useNavigate();
   const { t } = useTranslation();
   useEffect(() => {
     const fetchInterviews = async () => {
-        try {
-            const totalInterviews: any[] = []; // Ensure it's an array
+      try {
+        const totalInterviews: any[] = []; // Ensure it's an array
 
-            const options = {
+        const options = {
+          accessToken,
+          endpoint: `${endpoint}/interviews?All=yes`,
+          method: "GET",
+        };
+
+        if (accessToken || updateTable) {
+          setLoading(true);
+          const response = await callAPI(options);
+          setInterviews(response)
+
+          if (response) {
+            const uuidInterviews = response.map((resp: any) => resp.Uuid);
+
+            // Use for...of to await each API call sequentially
+            for (const e of uuidInterviews) {
+              const options2 = {
                 accessToken,
-                endpoint: `${endpoint}/interviews?All=yes`,
                 method: "GET",
-            };
-
-            if (accessToken || updateTable) {
-                setLoading(true);
-                const response = await callAPI(options);
-                setInterviews(response)
-                
-                if (response) {
-                    const uuidInterviews = response.map((resp: any) => resp.Uuid);
-
-                    // Use for...of to await each API call sequentially
-                    for (const e of uuidInterviews) {
-                        const options2 = {
-                            accessToken,
-                            method: "GET",
-                            endpoint: `${endpoint}/interview?Admin=true&Uuid=${e}`,
-                        };
-                        const response2 = await callAPI(options2);
-                        totalInterviews.push(response2);
-                    }
-
-                    console.log("Total Interviews:", totalInterviews);
-                    setTotalInterviews(totalInterviews)
-                    //; // Store fetched interviews
-                    setLoading(false);
-                    setUpdateTable(false);
-                }
+                endpoint: `${endpoint}/interview?Admin=true&Uuid=${e}`,
+              };
+              const response2 = await callAPI(options2);
+              totalInterviews.push(response2);
             }
-        } catch (err) {
-            console.error("Error getting interviews:", err);
+
+            console.log("Total Interviews:", totalInterviews);
+            setTotalInterviews(totalInterviews)
+            //; // Store fetched interviews
+            setLoading(false);
             setUpdateTable(false);
+          }
         }
+      } catch (err) {
+        console.error("Error getting interviews:", err);
+        setUpdateTable(false);
+      }
     };
 
     fetchInterviews();
-}, [accessToken, updateTable]);
+  }, [accessToken, updateTable]);
 
+ 
   const createNewInterview = () => {
     navigate("/create-edit-interview");
   };
@@ -131,6 +135,22 @@ const endpoint="https://fa-np-tl-interviewai-staging.azurewebsites.net/api"
           ) : null}
         </div>
       </div>
+      {/* <Snackbar
+        open={openAlertDelete}
+        autoHideDuration={2000}
+        onClose={handleCloseAlertDelete}
+      >
+        <Alert
+          onClose={handleCloseAlertDelete}
+          severity="success"
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          Your interview was deleted successfully!
+        </Alert>
+      </Snackbar> */}
+      
+    
     </>
   );
 }
