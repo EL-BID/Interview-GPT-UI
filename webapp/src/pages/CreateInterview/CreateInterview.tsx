@@ -71,6 +71,8 @@ import messageImage from "../../assets/greeting.png";
 import Result from "../Result/Result";
 import MarkUnreadChatAltRoundedIcon from '@mui/icons-material/MarkUnreadChatAltRounded';
 import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
+import { options } from "marked";
+import { MessageStore } from "../../context/messageContext";
 
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
@@ -110,7 +112,8 @@ function CreateInterview() {
 
 
 
-
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState<string>("");
 
 
 
@@ -143,6 +146,9 @@ function CreateInterview() {
   const handleClose = () => {
     setAnchorEl(null);
   };
+
+  const { openMessage, setOpenMessage, showMessage, setShowMessage } = useContext(MessageStore);
+
 
   const handleChangeStatus = (event: SelectChangeEvent) => {
     console.log("value", event.target.value);
@@ -196,9 +202,13 @@ function CreateInterview() {
             setExistingQuestionIds(interview.Questions.map((question: IQuestion) => question.Id))
             setStatusInterview(interview.Status);
             setExistingQuestions(interview.Questions || []);
+            setTags(interview.Tags.map((tag:any)=>tag.Label) || [])
 
 
           }
+
+
+
         } catch (error) {
           console.error("Error fetching interviews:", error);
         }
@@ -357,19 +367,19 @@ function CreateInterview() {
 
               const link = `${window.location.origin}/${interviewUuid || newInterview.Uuid}`;
 
-              const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
+              //const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
 
 
-              window.location.href = mailtoLink;
+              //window.location.href = mailtoLink;
 
             } else {
 
               const link = `${window.location.origin}/${interviewUuid || newInterview.Uuid}?invitationCode=${invitationCode}`;
 
-              const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
+              //const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
 
 
-              window.location.href = mailtoLink;
+             //window.location.href = mailtoLink;
 
 
             }
@@ -455,7 +465,6 @@ function CreateInterview() {
 
   // save in database
   const saveInterviewAnswersFunction = async (interviewData: any) => {
-    console.log("interviewDatafucntion", interviewData)
     try {
       const options = {
         accessToken,
@@ -477,6 +486,29 @@ function CreateInterview() {
     }
   };
 
+  const saveTags = async(tagData:any)=>{
+    try{
+      const options ={
+        accessToken, 
+        endpoint:`${endpoint}/tags`,
+        method: "PUT",
+        body: tagData
+      }
+      console.log("optionsTAGdata", options)
+      if (accessToken) {
+      const response = await callAPI(options)
+      if(response){
+
+        console.log("resulttag", response)
+      }
+      }
+    }
+    catch(e){
+      console.error(e)
+
+    }
+  }
+
   const handleNext = () => {
     let newSkipped = skipped;
     if (isStepSkipped(activeStep)) {
@@ -489,6 +521,11 @@ function CreateInterview() {
 
   const saveAnswersByNext = async () => {
     if (activeStep === 0) {
+      const tagData = {
+        "InterviewId": parseInt(interviewId || "0"),
+        "Labels":  tags
+        }
+        saveTags(tagData);
       const interviewData: any = {
         Uuid: interviewUuid,
         Title: interviewName,
@@ -497,7 +534,11 @@ function CreateInterview() {
         Model: "gpt-4o",
         Status: "active",
       };
+
+      console.log("newInterview?.Uuiduuuuuuuuu", newInterview?.Uuid)
+      console.log("interviewIduuuuuu", interviewId)
       saveInterviewAnswersFunction(interviewData);
+     
 
     }
     if (activeStep === 1) {
@@ -508,9 +549,11 @@ function CreateInterview() {
         CompletedMessage: completedMessage ? completedMessage : "Thank you for taking the time to complete the interview! We appreciate your input and will review your responses carefully.",
         CompletedTitle: completedTitle ? completedTitle : "Thank You for Completing the Interview",
       };
-      console.log(interviewData);
+    
       saveInterviewAnswersFunction(interviewData);
       await saveAllQuestions()
+
+   
 
     }
 
@@ -525,6 +568,16 @@ function CreateInterview() {
         console.log('question and save', questions)
         saveInvitations();
         saveInterviewAnswersFunction(interviewData);
+        if(newInterview?.Uuid !== undefined){
+          setOpenMessage(true)
+          setShowMessage({message:"Your interview was created successfully!", label:"success"});
+        }
+        else{
+          setOpenMessage(true)
+          setShowMessage({message:"Your interview was updated successfully!", label:"success"});
+
+        }
+  
       } else {
         console.log('question and save and no id', questions)
 
@@ -729,6 +782,8 @@ function CreateInterview() {
       if (accessToken) {
         const response = await callAPI(options);
         console.log("responseremove", response)
+        setOpenMessage(true)
+        setShowMessage({message:"Your question was removed successfully!", label:"success"});
       }
     } catch (error) {
       console.error("Error saving interview:", error);
@@ -760,8 +815,6 @@ function CreateInterview() {
 
     setQuestions(reorderedWithOrder);
   };
-
-
 
 
 
@@ -825,6 +878,41 @@ function CreateInterview() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
+               <Typography variant="body2" component="div" sx={{marginTop:"12px", marginBottom:"10px", fontSize: "0.8rem", color: "#666666", fontfamily: "Roboto, sans-serif",fontWeight: '400', textOverflow: "ellipsis"}}>
+              {"Add tags"}
+                </Typography>
+               <Box className={styles.questionContainer} >
+                  <Autocomplete
+                    multiple
+                    //disableClearable={viewOnly}
+
+                    options={[]}
+                    fullWidth
+                    freeSolo
+                    limitTags={3}
+                    getOptionLabel={(option) => option}
+                    value={tags}
+                    onChange={(event: any, newValue: string[], reason) => {
+                      setTags(newValue);
+                    }}
+                    inputValue={tagInput}
+                    onInputChange={(event, newInputValue) => {
+                      setTagInput(newInputValue);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        setTags([...tags, tagInput]);
+                        setTagInput("");
+                      }
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        placeholder={t("# operation")} //!viewOnly ? t("general.admin.email") : ""}
+                      />
+                    )}
+                  />
+                </Box>
               <TextField
                 label="Prompt"
                 variant="standard"
@@ -834,6 +922,7 @@ function CreateInterview() {
                 className={styles.textField}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
+                sx={{marginTop:"24px"}}
               />
               <Button
                 onClick={handlePrompt}

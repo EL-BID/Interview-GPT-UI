@@ -28,8 +28,10 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const accessToken = useAuthToken();
-  const uuidMatch = location.pathname.match(/([a-f0-9\-]+)/);
-  const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
+  console.log('location', location)
+  const regex = /(?:\/public)?\/([a-f0-9-]{36})\/introduction/;
+  const uuidMatch = location.pathname.match(regex);
+  const uuid = uuidMatch && uuidMatch[1]
   const { t } = useTranslation();
   const goBack = () => {
     if (step === "instructions") {
@@ -38,6 +40,8 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
       navigate(-1);
     }
   };
+
+  const typeInterview = true
   const [step, setStep] = useState<"welcome" | "instructions">("welcome");
 
   const dispatch = useDispatch();
@@ -45,11 +49,18 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
   const { welcomeMessage, welcomeTitle } = useContext(QuestionStore);
 
   const startInterview = () => {
-    if (uuid !== null && invitationCode !== null) {
+    if (uuid !== null && invitationCode !== null && !typeInterview) {
       navigate(`/public/${uuid}/questions/1?invitationCode=${invitationCode}`);
       /* dispatch(fetchQuestions({ uuid, invitationCode })) */
-    } else if (uuid !== null && accessToken) {
+    } 
+    else if (uuid !== null && invitationCode !== null && typeInterview) {
+      navigate(`/public/${uuid}/questions/chatInterview?invitationCode=${invitationCode}`);
+    }
+    else if (uuid !== null && accessToken && !typeInterview) {
       navigate(`/${uuid}/questions/1`);
+    }
+    else if (uuid !== null && accessToken && typeInterview) {
+      navigate(`/${uuid}/questions/`);
     }
   };
 

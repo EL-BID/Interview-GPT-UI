@@ -18,11 +18,8 @@ import {
 } from "@mui/material";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
-
-
 import HeadphonesOutlinedIcon from "@mui/icons-material/HeadphonesOutlined";
 import { Pause, PlayArrow, DeleteOutlineOutlined } from "@mui/icons-material";
-
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import styles from "./Questionnaire.module.scss";
@@ -45,7 +42,8 @@ import { AppRoutesProps } from "../../routes/AppRoutes";
 import UpperBar from "../../components/UpperBar";
 import FeedbackSlider from "../../components/FeedbackSlider/FeedbackSlider";
 import { set } from "date-fns";
-import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
+import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
+import ChatInterview from "../ChatInterview_user/ChatInterview";
 
 const Questions: React.FC<AppRoutesProps> = ({
   darkMode,
@@ -71,6 +69,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   const [isDisabled, setIsDisabled] = useState(true);
   const [feedback, setFeedback] = useState<string>("");
   const [showFeedback, setShowFeedback] = useState<boolean>(false);
+  const [typeInterview, setTypeInterview] = useState<boolean>(true);
 
   const [wasQuestionAnswered, setwasQuestionAnswered] =
     useState<boolean>(false);
@@ -124,7 +123,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   useEffect(() => {
     if (!listening && transcript !== "") {
       const newText = transcript.trim();
-      setAnswer(prevAnswer => {
+      setAnswer((prevAnswer) => {
         if (prevAnswer.trim().endsWith(newText)) {
           return prevAnswer;
         }
@@ -244,7 +243,7 @@ const Questions: React.FC<AppRoutesProps> = ({
       resetTranscript();
       SpeechRecognition.startListening({
         language: "es-CO",
-        continuous: true
+        continuous: true,
       });
     } else {
       SpeechRecognition.stopListening();
@@ -267,7 +266,7 @@ const Questions: React.FC<AppRoutesProps> = ({
           style={isSmall ? { justifyContent: "space-between" } : {}}
         >
           <div
-            style={{ marginBottom: "40px", marginTop: "20px", width: "100%" }}
+            style={{ marginBottom: "10px", marginTop: "20px", width: "100%" }}
           >
             <LinearProgress
               variant="determinate"
@@ -290,128 +289,141 @@ const Questions: React.FC<AppRoutesProps> = ({
               <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
             </Button>
 
-            <Typography variant="h6" sx={{ fontWeight: "bold" }}>
+           
+           
+            {typeInterview ? (
+             <ChatInterview></ChatInterview>
+            ) : (
+              <>
+               <Typography variant="h6" sx={{ fontWeight: "bold" }}>
               {t("general.question")} {currentQuestionIndex + 1}
             </Typography>
-            <p style={{ margin: 0 }}>
+                <h2>
+                  {currentQuestion?.QuestionText}{" "}
+                  <p style={{ margin: 0 }}>
               {currentQuestionIndex + 1}
               {t("general.progress")}
               {questions.length}
             </p>
-
-            <h2>
-              {currentQuestion?.QuestionText}{" "}
-              <IconButton
-                onClick={() => handleSpeak(currentQuestion?.QuestionText || "")}
-              >
-                <HeadphonesOutlinedIcon />{" "}
-              </IconButton>
-            </h2>
-          {/* <p>{t("general.useMic")}</p> */}
-            <Box
-              display={"flex"}
-              //justifyContent={"space-between"}
-              margin={"0 auto"}
-              maxWidth={"400px"}
-              width={"80%"}
-            >
-              <Button
-                variant="text"
-                sx={{ width: "70%", borderRadius: "20px" }}
-                className={
-                  listening
-                    ? styles.button_stoprecording
-                    : styles.button_recording
-                }
-                onClick={handleRecording}
-                startIcon={
-                  listening ? (
-                    <Pause className={styles.icon_button} />
-                  ) : (
-                    <PlayArrow className={styles.icon_button} />
-                  )
-                }
-              >
-                {listening ? t("general.recording") : t("general.capture")}
-              </Button>
-              <IconButton onClick={handleClear}>
-                <DeleteOutlineOutlined />
-              </IconButton>
-            </Box>
-            <br></br>
-            <TextField
-              value={answer}
-              onChange={handleAnswerChange}
-              variant="outlined"
-              multiline
-              minRows={5}
-              maxRows={12}
-              inputProps={{ cols: 40 }}
-              fullWidth
-              inputRef={answerTextarea}
-              sx={{ 
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '10px'
-                }
-              }}
-            />
-            
-            <Box 
-              sx={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: 1,
-                mt: 1,
-                ml: 1
-              }}
-            >
-              <Button
-                size="small"
-                variant="contained"
-                onClick={handleGenerateFeedback}
-                disabled={isLoadingFeedback || answer.trim().length === 0 || !hasTextChanged}
-                sx={{ 
-                  minWidth: 'unset',
-                  width: '36px',
-                  height: '36px',
-                  padding: '0 !important',
-                  borderRadius: '6px',
-                  backgroundColor: '#2196f3',
-                  '&:hover': {
-                    backgroundColor: '#1976d2'
-                  },
-                  '&.Mui-disabled': {
-                    backgroundColor: '#90caf9',
-                    opacity: 0.3
-                  },
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  lineHeight: 1,
-                  '& .MuiButton-startIcon': {
-                    margin: 0
-                  }
-                }}
-              >
-                {isLoadingFeedback ? (
-                  <CircularProgress size={22} sx={{ color: 'white' }} />
-                ) : (
-                  <RateReviewOutlinedIcon sx={{ 
-                    fontSize: 22, 
-                    color: 'white',
-                    margin: 0,
-                    padding: 0
-                  }} />
-                )}
-              </Button>
-              <Typography 
-                variant="caption" 
-                color="text.secondary"
-                sx={{ fontSize: '0.75rem' }}
-              >
-                {t("general.getFeedback")}
-              </Typography>
-            </Box>
+                  <IconButton
+                    onClick={() =>
+                      handleSpeak(currentQuestion?.QuestionText || "")
+                    }
+                  >
+                    <HeadphonesOutlinedIcon />{" "}
+                  </IconButton>
+                </h2>
+                <Box
+                  display={"flex"}
+                  //justifyContent={"space-between"}
+                  margin={"0 auto"}
+                  maxWidth={"400px"}
+                  width={"80%"}
+                >
+                  <Button
+                    variant="text"
+                    sx={{ width: "70%", borderRadius: "20px" }}
+                    className={
+                      listening
+                        ? styles.button_stoprecording
+                        : styles.button_recording
+                    }
+                    onClick={handleRecording}
+                    startIcon={
+                      listening ? (
+                        <Pause className={styles.icon_button} />
+                      ) : (
+                        <PlayArrow className={styles.icon_button} />
+                      )
+                    }
+                  >
+                    {listening ? t("general.recording") : t("general.capture")}
+                  </Button>
+                  <IconButton onClick={handleClear}>
+                    <DeleteOutlineOutlined />
+                  </IconButton>
+                </Box>
+                <br></br>
+                <TextField
+                  value={answer}
+                  onChange={handleAnswerChange}
+                  variant="outlined"
+                  multiline
+                  minRows={5}
+                  maxRows={12}
+                  inputProps={{ cols: 40 }}
+                  fullWidth
+                  inputRef={answerTextarea}
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      borderRadius: "10px",
+                    },
+                  }}
+                />
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    mt: 1,
+                    ml: 1,
+                  }}
+                >
+                  <Button
+                    size="small"
+                    variant="contained"
+                    onClick={handleGenerateFeedback}
+                    disabled={
+                      isLoadingFeedback ||
+                      answer.trim().length === 0 ||
+                      !hasTextChanged
+                    }
+                    sx={{
+                      minWidth: "unset",
+                      width: "36px",
+                      height: "36px",
+                      padding: "0 !important",
+                      borderRadius: "6px",
+                      backgroundColor: "#2196f3",
+                      "&:hover": {
+                        backgroundColor: "#1976d2",
+                      },
+                      "&.Mui-disabled": {
+                        backgroundColor: "#90caf9",
+                        opacity: 0.3,
+                      },
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      lineHeight: 1,
+                      "& .MuiButton-startIcon": {
+                        margin: 0,
+                      },
+                    }}
+                  >
+                    {isLoadingFeedback ? (
+                      <CircularProgress size={22} sx={{ color: "white" }} />
+                    ) : (
+                      <RateReviewOutlinedIcon
+                        sx={{
+                          fontSize: 22,
+                          color: "white",
+                          margin: 0,
+                          padding: 0,
+                        }}
+                      />
+                    )}
+                  </Button>
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ fontSize: "0.75rem" }}
+                  >
+                    {t("general.getFeedback")}
+                  </Typography>
+                </Box>
+              </>
+            )}
           </div>
 
           <Button

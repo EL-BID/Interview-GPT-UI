@@ -22,6 +22,7 @@ import DrawerWrapper from "../components/DrawerWrapper/DrawerWrapper";
 import { useMsal } from "@azure/msal-react";
 import LoginMenu from "../pages/Login/LoginMenu";
 import ResultInterview from "../pages/Resultinterview/Resultinterview";
+import MessageContext from "../context/messageContext";
 
 export interface AppRoutesProps {
   hideQuestions: boolean;
@@ -49,6 +50,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
     <Router>
       <QuestionContext>
         <ResponseContext>
+          <MessageContext>
           <Routes>
             <React.Fragment></React.Fragment>
             {/*  <Route path="" element={<NoPage />} /> */}
@@ -140,6 +142,16 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                       }
                     />
                     <Route
+                      path="questions/chatInterview"
+                      element={
+                        <Questions
+                          hideQuestions={hideQuestions}
+                          darkMode={darkMode}
+                          setDarkMode={setDarkMode}
+                        />
+                      }
+                    />
+                    <Route
                       path="result"
                       element={
                         <Result
@@ -169,6 +181,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
           </Routes>
           {/* <BottomBar /> */}
           {/*shouldHideBottomBar ? <BottomBar /> : null*/}
+          </MessageContext>
         </ResponseContext>
       </QuestionContext>
     </Router>
