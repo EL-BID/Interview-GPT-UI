@@ -69,7 +69,6 @@ const Questions: React.FC<AppRoutesProps> = ({
   const [isDisabled, setIsDisabled] = useState(true);
   const [feedback, setFeedback] = useState<string>("");
   const [showFeedback, setShowFeedback] = useState<boolean>(false);
-  const [typeInterview, setTypeInterview] = useState<boolean>(true);
 
   const [wasQuestionAnswered, setwasQuestionAnswered] =
     useState<boolean>(false);
@@ -77,6 +76,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   const accessToken = useAuthToken();
 
   const {
+    interview,
     currentQuestion,
     currentQuestionIndex,
     sessionId,
@@ -291,7 +291,7 @@ const Questions: React.FC<AppRoutesProps> = ({
 
            
            
-            {typeInterview ? (
+            {interview?.ChatMode ? (
              <ChatInterview></ChatInterview>
             ) : (
               <>

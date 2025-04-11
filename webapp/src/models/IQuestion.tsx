@@ -20,6 +20,7 @@ export interface IInterview {
   Invites?: null;
   edit?: null;
   delete: null;
+  ChatMode: boolean
 }
 
 export interface IResponse {

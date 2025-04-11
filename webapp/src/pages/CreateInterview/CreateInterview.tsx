@@ -41,6 +41,9 @@ import {
   Alert,
   SnackbarCloseReason,
   CircularProgress,
+  FormLabel,
+  RadioGroup,
+  Radio,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { IQuestion } from "../../models/IQuestion";
@@ -51,7 +54,10 @@ import SaveIcon from "@mui/icons-material/Save";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { callAPI, generateInterviewGPT } from "../../services/interview.service";
+import {
+  callAPI,
+  generateInterviewGPT,
+} from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -63,14 +69,14 @@ import ConfirmationDialog from "../../components/ConfirmationDialog";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { QuestionStore } from "../../context/questionContext";
-import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
-import Menu from '@mui/material/Menu';
+import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
+import Menu from "@mui/material/Menu";
 import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
 import questionImage from "../../assets/quest.png";
 import messageImage from "../../assets/greeting.png";
 import Result from "../Result/Result";
-import MarkUnreadChatAltRoundedIcon from '@mui/icons-material/MarkUnreadChatAltRounded';
-import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded';
+import MarkUnreadChatAltRoundedIcon from "@mui/icons-material/MarkUnreadChatAltRounded";
+import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import { options } from "marked";
 import { MessageStore } from "../../context/messageContext";
 
@@ -101,25 +107,18 @@ function CreateInterview() {
   const [welcomeMessage, setWelcomeMessage] = useState("");
   const [completedTitle, setCompletedTitle] = useState("");
   const [completedMessage, setCompletedMessage] = useState("");
-  const [openDialogConfirmation, setOpenDialogConfirmation] = React.useState(false)
+  const [openDialogConfirmation, setOpenDialogConfirmation] =
+    React.useState(false);
   const [selectedCardRemove, setSelectedCardRemove] = React.useState(0);
   const [newInterview, setNewInterview] = useState<any>();
   const [existingQuestionIds, setExistingQuestionIds] = useState<number[]>([]);
-  const [response, setResponse] = useState<string>('');
+  const [response, setResponse] = useState<string>("");
   const [loader, setLoader] = useState<boolean>(false);
-  const [error, setError] = useState<string>('');
-  
-
-
+  const [error, setError] = useState<string>("");
+  const [value, setValue] = React.useState("chat");
 
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState<string>("");
-
-
-
-
-
-
 
   const [question, setQuestion] = useState<string>("");
 
@@ -139,6 +138,7 @@ function CreateInterview() {
   const [refinedPrompt, setRefinedPrompt] = useState<string>("");
   const [isRefining, setIsRefining] = useState<boolean>(false);
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [chatMode, setChatMode] = useState(false);
   const openMenu = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -147,8 +147,8 @@ function CreateInterview() {
     setAnchorEl(null);
   };
 
-  const { openMessage, setOpenMessage, showMessage, setShowMessage } = useContext(MessageStore);
-
+  const { openMessage, setOpenMessage, showMessage, setShowMessage } =
+    useContext(MessageStore);
 
   const handleChangeStatus = (event: SelectChangeEvent) => {
     console.log("value", event.target.value);
@@ -179,7 +179,6 @@ function CreateInterview() {
             endpoint: `${endpoint}/interviews?All=yes`,
           };
           const response = await callAPI(options);
-        
 
           const interview = response.find(
             (item: any) => item.Id.toString() === interviewId
@@ -199,16 +198,14 @@ function CreateInterview() {
             setEmails(interview.Invitations.map((invite: any) => invite.Email));
             setInterviewUuid(interview.Uuid);
             setExistingInvitations(interview.Invitations || []);
-            setExistingQuestionIds(interview.Questions.map((question: IQuestion) => question.Id))
+            setExistingQuestionIds(
+              interview.Questions.map((question: IQuestion) => question.Id)
+            );
             setStatusInterview(interview.Status);
             setExistingQuestions(interview.Questions || []);
-            setTags(interview.Tags.map((tag:any)=>tag.Label) || [])
-
-
+            setTags(interview.Tags.map((tag: any) => tag.Label) || []);
+            setChatMode(interview.ChatMode || false);
           }
-
-
-
         } catch (error) {
           console.error("Error fetching interviews:", error);
         }
@@ -217,9 +214,6 @@ function CreateInterview() {
 
     fetchInterviews();
   }, [interviewId, accessToken, endpoint]);
-
-
-
 
   const saveNewQuestion = () => {
     if (newQuestionText.trim()) {
@@ -248,10 +242,10 @@ function CreateInterview() {
       prevQuestions.map((question) =>
         question.Id === questionId
           ? {
-            ...question,
-            QuestionText: editedQuestionText,
-            IsRequired: isMandatory,
-          }
+              ...question,
+              QuestionText: editedQuestionText,
+              IsRequired: isMandatory,
+            }
           : question
       )
     );
@@ -286,13 +280,16 @@ function CreateInterview() {
 
         if (interviewId || newInterview?.Id) {
           const questionData: any = {
-            InterviewId: interviewId && parseInt(interviewId) || newInterview?.Id,
+            InterviewId:
+              (interviewId && parseInt(interviewId)) || newInterview?.Id,
             QuestionText: question.QuestionText,
             QuestionOrder: question.QuestionOrder,
             IsRequired: question.IsRequired,
           };
 
-          const isExistingQuestion = existingQuestions.some(q => q.Id === question.Id);
+          const isExistingQuestion = existingQuestions.some(
+            (q) => q.Id === question.Id
+          );
           if (isExistingQuestion) {
             questionData.Id = question.Id;
           }
@@ -311,14 +308,13 @@ function CreateInterview() {
             // Assuming the response contains the saved question's ID
             if (response && response.Id) {
               // Mark this question as saved
-              setExistingQuestionIds(prevIds => [...prevIds, response.Id]);
+              setExistingQuestionIds((prevIds) => [...prevIds, response.Id]);
             }
           } catch (error) {
             console.error("Error saving question:", error);
           }
         }
       }
-
     } catch (error) {
       console.error("Error in saveAllQuestions:", error);
     }
@@ -326,7 +322,7 @@ function CreateInterview() {
 
   const saveInvitations = async () => {
     //if (viewOnly) return;
-    console.log("emails", emails)
+    console.log("emails", emails);
     try {
       const emailList = Array.from(
         new Set(
@@ -342,10 +338,9 @@ function CreateInterview() {
       const existingEmails = existingInvitations.map(
         (invite: any) => invite.Email
       );
-      console.log("emailList", emailList)
+      console.log("emailList", emailList);
       for (const email of emailList) {
         if (!existingEmails.includes(email)) {
-
           if (interviewId) {
             const invitationData = {
               InvitationStatus: "pending",
@@ -360,35 +355,31 @@ function CreateInterview() {
             };
 
             const response = await callAPI(options);
-            console.log('invitationssss', response)
+            console.log("invitationssss", response);
             const invitationCode = response.InvitationCode;
 
             if (requireAuth) {
-
-              const link = `${window.location.origin}/${interviewUuid || newInterview.Uuid}`;
+              const link = `${window.location.origin}/${
+                interviewUuid || newInterview.Uuid
+              }`;
 
               //const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
-
 
               //window.location.href = mailtoLink;
-
             } else {
-
-              const link = `${window.location.origin}/${interviewUuid || newInterview.Uuid}?invitationCode=${invitationCode}`;
+              const link = `${window.location.origin}/${
+                interviewUuid || newInterview.Uuid
+              }?invitationCode=${invitationCode}`;
 
               //const mailtoLink = `mailto:${email}?subject=Invitation%20to%20participate%20in%20a%20new%20Interview&body=Hi,%0A%0AYou%20have%20been%20invited%20to%20participate%20in%20an%20interview.%0A%0APlease%20use%20the%20following%20link%20to%20start:%0A%0A${link}%0A%0AThank%20you,%0AInterviewGPT%20Team`;
 
-
-             //window.location.href = mailtoLink;
-
-
+              //window.location.href = mailtoLink;
             }
-          }
-          else {
+          } else {
             const invitationData = {
               InvitationStatus: "pending",
               Email: email,
-              InterviewId: newInterview.Id
+              InterviewId: newInterview.Id,
             };
             const options = {
               accessToken,
@@ -398,12 +389,8 @@ function CreateInterview() {
             };
 
             const response = await callAPI(options);
-            console.log(response, response)
+            console.log(response, response);
           }
-
-
-
-
         }
       }
 
@@ -455,7 +442,7 @@ function CreateInterview() {
         /*  await saveAllQuestions(interviewId); */
 
         await saveInvitations();
-        console.log("questions22", questions)
+        console.log("questions22", questions);
         navigate("/my-dashboard");
       }
     } catch (error) {
@@ -476,8 +463,8 @@ function CreateInterview() {
       if (accessToken) {
         const response = await callAPI(options);
         if (response) {
-          setNewInterview(response)
-          console.log("responsenewinterve", response)
+          setNewInterview(response);
+          console.log("responsenewinterve", response);
         }
         handleNext();
       }
@@ -486,28 +473,25 @@ function CreateInterview() {
     }
   };
 
-  const saveTags = async(tagData:any)=>{
-    try{
-      const options ={
-        accessToken, 
-        endpoint:`${endpoint}/tags`,
+  const saveTags = async (tagData: any) => {
+    try {
+      const options = {
+        accessToken,
+        endpoint: `${endpoint}/tags`,
         method: "PUT",
-        body: tagData
-      }
-      console.log("optionsTAGdata", options)
+        body: tagData,
+      };
+      console.log("optionsTAGdata", options);
       if (accessToken) {
-      const response = await callAPI(options)
-      if(response){
-
-        console.log("resulttag", response)
+        const response = await callAPI(options);
+        if (response) {
+          console.log("resulttag", response);
+        }
       }
-      }
+    } catch (e) {
+      console.error(e);
     }
-    catch(e){
-      console.error(e)
-
-    }
-  }
+  };
 
   const handleNext = () => {
     let newSkipped = skipped;
@@ -522,10 +506,10 @@ function CreateInterview() {
   const saveAnswersByNext = async () => {
     if (activeStep === 0) {
       const tagData = {
-        "InterviewId": parseInt(interviewId || "0"),
-        "Labels":  tags
-        }
-        saveTags(tagData);
+        InterviewId: parseInt(interviewId || "0"),
+        Labels: tags,
+      };
+      saveTags(tagData);
       const interviewData: any = {
         Uuid: interviewUuid,
         Title: interviewName,
@@ -535,51 +519,56 @@ function CreateInterview() {
         Status: "active",
       };
 
-      console.log("newInterview?.Uuiduuuuuuuuu", newInterview?.Uuid)
-      console.log("interviewIduuuuuu", interviewId)
+      console.log("newInterview?.Uuiduuuuuuuuu", newInterview?.Uuid);
+      console.log("interviewIduuuuuu", interviewId);
       saveInterviewAnswersFunction(interviewData);
-     
-
     }
     if (activeStep === 1) {
       const interviewData: any = {
         Uuid: interviewUuid || newInterview?.Uuid,
         WelcomeMessage: welcomeMessage,
         WelcomeTitle: welcomeTitle,
-        CompletedMessage: completedMessage ? completedMessage : "Thank you for taking the time to complete the interview! We appreciate your input and will review your responses carefully.",
-        CompletedTitle: completedTitle ? completedTitle : "Thank You for Completing the Interview",
+        CompletedMessage: completedMessage
+          ? completedMessage
+          : "Thank you for taking the time to complete the interview! We appreciate your input and will review your responses carefully.",
+        CompletedTitle: completedTitle
+          ? completedTitle
+          : "Thank You for Completing the Interview",
       };
-    
+
       saveInterviewAnswersFunction(interviewData);
-      await saveAllQuestions()
-
-   
-
+      await saveAllQuestions();
     }
 
     if (activeStep === steps.length - 1) {
-      if (interviewId !== null && interviewUuid || newInterview.Id !== null && newInterview?.Uuid) {
-
+      if (
+        (interviewId !== null && interviewUuid) ||
+        (newInterview.Id !== null && newInterview?.Uuid)
+      ) {
         const interviewData: any = {
           Uuid: interviewUuid || newInterview?.Uuid,
           status: statusInterview,
-          AuthOnly: requireAuth
+          AuthOnly: requireAuth,
+          ChatMode: chatMode
         };
-        console.log('question and save', questions)
+        console.log("question and save", questions);
         saveInvitations();
         saveInterviewAnswersFunction(interviewData);
-        if(newInterview?.Uuid !== undefined){
-          setOpenMessage(true)
-          setShowMessage({message:"Your interview was created successfully!", label:"success"});
+        if (newInterview?.Uuid !== undefined) {
+          setOpenMessage(true);
+          setShowMessage({
+            message: "Your interview was created successfully!",
+            label: "success",
+          });
+        } else {
+          setOpenMessage(true);
+          setShowMessage({
+            message: "Your interview was updated successfully!",
+            label: "success",
+          });
         }
-        else{
-          setOpenMessage(true)
-          setShowMessage({message:"Your interview was updated successfully!", label:"success"});
-
-        }
-  
       } else {
-        console.log('question and save and no id', questions)
+        console.log("question and save and no id", questions);
 
         const interviewData: any = {
           Title: interviewName,
@@ -592,21 +581,20 @@ function CreateInterview() {
           CompletedMessage: completedMessage,
           CompletedTitle: completedTitle,
           status: statusInterview,
-          AuthOnly: requireAuth
+          AuthOnly: requireAuth,
         };
 
-        saveInvitations()
+        saveInvitations();
         saveInterviewAnswersFunction(interviewData);
       }
 
-      navigate("/my-dashboard")
+      navigate("/my-dashboard");
       //setActiveStep(0);
       //setOpenAlert(true);
       //setTimeout(() => {
       //  navigate("/my-dashboard");
       //}, 4000);
     }
-
   };
 
   const handleEditQuestion = (questionId: any) => {
@@ -626,9 +614,7 @@ function CreateInterview() {
     }
   };
 
-
   const handleChangeSwitch = () => {
-
     setCheckedCcustom(!checkedCcustom);
   };
 
@@ -733,18 +719,17 @@ function CreateInterview() {
   };
 
   const addQuestion = () => {
-
     setSelectedCard(
       questions.reduce((max, item) => (item.Id > max ? item.Id : max), 0) + 1
     );
-    console.log("se gusarda luego de crear la pegunta?,", questions)
+    console.log("se gusarda luego de crear la pegunta?,", questions);
     setQuestions(questions);
   };
 
   const handleRefineAgain = async () => {
     setIsRefining(true);
     setRefinedPrompt(""); // Limpiamos el prompt refinado anterior
-    
+
     const refinementPrompt = `Refina y mejora el siguiente prompt para que sea más claro y conciso, manteniendo la esencia y el objetivo del mismo: "${prompt}"`;
 
     try {
@@ -761,15 +746,14 @@ function CreateInterview() {
     }
   };
 
-
-
   const handleRemoveQuestion = async () => {
-
-    setQuestions(questions.filter((question) => question.Id !== selectedCardRemove));
+    setQuestions(
+      questions.filter((question) => question.Id !== selectedCardRemove)
+    );
 
     const questionData = {
-      "Id": selectedCardRemove
-    }
+      Id: selectedCardRemove,
+    };
 
     try {
       const options = {
@@ -781,24 +765,22 @@ function CreateInterview() {
 
       if (accessToken) {
         const response = await callAPI(options);
-        console.log("responseremove", response)
-        setOpenMessage(true)
-        setShowMessage({message:"Your question was removed successfully!", label:"success"});
+        console.log("responseremove", response);
+        setOpenMessage(true);
+        setShowMessage({
+          message: "Your question was removed successfully!",
+          label: "success",
+        });
       }
     } catch (error) {
       console.error("Error saving interview:", error);
     }
-    setOpenDialogConfirmation(false)
-
-
-  }
+    setOpenDialogConfirmation(false);
+  };
 
   const handleCloseDialogConfirmation = () => {
-    setOpenDialogConfirmation(false)
-  }
-
-
-
+    setOpenDialogConfirmation(false);
+  };
 
   const handleDragEnd = (result: any) => {
     if (!result.destination) return; // No cambio de posición
@@ -816,16 +798,36 @@ function CreateInterview() {
     setQuestions(reorderedWithOrder);
   };
 
-
-
-
-
+  const handleChangeChatMode = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setValue((event.target as HTMLInputElement).value);
+    setChatMode((event.target as HTMLInputElement).value === 'chat'?true:false)
+  };
 
   return (
     <>
       <DrawerWrapper open={open} setOpen={setOpen} />
       <div style={{ width: open ? "80%" : "95%" }} className={styles.container}>
-        <Stepper activeStep={activeStep} style={{ width: "80%" }}>
+        <Stepper
+          activeStep={activeStep}
+          style={{ width: "80%" }}
+          sx={{
+            "& .MuiStepIcon-root": {
+              color: "#ccc", // default color for inactive steps
+            },
+            "& .MuiStepIcon-root.Mui-completed": {
+              color: "#28496b", // completed steps
+            },
+            '& .MuiStepIcon-root.Mui-active': {
+              color: '#fff', // number color
+              backgroundColor: '#28496b', // background circle color
+              borderRadius: '50%',
+              padding: '1px',
+            },
+            "& .MuiStepConnector-line": {
+              borderColor: "#28496b", // connector line
+            },
+          }}
+        >
           {steps.map((label, index) => {
             const stepProps: { completed?: boolean } = {};
             const labelProps: {
@@ -878,41 +880,53 @@ function CreateInterview() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
-               <Typography variant="body2" component="div" sx={{marginTop:"12px", marginBottom:"10px", fontSize: "0.8rem", color: "#666666", fontfamily: "Roboto, sans-serif",fontWeight: '400', textOverflow: "ellipsis"}}>
-              {"Add tags"}
-                </Typography>
-               <Box className={styles.questionContainer} >
-                  <Autocomplete
-                    multiple
-                    //disableClearable={viewOnly}
+              <Typography
+                variant="body2"
+                component="div"
+                sx={{
+                  marginTop: "12px",
+                  marginBottom: "10px",
+                  fontSize: "0.8rem",
+                  color: "#666666",
+                  fontfamily: "Roboto, sans-serif",
+                  fontWeight: "400",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {"Add tags"}
+              </Typography>
+              <Box className={styles.questionContainer}>
+                <Autocomplete
+                  multiple
+                  //disableClearable={viewOnly}
 
-                    options={[]}
-                    fullWidth
-                    freeSolo
-                    limitTags={3}
-                    getOptionLabel={(option) => option}
-                    value={tags}
-                    onChange={(event: any, newValue: string[], reason) => {
-                      setTags(newValue);
-                    }}
-                    inputValue={tagInput}
-                    onInputChange={(event, newInputValue) => {
-                      setTagInput(newInputValue);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        setTags([...tags, tagInput]);
-                        setTagInput("");
-                      }
-                    }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        placeholder={t("# operation")} //!viewOnly ? t("general.admin.email") : ""}
-                      />
-                    )}
-                  />
-                </Box>
+                  options={[]}
+                  fullWidth
+                  freeSolo
+                  limitTags={3}
+                  getOptionLabel={(option) => option}
+                  value={tags}
+                  onChange={(event: any, newValue: string[], reason) => {
+                    setTags(newValue);
+                  }}
+                  inputValue={tagInput}
+                  onInputChange={(event, newInputValue) => {
+                    setTagInput(newInputValue);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      setTags([...tags, tagInput]);
+                      setTagInput("");
+                    }
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder={t("# operation")} //!viewOnly ? t("general.admin.email") : ""}
+                    />
+                  )}
+                />
+              </Box>
               <TextField
                 label="Prompt"
                 variant="standard"
@@ -922,7 +936,7 @@ function CreateInterview() {
                 className={styles.textField}
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
-                sx={{marginTop:"24px"}}
+                sx={{ marginTop: "24px" }}
               />
               <Button
                 onClick={handlePrompt}
@@ -997,7 +1011,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                        <MarkUnreadChatAltRoundedIcon/>
+                        <MarkUnreadChatAltRoundedIcon />
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Hello"}
@@ -1017,11 +1031,18 @@ function CreateInterview() {
                       <Box
                         {...provided.droppableProps}
                         ref={provided.innerRef}
-                        sx={{ width: "100%", margin: "auto", position: "relative" }}
+                        sx={{
+                          width: "100%",
+                          margin: "auto",
+                          position: "relative",
+                        }}
                       >
-
                         {questions.map((question, index) => (
-                          <Draggable key={question.Id} draggableId={question.Id.toString()} index={index}>
+                          <Draggable
+                            key={question.Id}
+                            draggableId={question.Id.toString()}
+                            index={index}
+                          >
                             {(provided: any, snapshot: any) => (
                               <Card
                                 ref={provided.innerRef}
@@ -1046,19 +1067,31 @@ function CreateInterview() {
                                   marginBottom: 2,
                                   padding: 1,
                                   boxShadow: snapshot.isDragging ? 6 : 2,
-                                  backgroundColor: snapshot.isDragging ? "#f0f0f0" : "white",
+                                  backgroundColor: snapshot.isDragging
+                                    ? "#f0f0f0"
+                                    : "white",
                                   transition: "background-color 0.2s",
                                   cursor: "grab",
-                                }}>
-
-                                <Box sx={{ position: 'absolute', top: 8, right: 8, zIndex: 10 }}>
+                                }}
+                              >
+                                <Box
+                                  sx={{
+                                    position: "absolute",
+                                    top: 8,
+                                    right: 8,
+                                    zIndex: 10,
+                                  }}
+                                >
                                   <IconButton
                                     onClick={(event) => {
                                       event.stopPropagation();
                                       setAnchorEl(event.currentTarget);
                                       setSelectedCardRemove(question.Id);
                                     }}
-                                    sx={{ zIndex: 10000, backgroundColor: "transparent" }}
+                                    sx={{
+                                      zIndex: 10000,
+                                      backgroundColor: "transparent",
+                                    }}
                                     size="small"
                                     color="inherit"
                                   >
@@ -1070,20 +1103,21 @@ function CreateInterview() {
                                     open={openMenu}
                                     onClose={handleClose}
                                     MenuListProps={{
-                                      'aria-labelledby': 'basic-button',
-
+                                      "aria-labelledby": "basic-button",
                                     }}
-
                                   >
-                                    <MenuItem onClick={() => {
-                                      setOpenDialogConfirmation(true);
-                                      setAnchorEl(null);
-
-                                    }}>
-                                      <DeleteIcon fontSize="small" sx={{ mr: 1 }} />
+                                    <MenuItem
+                                      onClick={() => {
+                                        setOpenDialogConfirmation(true);
+                                        setAnchorEl(null);
+                                      }}
+                                    >
+                                      <DeleteIcon
+                                        fontSize="small"
+                                        sx={{ mr: 1 }}
+                                      />
                                       Remove
                                     </MenuItem>
-
                                   </Menu>
                                 </Box>
 
@@ -1103,36 +1137,36 @@ function CreateInterview() {
                                       display: "flex",
                                       alignContent: "center",
                                       alignItems: "center",
-                                      marginRight: "10px"
+                                      marginRight: "10px",
                                     }}
                                   >
-                                    < ArticleRoundedIcon/>
+                                    <ArticleRoundedIcon />
                                     <div style={{ marginLeft: "6px" }}>
-                                      <Typography variant="body2" component="div">
+                                      <Typography
+                                        variant="body2"
+                                        component="div"
+                                      >
                                         {question.QuestionText}
                                       </Typography>
-                                      <Typography variant="body2" color="text.secondary">
+                                      <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                      >
                                         {"Audio response"}
                                       </Typography>
                                     </div>
                                   </div>
                                 </Box>
-
                               </Card>
                             )}
                           </Draggable>
                         ))}
-
 
                         {provided.placeholder}
                       </Box>
                     )}
                   </Droppable>
                 </DragDropContext>
-
-
-
-
 
                 <div className={styles.column}>
                   <Box className={styles.questionContainer}>
@@ -1185,7 +1219,7 @@ function CreateInterview() {
                           alignItems: "center",
                         }}
                       >
-                         <MarkUnreadChatAltRoundedIcon/>
+                        <MarkUnreadChatAltRoundedIcon />
                         <div style={{ marginLeft: "6px" }}>
                           <Typography variant="body2" component="div">
                             {"Thank you!"}
@@ -1284,59 +1318,59 @@ function CreateInterview() {
                   (max, item) => (item.Id > max ? item.Id : max),
                   0
                 ) +
-                1 && (
-                  <div className={styles.createInterview}>
-                    <h2>Question</h2>
-                    <TextField
-                      label={"Question"}
-                      variant="standard"
-                      fullWidth
-                      margin="normal"
-                      className={styles.textField}
-                      value={newQuestionText}
-                      onChange={(e) => setNewQuestionText(e.target.value)}
-                    />
-                    <FormGroup
-                      style={{
-                        display: "flex",
-                        flexDirection: "row",
-                        marginTop: "40px",
-                        justifyContent: "space-between",
-                      }}
-                    >
-                      <div style={{ marginLeft: "6px" }}>
-                        <Typography variant="body2" component="div">
-                          {"Required"}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {"Required question"}
-                        </Typography>
-                      </div>
-                      <Switch
-                        checked={isMandatory}
-                        onChange={(e) => setIsMandatory(e.target.checked)}
-                      />
-                    </FormGroup>
-                    <div
-                      style={{
-                        display: "flex",
-                        padding: "9px",
-                        justifyContent: "center",
-                        marginTop: "24px",
-                      }}
-                    >
-                      <Button
-                        variant="outlined"
-                        onClick={() => setSelectedCard(100000001)}
-                      >
-                        Cancel
-                      </Button>
-                      <Button variant="contained" onClick={saveNewQuestion}>
-                        Save
-                      </Button>
+                  1 && (
+                <div className={styles.createInterview}>
+                  <h2>Question</h2>
+                  <TextField
+                    label={"Question"}
+                    variant="standard"
+                    fullWidth
+                    margin="normal"
+                    className={styles.textField}
+                    value={newQuestionText}
+                    onChange={(e) => setNewQuestionText(e.target.value)}
+                  />
+                  <FormGroup
+                    style={{
+                      display: "flex",
+                      flexDirection: "row",
+                      marginTop: "40px",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <div style={{ marginLeft: "6px" }}>
+                      <Typography variant="body2" component="div">
+                        {"Required"}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {"Required question"}
+                      </Typography>
                     </div>
+                    <Switch
+                      checked={isMandatory}
+                      onChange={(e) => setIsMandatory(e.target.checked)}
+                    />
+                  </FormGroup>
+                  <div
+                    style={{
+                      display: "flex",
+                      padding: "9px",
+                      justifyContent: "center",
+                      marginTop: "24px",
+                    }}
+                  >
+                    <Button
+                      variant="outlined"
+                      onClick={() => setSelectedCard(100000001)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button variant="contained" onClick={saveNewQuestion}>
+                      Save
+                    </Button>
                   </div>
-                )}
+                </div>
+              )}
               {selectedCard === 100000001 && <></>}
               {selectedCard === 100000002 && (
                 <div className={styles.createInterview}>
@@ -1359,16 +1393,22 @@ function CreateInterview() {
                     </div>
 
                     <Switch
-                      checked={completedTitle && completedTitle.length > 0 || completedMessage && completedMessage.length > 0 || checkedCcustom}
+                      checked={
+                        (completedTitle && completedTitle.length > 0) ||
+                        (completedMessage && completedMessage.length > 0) ||
+                        checkedCcustom
+                      }
                       onChange={(e) => {
                         setCheckedCcustom(e.target.checked);
                         if (!e.target.checked) {
-                          setCompletedTitle('');
-                          setCompletedMessage('');
+                          setCompletedTitle("");
+                          setCompletedMessage("");
                         }
                       }}
                     />
-                    {(completedTitle && completedTitle.length > 0 || completedMessage && completedMessage.length > 0 || checkedCcustom) && (
+                    {((completedTitle && completedTitle.length > 0) ||
+                      (completedMessage && completedMessage.length > 0) ||
+                      checkedCcustom) && (
                       <>
                         <TextField
                           label={"Title"}
@@ -1402,6 +1442,49 @@ function CreateInterview() {
             <Typography variant="h6" className={styles.title}>
               {"Invitations"}
             </Typography>
+            <FormControl>
+            <Typography variant="body2" component="div">
+                  {"Type of interview"}
+                </Typography>
+             
+              <RadioGroup
+                row
+                aria-labelledby="demo-row-radio-buttons-group-label"
+                name="row-radio-buttons-group"
+                value={value}
+                onChange={handleChangeChatMode}
+              >
+                <FormControlLabel
+                  value="chat"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#28496b",
+                        "&.Mui-checked": {
+                          color: "#28496b",
+                        },
+                      }}
+                    />
+                  }
+                  label="Chat"
+                />
+                <FormControlLabel
+                  value="question"
+                  control={
+                    <Radio
+                      sx={{
+                        color: "#28496b",
+                        "&.Mui-checked": {
+                          color: "#28496b",
+                        },
+                      }}
+                    />
+                  }
+                  label="Question by question"
+                />
+              </RadioGroup>
+            </FormControl>
+
             <FormGroup
               style={{
                 display: "flex",
@@ -1418,14 +1501,30 @@ function CreateInterview() {
                   {"Users require authentication to enter to the interview"}
                 </Typography>
               </div>
-              <Switch checked={requireAuth} onChange={RequireAuthentication}/>
+              <Switch
+                checked={requireAuth}
+                onChange={RequireAuthentication}
+                sx={{
+                  "& .MuiSwitch-switchBase.Mui-checked": {
+                    color: "#28496b",
+                    "& + .MuiSwitch-track": {
+                      backgroundColor: "#28496b",
+                    },
+                  },
+                  "& .MuiSwitch-track": {
+                    backgroundColor: "#ccc", // default track color when unchecked
+                  },
+                }}
+              />
             </FormGroup>
 
-            <FormControl variant="standard" sx={{ m: 1, width: "100%", marginTop:"40px" }}>
-           
-            <Typography variant="body2" component="div">
-                  {"Status"}
-                </Typography>
+            <FormControl
+              variant="standard"
+              sx={{ m: 1, width: "100%", marginTop: "40px" }}
+            >
+              <Typography variant="body2" component="div">
+                {"Status"}
+              </Typography>
               <Select
                 labelId="demo-simple-select-standard-label"
                 id="demo-simple-select-standard"
@@ -1439,7 +1538,6 @@ function CreateInterview() {
                 <MenuItem value={"active"}>active</MenuItem>
                 <MenuItem value={"inactive"}>inactive</MenuItem>
               </Select>
-        
             </FormControl>
             {/*   <h4 style={{ marginTop: "50px", marginBottom: "-20px" }}>General Description</h4> */}
             <Typography
@@ -1452,15 +1550,19 @@ function CreateInterview() {
             <div
               style={{
                 marginTop: "20px",
-                marginLeft: "6px" 
+                marginLeft: "6px",
               }}
               className={styles.stepContainer}
             >
-              <div className={styles.column} >
-              <Typography variant="body2" component="div" sx={{marginBottom:"10px"}}>
-              {t("general.admin.invitationEmail")}
+              <div className={styles.column}>
+                <Typography
+                  variant="body2"
+                  component="div"
+                  sx={{ marginBottom: "10px" }}
+                >
+                  {t("general.admin.invitationEmail")}
                 </Typography>
-                <Box className={styles.questionContainer} >
+                <Box className={styles.questionContainer}>
                   <Autocomplete
                     multiple
                     //disableClearable={viewOnly}
@@ -1512,7 +1614,7 @@ function CreateInterview() {
                 </Box>
               ) : null
             ) : interviewId ? (
-              <TableContainer component={Paper} sx={{marginLeft: "6px"}} >
+              <TableContainer component={Paper} sx={{ marginLeft: "6px" }}>
                 <Table sx={{ minWidth: 650 }} aria-label="simple table">
                   <TableHead>
                     <TableRow>
@@ -1569,14 +1671,10 @@ function CreateInterview() {
                 marginBottom: "30px",
               }}
             ></div>
-
-
           </div>
         )}
         {activeStep === steps.length ? (
-          <React.Fragment>
-
-          </React.Fragment>
+          <React.Fragment></React.Fragment>
         ) : (
           <Box sx={{ display: "flex", flexDirection: "row", pt: 1 }}>
             <Button

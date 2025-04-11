@@ -236,6 +236,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               //ResultUser: result ? result.ResultUser : "",
               ResultCreatedAt: responses ? responses.CreatedAt : "",
               ResultUpdatedAt: responses ? responses.UpdatedAt : "",
+              ChatMode: interview.ChatMode
             });
           }
 
