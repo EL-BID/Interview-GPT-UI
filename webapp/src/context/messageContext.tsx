@@ -56,8 +56,9 @@ function MessageContext({ children }: { children: React.ReactNode }) {
             {children}
             <Snackbar
                 open={openMessage}
-                autoHideDuration={2000}
+                autoHideDuration={3000}
                 onClose={handleCloseAlertDelete}
+                anchorOrigin={{ vertical: 'top', horizontal: 'right' }} 
             >
                 <Alert
                     onClose={handleCloseAlertDelete}
