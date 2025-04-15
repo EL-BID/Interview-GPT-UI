@@ -86,7 +86,7 @@
       "sure": "Are you sure?",
       "deleteInterview": "Are you sure that you want to eliminate this item",
       "cancel": "Cancel",
-      "welcomechat": "Hello! Welcome to the interview about {{interviewTitle}}. What would you like to know about this interview?",
+      "welcomechat": "Hello! Welcome to the interview about {{interviewTitle}}. We will now begin the interview and look forward to hearing your opinion about each question. Let's start!",
       "back": "Back"
     },
     "instructions": "Instructions",

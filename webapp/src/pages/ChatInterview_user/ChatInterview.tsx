@@ -8,10 +8,10 @@ import {
   Avatar,
   Divider,
 } from "@mui/material";
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef, useCallback, useContext } from "react";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import styles from "./ChatInterview.module.scss";
-import { callAPI, chatIA } from "../../services/interview.service";
+import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import TextConverter from "../../utils/TextConverter";
@@ -22,25 +22,29 @@ import StopIcon from "@mui/icons-material/Stop";
 import SpeechRecognition, {
   useSpeechRecognition,
 } from "react-speech-recognition";
+import { IQuestion, IChatResponse, IChatRequest, ICheckpointResponse } from "../../models/IQuestion";
+import { IAnswerData } from "../../models/IAnswer";
+import { QuestionStore } from "../../context/questionContext";
+import { responseStore } from "../../context/responseContext";
 
 const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+const chatbotEndpoint = "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
 
 function ChatInterview() {
   const [chatHistory, setChatHistory] = useState<
     Array<{ role: string; content: string; isComplete: boolean }>
   >([]);
-  const [inputUser, setInputUser] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
-  const [interviewData, setInterviewData] = useState<any>(null);
+  const [isInterviewComplete, setIsInterviewComplete] = useState<boolean>(false);
+  const [localQuestionIndex, setLocalQuestionIndex] = useState<number>(0);
+  const [currentThreadId, setCurrentThreadId] = useState<string>("");
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
   const interviewId = searchParams.get("interviewId");
+  const invitationCode = searchParams.get("invitationCode");
   const [previousAnswer, setPreviousAnswer] = useState<string>("");
   const [isRecording, setIsRecording] = useState(false);
-  const messageHistoryRef = useRef<Array<{ role: string; content: string }>>(
-    []
-  );
   const [hasTextChanged, setHasTextChanged] = useState<boolean>(false);
   const accessToken = useAuthToken();
   const navigate = useNavigate();
@@ -49,7 +53,135 @@ function ChatInterview() {
   const answerTextarea = useRef<HTMLDivElement>(null);
   const { transcript, listening, resetTranscript, isMicrophoneAvailable } =
     useSpeechRecognition();
- 
+
+  const {
+    interview,
+    currentQuestion,
+    questions,
+    setCurrentQuestionIndex,
+    setCurrentQuestion,
+    sessionId,
+  } = useContext(QuestionStore);
+
+  const { responses, updateAnswer } = useContext(responseStore);
+
+  // Función para cargar el historial inicial de una pregunta específica
+  const loadQuestionHistory = async (question: IQuestion, questionIndex: number) => {
+    if (!invitationCode) return null;
+    
+    const threadId = `${invitationCode}_${question.Id}`;
+    try {
+      const options = {
+        accessToken,
+        method: "GET",
+        endpoint: `${chatbotEndpoint}/checkpoints?thread_id=${threadId}`,
+      };
+      
+      const response: ICheckpointResponse = await callAPI(options);
+      console.log(`Response for question ${question.Id}:`, response);
+      
+      if (response.last_checkpoint && response.last_checkpoint.messages.length > 0) {
+        // Verificar explícitamente que status sea "success"
+        const isComplete = response.status === "success";
+        console.log(`Question ${question.Id} completion status:`, response.status, isComplete);
+        
+        return {
+          messages: response.last_checkpoint.messages,
+          is_complete: response.last_checkpoint.is_complete,
+          questionIndex,
+          isComplete
+        };
+      }
+    } catch (error) {
+      console.error(`Error loading history for question ${question.Id}:`, error);
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    let isMounted = true;
+    
+    const loadInitialHistory = async () => {
+      if (!isMounted || !interview || !questions || questions.length === 0 || !invitationCode) return;
+
+      console.log("Starting loadInitialHistory with questions:", questions);
+      // Mostrar el mensaje de bienvenida
+      const initialGreeting = t("general.admin.welcomechat", {
+        interviewTitle: interview.Title,
+      });
+      const welcomeMessage = {
+        role: "assistant",
+        content: initialGreeting,
+        isComplete: true,
+      };
+      
+      let allMessages = [welcomeMessage];
+      let currentQuestionIndex = 0;
+
+      // Cargar el historial de todas las preguntas
+      for (let i = 0; i < questions.length; i++) {
+        if (!isMounted) return;
+        
+        console.log(`Processing question ${i}:`, questions[i]);
+        
+        // Primero agregamos la pregunta actual
+        allMessages.push({
+          role: "assistant",
+          content: questions[i].QuestionText,
+          isComplete: true,
+        });
+
+        const questionHistory = await loadQuestionHistory(questions[i], i);
+        console.log(`Question ${i} history:`, questionHistory);
+        
+        if (questionHistory) {
+          // Agregar mensajes del historial si existen
+          
+          const historyMessages = questionHistory.messages
+            .filter(msg => msg.content !== questions[i].QuestionText) // Evitar duplicar la pregunta
+            .map(msg => ({
+              ...msg,
+              isComplete: true
+            }));
+          
+          allMessages = allMessages.concat(historyMessages);
+
+          if (questionHistory.is_complete !== true) {
+            // Si no es explícitamente true (puede ser false o "NS-NR")
+            currentQuestionIndex = i;
+            if (isMounted) {
+              setLocalQuestionIndex(i);
+              setCurrentQuestionIndex(i);
+              setCurrentQuestion(questions[i]);
+              setCurrentThreadId(`${invitationCode}_${questions[i].Id}`);
+            }
+            break;
+          }
+        } else {
+          // No hay historial para esta pregunta, es la siguiente a mostrar
+          currentQuestionIndex = i;
+          if (isMounted) {
+            setLocalQuestionIndex(i);
+            setCurrentQuestionIndex(i);
+            setCurrentQuestion(questions[i]);
+            setCurrentThreadId(`${invitationCode}_${questions[i].Id}`);
+          }
+          break;
+        }
+      }
+
+      console.log("Final chat history:", allMessages);
+      if (isMounted) {
+        setChatHistory(allMessages);
+      }
+    };
+
+    loadInitialHistory();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [interview, questions, invitationCode, t]);
 
   useEffect(() => {
     if (!listening && transcript !== "") {
@@ -66,51 +198,6 @@ function ChatInterview() {
     }
   }, [listening, transcript, previousAnswer]);
 
-  useEffect(() => {
-    const fetchInterviewData = async () => {
-      if (interviewId) {
-        try {
-          const options = {
-            accessToken,
-            method: "GET",
-            endpoint: `${endpoint}/interviews?All=yes`,
-          };
-          const response = await callAPI(options);
-
-          if (response) {
-            const interview = response.find(
-              (item: any) => item.Id.toString() === interviewId
-            );
-
-            const options2 = {
-              accessToken,
-              method: "GET",
-              endpoint: `${endpoint}/interview?Admin=true&Uuid=${interview.Uuid}`,
-            };
-            const response2 = await callAPI(options2);
-            console.log("response2", response2);
-            setInterviewData(response2);
-            const initialGreeting = t("general.admin.welcomechat", {
-              interviewTitle: interview.Title,
-            });
-            const initialMessage = {
-              role: "assistant",
-              content: initialGreeting,
-              isComplete: true,
-            };
-            setChatHistory([initialMessage]);
-            messageHistoryRef.current.push(initialMessage);
-          }
-
-          // Add initial AI greeting
-        } catch (error) {
-          console.error("Error fetching interviews:", error);
-        }
-      }
-    };
-    fetchInterviewData();
-  }, [interviewId, accessToken, endpoint]);
-
   const scrollToBottom = useCallback(() => {
     if (chatBoxRef.current) {
       chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
@@ -121,93 +208,140 @@ function ChatInterview() {
     scrollToBottom();
   }, [chatHistory, scrollToBottom]);
 
-  useEffect(() => {
-    const newUserMessage = {
-      role: "assistant",
-      content:
-        "Hi! I'm an AI interviewer who helps to gather people's opinions about different things. \nLet's discuss a few questions. This is question ${question} out of ${questions}. Try to answer in detail: our chat history will be read by a real person 😊 \nYour privacy is our priority and we are committed to protecting it every step of the way. ",
-      isComplete: true,
-    };
-    setChatHistory((prev) => [...prev, newUserMessage]);
-  }, []);
-
   const handleSendMessage = async () => {
-    if (answer.trim() === "" || isStreaming) return;
+    if (answer.trim() === "" || isStreaming || !invitationCode) return;
 
     const newUserMessage = {
       role: "user",
       content: answer,
       isComplete: true,
     };
-    setChatHistory((prev) => [...prev, newUserMessage]);
-    setInputUser("");
+
+    // Agregar mensaje temporal del asistente para mostrar que está "escribiendo"
+    const tempAssistantMessage = {
+      role: "assistant",
+      content: "...",
+      isComplete: false,
+    };
+
+    setChatHistory((prev) => [...prev, newUserMessage, tempAssistantMessage]);
     setAnswer("");
     setIsStreaming(true);
 
     try {
-      const streamingMessage = {
-        role: "assistant",
-        content: "",
-        isComplete: false,
-      };
-      setChatHistory((prev) => [...prev, streamingMessage]);
-
-      messageHistoryRef.current.push(newUserMessage);
-
-      let accumulatedResponse = "";
-
-      const systemMessage =
-        "Please limit your responses to answering the user's questions based solely on the context of the interview that has been provided to you. Do not provide information or opinions outside of this specific interview context. Be friendly and highly professional in your responses. If the user asks for information unrelated to the interview or requests something outside the scope of the interview, kindly inform them that you cannot respond to that and politely redirect them to ask questions about the interview.";
-
-      await chatIA(
-        inputUser,
-        interviewData,
-        messageHistoryRef.current,
-        (response: string) => {
-          accumulatedResponse += response;
-          setChatHistory((prev) => {
-            const updatedHistory = [...prev];
-            updatedHistory[updatedHistory.length - 1] = {
-              role: "assistant",
-              content: accumulatedResponse,
-              isComplete: false,
-            };
-            return updatedHistory;
-          });
+      const currentQuestion = questions[localQuestionIndex];
+      const requestBody: IChatRequest = {
+        thread_id: currentThreadId,
+        question: {
+          question: currentQuestion.QuestionText,
+          context: currentQuestion.context || "",
+          question_number: localQuestionIndex + 1,
+          total_questions: questions.length
         },
-        setIsStreaming,
-        systemMessage
-      );
+        user_data: {
+          nombre: "",
+        },
+        user_response: answer,
+      };
 
-      console.log("response", accumulatedResponse);
+      const options = {
+        accessToken,
+        method: "POST",
+        endpoint: `${chatbotEndpoint}/interview_chat`,
+        body: requestBody,
+      };
 
+      const response: IChatResponse = await callAPI(options);
+
+      // Actualizar el historial de chat con los mensajes de la respuesta
+      // Filtramos solo el primer mensaje si es del usuario ya que ya lo agregamos antes
+      const newMessages = response.messages
+        .filter((msg, index) => !(index === 0 && msg.role === 'user'))
+        .map((msg) => ({
+          role: msg.role,
+          content: msg.content,
+          isComplete: true
+        }));
+
+      // Reemplazar el mensaje temporal con los mensajes reales, evitando duplicados
       setChatHistory((prev) => {
-        const updatedHistory = [...prev];
-        updatedHistory[updatedHistory.length - 1] = {
-          role: "assistant",
-          content: accumulatedResponse,
-          isComplete: true,
-        };
-        return updatedHistory;
+        const withoutTemp = prev.slice(0, -1); // Eliminar el mensaje temporal
+        // Filtrar mensajes duplicados basándonos en el contenido y el rol
+        const uniqueMessages = newMessages.filter(newMsg => 
+          !withoutTemp.some(existingMsg => 
+            existingMsg.role === newMsg.role && 
+            existingMsg.content === newMsg.content
+          )
+        );
+        return [...withoutTemp, ...uniqueMessages];
       });
 
-      const finalAssistantMessage = {
-        role: "assistant",
-        content: accumulatedResponse,
-      };
-      messageHistoryRef.current.push(finalAssistantMessage);
+      // Esperar un momento para que el usuario pueda leer la respuesta
+      await new Promise(resolve => setTimeout(resolve, 1000));
 
-      if (messageHistoryRef.current.length > 20) {
-        messageHistoryRef.current = messageHistoryRef.current.slice(-20);
+      if (response.is_complete === true) {
+        // Mover a la siguiente pregunta solo si is_complete es específicamente true
+        // 1. Obtener el historial actualizado de la pregunta actual
+        const question = questions[localQuestionIndex];
+        const threadId = `${invitationCode}_${question.Id}`;
+        try {
+          const historyResponse: ICheckpointResponse = await callAPI({
+            accessToken,
+            method: "GET",
+            endpoint: `${chatbotEndpoint}/checkpoints?thread_id=${threadId}`,
+          });
+          let responseText = "";
+          if (historyResponse.last_checkpoint && historyResponse.last_checkpoint.messages.length > 0) {
+            // Concatenar la pregunta al inicio y luego los mensajes del usuario y del asistente
+            const mensajes = historyResponse.last_checkpoint.messages
+              .filter(msg => msg.content !== question.QuestionText)
+              .map(msg => `${msg.role === 'user' ? 'Usuario' : 'AI'}: ${msg.content}`)
+              .join("\n");
+            responseText = `Pregunta: ${question.QuestionText}\n${mensajes}`;
+          }
+          // 2. Guardar usando updateAnswer
+          const answerData = {
+            InvitationCode: invitationCode || "",
+            SessionId: sessionId,
+            ResponseText: responseText,
+            InterviewQuestionId: question.Id,
+          };
+          await updateAnswer(question.Id, answerData);
+
+          // Verificar si es la última pregunta
+          if (localQuestionIndex === questions.length - 1) {
+            setIsInterviewComplete(true);
+          } else {
+            const nextQuestionIndex = localQuestionIndex + 1;
+            if (nextQuestionIndex < questions.length) {
+              const nextQuestion = questions[nextQuestionIndex];
+              setLocalQuestionIndex(nextQuestionIndex);
+              setCurrentQuestionIndex(nextQuestionIndex);
+              setCurrentQuestion(nextQuestion);
+              setCurrentThreadId(`${invitationCode}_${nextQuestion.Id}`);
+              const nextQuestionMessage = {
+                role: "assistant",
+                content: nextQuestion.QuestionText,
+                isComplete: true,
+              };
+              setChatHistory((prev) => [...prev, nextQuestionMessage]);
+            }
+          }
+        } catch (e) {
+          console.error("Error guardando el historial de la pregunta:", e);
+        }
       }
     } catch (error) {
       console.error("Error in chat:", error);
-      const errorMessage = {
-        role: "assistant",
-        content: "Sorry, I encountered an error. Please try again.",
-        isComplete: true,
-      };
-      setChatHistory((prev) => [...prev, errorMessage]);
+      // Reemplazar el mensaje temporal con el mensaje de error
+      setChatHistory((prev) => {
+        const withoutTemp = prev.slice(0, -1); // Eliminar el mensaje temporal
+        return [...withoutTemp, {
+          role: "assistant",
+          content: "Lo siento, encontré un error. Por favor, inténtalo de nuevo.",
+          isComplete: true,
+        }];
+      });
     } finally {
       setIsStreaming(false);
       if (inputRef.current) {
@@ -317,6 +451,30 @@ function ChatInterview() {
     setHasTextChanged(newValue !== previousAnswer);
   };
 
+  // Componente personalizado para el input con forwardRef
+  const CustomInputComponent = React.forwardRef<HTMLDivElement, any>((props, ref) => (
+    <div
+      ref={ref}
+      style={{
+        height: "100%",
+        overflowY: "auto",
+        padding: "16px",
+        width: "100%",
+        scrollBehavior: "smooth",
+        display: "flex",
+        flexDirection: "column-reverse",
+      }}
+    >
+      <div ref={chatBoxRef}>
+        {chatHistory.map((message, index) =>
+          renderChatMessage(message, index)
+        )}
+      </div>
+    </div>
+  ));
+
+  CustomInputComponent.displayName = 'CustomInputComponent';
+
   return (
     <section className={styles.container}>
       <div className={styles.container_center}>
@@ -358,26 +516,7 @@ function ChatInterview() {
               }}
               InputProps={{
                 readOnly: true,
-                inputComponent: () => (
-                  <div
-                    ref={chatBoxRef}
-                    style={{
-                      height: "100%",
-                      overflowY: "auto",
-                      padding: "16px",
-                      width: "100%",
-                      scrollBehavior: "smooth",
-                      display: "flex",
-                      flexDirection: "column-reverse",
-                    }}
-                  >
-                    <div>
-                      {chatHistory.map((message, index) =>
-                        renderChatMessage(message, index)
-                      )}
-                    </div>
-                  </div>
-                ),
+                inputComponent: CustomInputComponent
               }}
             />
           </FormControl>
@@ -419,7 +558,7 @@ function ChatInterview() {
                 handleSendMessage();
               }
             }}
-            disabled={isStreaming}
+            disabled={isStreaming || isInterviewComplete}
             sx={{
               "& .MuiOutlinedInput-root": {
                 "& fieldset": {

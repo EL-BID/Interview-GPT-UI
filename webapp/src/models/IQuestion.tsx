@@ -4,6 +4,7 @@ export interface IQuestion {
   QuestionText: string;
   QuestionOrder: number;
   IsRequired: boolean;
+  context?: string;
 }
 
 //meaning of idle: period of inactivity or a pause in participation
@@ -17,7 +18,14 @@ export interface IInterview {
   Model: string;
   Uuid: string;
   Questions: IQuestion[];
-  Invites?: null;
+  Invitations?: Array<{
+    Id?: number;
+    InterviewId: number;
+    Email: string;
+    InvitationCode: string;
+    InvitationStatus: string;
+    CreatedAt: string;
+  }>;
   edit?: null;
   delete: null;
   ChatMode: boolean
@@ -72,5 +80,54 @@ export interface IInterviewApi2 {
   Uuid:string,
   WelcomeMessage:string,
   WelcomeTitle:string
+}
+
+export interface IChatResponse {
+  status: string;
+  thread_id: string;
+  is_complete: boolean;
+  current_question: {
+    question: string;
+    context: string;
+  };
+  question_number: number;
+  total_questions: number;
+  messages: Array<{
+    role: string;
+    content: string;
+  }>;
+}
+
+export interface IChatRequest {
+  thread_id: string;
+  question: {
+    question: string;
+    context: string;
+    question_number: number;
+    total_questions: number;
+  };
+  user_data: {
+    nombre: string;
+  };
+  user_response: string;
+}
+
+export interface ICheckpointMessage {
+  role: string;
+  content: string;
+}
+
+export interface ICheckpoint {
+  id: string;
+  timestamp: string;
+  messages: ICheckpointMessage[];
+  is_complete: any;
+}
+
+export interface ICheckpointResponse {
+  status: string;
+  thread_id: string;
+  checkpoints: ICheckpoint[];
+  last_checkpoint: ICheckpoint;
 }
 

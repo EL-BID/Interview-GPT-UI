@@ -83,7 +83,7 @@
       "sure": "¿Estás seguro(a)?",
       "deleteInterview": "Estás seguro que deseas eliminar esta entrevista",
       "cancel": "Cancelar",
-      "welcomechat": "Hola! Bienvenido a la entrevista acerca de {{interviewTitle}}. Que te gustaria saber acerca de esta entrevista?",
+      "welcomechat": "¡Hola! Bienvenido a la entrevista sobre {{interviewTitle}}. Ahora comenzaremos la entrevista y esperamos escuchar tu opinión sobre cada pregunta. ¡Empecemos!",
       "back": "Atras",
       "viewTitle": "Ver Entrevista"
     },
