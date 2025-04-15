@@ -541,11 +541,11 @@ function ChatInterview() {
         >
           <div style={{ display: "flex", flexDirection: "column" }}>
             {isRecording ? (
-              <IconButton color="error" onClick={handleStopRecording}>
+              <IconButton color="error" onClick={handleStopRecording} disabled={isInterviewComplete}>
                 <StopIcon />
               </IconButton>
             ) : (
-              <IconButton color="primary" onClick={handleStartRecording}>
+              <IconButton color="primary" onClick={handleStartRecording} disabled={isInterviewComplete || !isMicrophoneAvailable}>
                 <MicIcon />
               </IconButton>
             )}
