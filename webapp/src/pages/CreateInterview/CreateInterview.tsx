@@ -80,6 +80,7 @@ import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import { options } from "marked";
 import { MessageStore } from "../../context/messageContext";
 
+
 function CreateInterview() {
   const [showQuestionField, setShowQuestionField] = useState(false);
   const [newQuestion, setNewQuestion] = useState<string>("");
@@ -95,12 +96,16 @@ function CreateInterview() {
   const [existingQuestions, setExistingQuestions] = useState<IQuestion[]>([]);
   const [editQuestionId, setEditQuestionId] = useState<number | null>(null);
   const [editedQuestionText, setEditedQuestionText] = useState<string>("");
+  const [editedQuestionContext, setEditedQuestionContext] =
+    useState<string>("");
+
   const [openDialog, setOpenDialog] = React.useState(false);
   const [activeStep, setActiveStep] = React.useState(0);
   const [skipped, setSkipped] = React.useState(new Set<number>());
   const [selectedCard, setSelectedCard] = React.useState(0);
   const [checkedCcustom, setCheckedCcustom] = useState<boolean>(false);
   const [newQuestionText, setNewQuestionText] = useState("");
+  const [newQuestionContext, setNewQuestionContext] = useState("");
   const [isMandatory, setIsMandatory] = useState(false);
   const [requireAuth, setRequireAuth] = useState(false);
   const [welcomeTitle, setWelcomeTitle] = useState("");
@@ -139,6 +144,9 @@ function CreateInterview() {
   const [isRefining, setIsRefining] = useState<boolean>(false);
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [chatMode, setChatMode] = useState(false);
+
+
+  
   const openMenu = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);
@@ -151,8 +159,7 @@ function CreateInterview() {
     useContext(MessageStore);
 
   const handleChangeStatus = (event: SelectChangeEvent) => {
-    console.log("value", event.target.value);
-    console.log("name", event.target.name);
+
     setStatusInterview(event.target.value);
   };
 
@@ -185,7 +192,7 @@ function CreateInterview() {
           );
 
           if (interview) {
-            console.log("interview", interview);
+          
             setRequireAuth(interview.AuthOnly);
             setCompletedMessage(interview.CompletedMessage);
             setCompletedTitle(interview.CompletedTitle);
@@ -205,6 +212,10 @@ function CreateInterview() {
             setExistingQuestions(interview.Questions || []);
             setTags(interview.Tags.map((tag: any) => tag.Label) || []);
             setChatMode(interview.ChatMode || false);
+
+           
+             
+            
           }
         } catch (error) {
           console.error("Error fetching interviews:", error);
@@ -216,6 +227,9 @@ function CreateInterview() {
   }, [interviewId, accessToken, endpoint]);
 
   const saveNewQuestion = () => {
+
+
+    
     if (newQuestionText.trim()) {
       setQuestions((prevstate: any) => [
         ...prevstate,
@@ -229,28 +243,24 @@ function CreateInterview() {
           QuestionText: newQuestionText,
           QuestionOrder: prevstate.length + 1,
           IsRequired: isMandatory,
+          Context: newQuestionContext,
         },
       ]);
       setNewQuestionText("");
+      setNewQuestionContext("");
       setIsMandatory(false);
       setSelectedCard(100000001);
     }
   };
 
+
   const handleSaveEditedQuestion = (questionId: number) => {
-    setQuestions((prevQuestions) =>
-      prevQuestions.map((question) =>
-        question.Id === questionId
-          ? {
-              ...question,
-              QuestionText: editedQuestionText,
-              IsRequired: isMandatory,
-            }
-          : question
-      )
-    );
-    setEditQuestionId(null);
-    setEditedQuestionText("");
+ 
+    setSelectedCard(100000001);
+    setOpenMessage(true)
+    setShowMessage({message:"Your question was updated!", label:"success"});
+
+
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -261,6 +271,7 @@ function CreateInterview() {
         QuestionText: newQuestion.trim(),
         QuestionOrder: questions.length + 1,
         IsRequired: true,
+        Context: newQuestionContext.trim(),
       };
       setQuestions([...questions, newQuestionObject]);
       setNewQuestion("");
@@ -270,59 +281,46 @@ function CreateInterview() {
 
   const saveAllQuestions = async () => {
     try {
+      const existingQuestionIds = existingQuestions.map((q) => q.Id);
+
+
       for (const question of questions) {
-        // Log the question ID and check if it's already saved
-        console.log(`Checking question ID: ${question.Id}`);
-        if (existingQuestionIds.includes(question.Id)) {
-          console.log(`Skipping already saved question ID: ${question.Id}`);
-          continue;
+        const isExistingQuestion = existingQuestionIds.includes(question.Id);
+
+        const questionData: any = {
+          InterviewId: parseInt(interviewId || "0"),
+          QuestionText: question.QuestionText,
+          QuestionOrder: question.QuestionOrder,
+          IsRequired: question.IsRequired,
+          Context: question.Context
+        };
+
+
+        if (isExistingQuestion) {
+          questionData.Id = question.Id;
         }
 
-        if (interviewId || newInterview?.Id) {
-          const questionData: any = {
-            InterviewId:
-              (interviewId && parseInt(interviewId)) || newInterview?.Id,
-            QuestionText: question.QuestionText,
-            QuestionOrder: question.QuestionOrder,
-            IsRequired: question.IsRequired,
-          };
+  
 
-          const isExistingQuestion = existingQuestions.some(
-            (q) => q.Id === question.Id
-          );
-          if (isExistingQuestion) {
-            questionData.Id = question.Id;
-          }
+        const options = {
+          accessToken,
+          endpoint: `${endpoint}/question`,
+          method: "PUT",
+          body: questionData,
+        };
+     
 
-          const options = {
-            accessToken,
-            endpoint: `${endpoint}/question`,
-            method: "PUT",
-            body: questionData,
-          };
+        const responseQuestion = await callAPI(options);
 
-          try {
-            const response = await callAPI(options);
-            console.log("Question saved:", response);
-
-            // Assuming the response contains the saved question's ID
-            if (response && response.Id) {
-              // Mark this question as saved
-              setExistingQuestionIds((prevIds) => [...prevIds, response.Id]);
-            }
-          } catch (error) {
-            console.error("Error saving question:", error);
-          }
-        }
       }
     } catch (error) {
-      console.error("Error in saveAllQuestions:", error);
+      console.error("Error saving questions:", error);
     }
   };
 
   const saveInvitations = async () => {
     //if (viewOnly) return;
-    console.log("emails", emails);
+ 
     try {
       const emailList = Array.from(
         new Set(
@@ -338,7 +336,7 @@ function CreateInterview() {
       const existingEmails = existingInvitations.map(
         (invite: any) => invite.Email
       );
-      console.log("emailList", emailList);
+ 
       for (const email of emailList) {
         if (!existingEmails.includes(email)) {
           if (interviewId) {
@@ -355,7 +353,7 @@ function CreateInterview() {
             };
 
             const response = await callAPI(options);
-            console.log("invitationssss", response);
+    
             const invitationCode = response.InvitationCode;
 
             if (requireAuth) {
@@ -389,7 +387,7 @@ function CreateInterview() {
             };
 
             const response = await callAPI(options);
-            console.log(response, response);
+
           }
         }
       }
@@ -402,7 +400,7 @@ function CreateInterview() {
             method: "DELETE",
             body: { Id: existingInvite.Id },
           });
-          console.log(`Deleted invitation with Id: ${existingInvite.Id}`);
+  
         }
       }
     } catch (error) {
@@ -430,19 +428,19 @@ function CreateInterview() {
         method: "PUT",
         body: interviewData,
       };
-      console.log("accessToken", accessToken);
+
       if (accessToken) {
         const response = await callAPI(options);
 
         const interviewId = response.Id;
         const interviewUuid = response.Uuid;
 
-        console.log("response", response);
+
 
         /*  await saveAllQuestions(interviewId); */
 
         await saveInvitations();
-        console.log("questions22", questions);
+
         navigate("/my-dashboard");
       }
     } catch (error) {
@@ -464,7 +462,7 @@ function CreateInterview() {
         const response = await callAPI(options);
         if (response) {
           setNewInterview(response);
-          console.log("responsenewinterve", response);
+
         }
         handleNext();
       }
@@ -481,7 +479,7 @@ function CreateInterview() {
         method: "PUT",
         body: tagData,
       };
-      console.log("optionsTAGdata", options);
+   
       if (accessToken) {
         const response = await callAPI(options);
         if (response) {
@@ -519,8 +517,7 @@ function CreateInterview() {
         Status: "active",
       };
 
-      console.log("newInterview?.Uuiduuuuuuuuu", newInterview?.Uuid);
-      console.log("interviewIduuuuuu", interviewId);
+
       saveInterviewAnswersFunction(interviewData);
     }
     if (activeStep === 1) {
@@ -549,9 +546,9 @@ function CreateInterview() {
           Uuid: interviewUuid || newInterview?.Uuid,
           status: statusInterview,
           AuthOnly: requireAuth,
-          ChatMode: chatMode
+          ChatMode: chatMode,
         };
-        console.log("question and save", questions);
+  
         saveInvitations();
         saveInterviewAnswersFunction(interviewData);
         if (newInterview?.Uuid !== undefined) {
@@ -598,20 +595,16 @@ function CreateInterview() {
   };
 
   const handleEditQuestion = (questionId: any) => {
-    if (!viewOnly) {
-      const questionToEdit = questions.find((q) => q.Id === questionId);
-      if (questionToEdit) {
-        setEditQuestionId(questionId);
-        setEditedQuestionText(questionToEdit.QuestionText);
-      }
+    const questionToEdit = questions.find((q) => q.Id === questionId);
+    if (questionToEdit) {
+      setEditQuestionId(questionId);
+      setEditedQuestionText(questionToEdit.QuestionText);
     }
   };
 
   const handleCancelEdit = () => {
-    if (!viewOnly) {
-      setEditQuestionId(null);
-      setEditedQuestionText("");
-    }
+    setEditQuestionId(null);
+    setEditedQuestionText("");
   };
 
   const handleChangeSwitch = () => {
@@ -624,7 +617,7 @@ function CreateInterview() {
   ) => {
     const invitationLink = `${window.location.origin}/public/${interviewUuid}?invitationCode=${invitationCode}`;
     navigator.clipboard.writeText(invitationLink);
-    console.log(`Copied to clipboard: ${invitationLink}`);
+
   };
 
   const handleGoBack = () => {
@@ -711,7 +704,7 @@ function CreateInterview() {
   const handleCopyInvitationLinkAuth = () => {
     const invitationLink = `${window.location.origin}/${interviewUuid}`;
     navigator.clipboard.writeText(invitationLink);
-    console.log(`Copied to clipboard: ${invitationLink}`);
+
   };
 
   const IsMandatory = (questionId: number) => {
@@ -722,7 +715,7 @@ function CreateInterview() {
     setSelectedCard(
       questions.reduce((max, item) => (item.Id > max ? item.Id : max), 0) + 1
     );
-    console.log("se gusarda luego de crear la pegunta?,", questions);
+
     setQuestions(questions);
   };
 
@@ -765,7 +758,7 @@ function CreateInterview() {
 
       if (accessToken) {
         const response = await callAPI(options);
-        console.log("responseremove", response);
+  
         setOpenMessage(true);
         setShowMessage({
           message: "Your question was removed successfully!",
@@ -800,7 +793,9 @@ function CreateInterview() {
 
   const handleChangeChatMode = (event: React.ChangeEvent<HTMLInputElement>) => {
     setValue((event.target as HTMLInputElement).value);
-    setChatMode((event.target as HTMLInputElement).value === 'chat'?true:false)
+    setChatMode(
+      (event.target as HTMLInputElement).value === "chat" ? true : false
+    );
   };
 
   return (
@@ -817,11 +812,11 @@ function CreateInterview() {
             "& .MuiStepIcon-root.Mui-completed": {
               color: "#28496b", // completed steps
             },
-            '& .MuiStepIcon-root.Mui-active': {
-              color: '#fff', // number color
-              backgroundColor: '#28496b', // background circle color
-              borderRadius: '50%',
-              padding: '1px',
+            "& .MuiStepIcon-root.Mui-active": {
+              color: "#fff", // number color
+              backgroundColor: "#28496b", // background circle color
+              borderRadius: "50%",
+              padding: "1px",
             },
             "& .MuiStepConnector-line": {
               borderColor: "#28496b", // connector line
@@ -1264,22 +1259,37 @@ function CreateInterview() {
                     <div className={styles.createInterview} key={question.Id}>
                       <h2>{"Question"}</h2>
                       <TextField
-                        //id={`${question.Id}`}
+                        multiline
                         label={"Question"}
                         variant="standard"
                         fullWidth
                         margin="normal"
                         className={styles.textField}
                         value={question.QuestionText}
-                        onChange={(e) => {
-                          // Update the QuestionText of the correct question based on its Id
-                          const updatedQuestions = [...questions];
-                          updatedQuestions[index] = {
-                            ...updatedQuestions[index],
-                            QuestionText: e.target.value,
-                          };
-                          setQuestions(updatedQuestions); // Assuming setQuestions updates the full array
-                        }}
+                        onChange={ (e) => setQuestions((prevQuestions) =>
+                          prevQuestions.map((q) =>
+                            q.Id === question.Id
+                              ? { ...q, QuestionText: e.target.value }
+                              : q
+                          )
+                        )
+                         }
+                      />
+                      <TextField
+                        multiline
+                        label={"Context of the question"}
+                        variant="standard"
+                        fullWidth
+                        margin="normal"
+                        className={styles.textField}
+                        value={question.Context}
+                        onChange={(e) => setQuestions((prevQuestions) =>
+                          prevQuestions.map((q) =>
+                            q.Id === question.Id
+                              ? { ...q, Context: e.target.value }
+                              : q
+                          )
+                        )}
                       />
                       <FormGroup
                         style={{
@@ -1298,19 +1308,39 @@ function CreateInterview() {
                           </Typography>
                         </div>
                         <Switch
-                          onChange={(e) => {
-                            // Update the mandatory state for the correct question based on its Id
-                            const updatedQuestions = [...questions];
-                            updatedQuestions[index] = {
-                              ...updatedQuestions[index],
-                              IsRequired: e.target.checked,
-                            };
-                            setQuestions(updatedQuestions);
-                          }}
-                          checked={question.IsRequired}
+                          onChange={(e) => setQuestions((prevQuestions) =>
+                            prevQuestions.map((q) =>
+                              q.Id === question.Id
+                                ? { ...q, IsRequired: e.target.checked }
+                                : q
+                            )
+                          )
+                          }
+                          checked={question.IsRequired }
                         />
                       </FormGroup>
+                      <div
+                    style={{
+                      display: "flex",
+                      padding: "9px",
+                      justifyContent: "center",
+                      marginTop: "24px",
+                    }}
+                  >
+                    <Button
+                      variant="outlined"
+                      onClick={() => setSelectedCard(100000001)}
+                    >
+                      Cancel
+                    </Button>
+                    
+                      <Button  variant="contained" onClick={()=>handleSaveEditedQuestion(question.Id)}>
+                        Save
+                      </Button>
+                    
+                  </div>
                     </div>
+                    
                   )
               )}
               {selectedCard ===
@@ -1329,6 +1359,15 @@ function CreateInterview() {
                     className={styles.textField}
                     value={newQuestionText}
                     onChange={(e) => setNewQuestionText(e.target.value)}
+                  />
+                  <TextField
+                    label={"Context"}
+                    variant="standard"
+                    fullWidth
+                    margin="normal"
+                    className={styles.textField}
+                    value={newQuestionContext}
+                    onChange={(e) => setNewQuestionContext(e.target.value)}
                   />
                   <FormGroup
                     style={{
@@ -1365,9 +1404,11 @@ function CreateInterview() {
                     >
                       Cancel
                     </Button>
-                    <Button variant="contained" onClick={saveNewQuestion}>
-                      Save
-                    </Button>
+                    
+                      <Button  variant="contained" onClick={saveNewQuestion}>
+                        Save
+                      </Button>
+                    
                   </div>
                 </div>
               )}
@@ -1443,10 +1484,10 @@ function CreateInterview() {
               {"Invitations"}
             </Typography>
             <FormControl>
-            <Typography variant="body2" component="div">
-                  {"Type of interview"}
-                </Typography>
-             
+              <Typography variant="body2" component="div">
+                {"Type of interview"}
+              </Typography>
+
               <RadioGroup
                 row
                 aria-labelledby="demo-row-radio-buttons-group-label"

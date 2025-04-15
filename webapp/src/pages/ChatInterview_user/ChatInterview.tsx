@@ -241,7 +241,7 @@ function ChatInterview() {
         thread_id: currentThreadId,
         question: {
           question: currentQuestion.QuestionText,
-          context: currentQuestion.context || "",
+          context: currentQuestion.Context || "",
           question_number: localQuestionIndex + 1,
           total_questions: questions.length
         },

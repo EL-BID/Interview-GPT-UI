@@ -4,7 +4,7 @@ export interface IQuestion {
   QuestionText: string;
   QuestionOrder: number;
   IsRequired: boolean;
-  context?: string;
+  Context?: string;
 }
 
 //meaning of idle: period of inactivity or a pause in participation
