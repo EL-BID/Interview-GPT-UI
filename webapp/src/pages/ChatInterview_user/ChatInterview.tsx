@@ -117,6 +117,7 @@ function ChatInterview() {
       
       let allMessages = [welcomeMessage];
       let currentQuestionIndex = 0;
+      let allQuestionsComplete = true;  // Flag para verificar si todas las preguntas están completas
 
       // Cargar el historial de todas las preguntas
       for (let i = 0; i < questions.length; i++) {
@@ -136,9 +137,8 @@ function ChatInterview() {
         
         if (questionHistory) {
           // Agregar mensajes del historial si existen
-          
           const historyMessages = questionHistory.messages
-            .filter(msg => msg.content !== questions[i].QuestionText) // Evitar duplicar la pregunta
+            .filter(msg => msg.content !== questions[i].QuestionText)
             .map(msg => ({
               ...msg,
               isComplete: true
@@ -147,7 +147,8 @@ function ChatInterview() {
           allMessages = allMessages.concat(historyMessages);
 
           if (questionHistory.is_complete !== true) {
-            // Si no es explícitamente true (puede ser false o "NS-NR")
+            // Si encontramos una pregunta incompleta
+            allQuestionsComplete = false;
             currentQuestionIndex = i;
             if (isMounted) {
               setLocalQuestionIndex(i);
@@ -158,7 +159,8 @@ function ChatInterview() {
             break;
           }
         } else {
-          // No hay historial para esta pregunta, es la siguiente a mostrar
+          // No hay historial para esta pregunta
+          allQuestionsComplete = false;
           currentQuestionIndex = i;
           if (isMounted) {
             setLocalQuestionIndex(i);
@@ -168,6 +170,11 @@ function ChatInterview() {
           }
           break;
         }
+      }
+
+      // Si todas las preguntas están completas, desactivar el input
+      if (allQuestionsComplete && isMounted) {
+        setIsInterviewComplete(true);
       }
 
       console.log("Final chat history:", allMessages);
