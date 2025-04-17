@@ -1358,7 +1358,22 @@ function CreateInterview() {
                     margin="normal"
                     className={styles.textField}
                     value={newQuestionText}
-                    onChange={(e) => setNewQuestionText(e.target.value)}
+                   onChange={(e) =>  setQuestions((prevstate: any) => [
+                        ...prevstate,
+                        {
+                          Id:
+                            questions.reduce(
+                              (max, item) => (item.Id > max ? item.Id : max),
+                              0
+                            ) + 1,
+                          InterviewId: parseInt(interviewId || "0"),
+                          QuestionText: newQuestionText,
+                          QuestionOrder: prevstate.length + 1,
+                          IsRequired: isMandatory,
+                          Context: newQuestionContext,
+                        },
+                      ])}
+  
                   />
                   <TextField
                     label={"Context"}
@@ -1367,7 +1382,23 @@ function CreateInterview() {
                     margin="normal"
                     className={styles.textField}
                     value={newQuestionContext}
-                    onChange={(e) => setNewQuestionContext(e.target.value)}
+                    onChange={(e) =>  setQuestions((prevstate: any) => [
+                      ...prevstate,
+                      {
+                        Id:
+                          questions.reduce(
+                            (max, item) => (item.Id > max ? item.Id : max),
+                            0
+                          ) + 1,
+                        InterviewId: parseInt(interviewId || "0"),
+                        QuestionText: newQuestionText,
+                        QuestionOrder: prevstate.length + 1,
+                        IsRequired: isMandatory,
+                        Context: newQuestionContext,
+                      },
+                    ])}
+
+                    
                   />
                   <FormGroup
                     style={{
