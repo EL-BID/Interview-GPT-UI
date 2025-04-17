@@ -101,7 +101,8 @@ const Questions: React.FC<AppRoutesProps> = ({
   const [previousAnswer, setPreviousAnswer] = useState<string>("");
 
   useEffect(() => {
-  console.log("responses",responses)
+    console.log("currentQuestion", currentQuestion);
+    console.log("responses", responses);
     if (
       currentQuestion &&
       currentQuestion.Id !== undefined &&
@@ -174,7 +175,7 @@ const Questions: React.FC<AppRoutesProps> = ({
     // Crear el objeto de respuesta incluyendo el Id si existe una respuesta previa
     const newAnswer = {
       ...createAnswer(answer),
-      ...(savedResponse?.Id && { Id: savedResponse.Id })
+      ...(savedResponse?.Id && { Id: savedResponse.Id }),
     };
     console.log("newAnswer:", newAnswer);
 
@@ -299,31 +300,13 @@ const Questions: React.FC<AppRoutesProps> = ({
           style={isSmall ? { justifyContent: "space-between" } : {}}
         >
           <div
-            style={{ marginBottom: "10px", marginTop: "20px", width: "100%" }}
+            style={{ marginBottom: "10px", width: "100%" }} //marginTop: "20px",
           >
             <LinearProgress
               variant="determinate"
               value={(100 / questions.length) * (currentQuestionIndex + 1)}
             />
             <br></br>
-            <Button
-              variant="text"
-              sx={{
-                position: "absolute",
-                backgroundColor: "transparent",
-                border: "none",
-                boxShadow: "none",
-                left: 0,
-                "&:hover": {
-                  backgroundColor: "transparent",
-                },
-              }}
-            >
-              <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
-            </Button>
-
-           
-           
             {interview?.ChatMode ? (
               <ChatInterview 
                 onAllQuestionsComplete={handleAllQuestionsComplete} 
@@ -331,16 +314,31 @@ const Questions: React.FC<AppRoutesProps> = ({
               />
             ) : (
               <>
-               <Typography variant="h6" sx={{ fontWeight: "bold" }}>
-              {t("general.question")} {currentQuestionIndex + 1}
-            </Typography>
+                <Button
+                  variant="text"
+                  sx={{
+                    position: "absolute",
+                    backgroundColor: "transparent",
+                    border: "none",
+                    boxShadow: "none",
+                    left: 0,
+                    "&:hover": {
+                      backgroundColor: "transparent",
+                    },
+                  }}
+                >
+                  <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
+                </Button>
+                <Typography variant="h6" sx={{ fontWeight: "bold" }}>
+                  {t("general.question")} {currentQuestionIndex + 1}
+                </Typography>
                 <h2>
                   {currentQuestion?.QuestionText}{" "}
                   <p style={{ margin: 0 }}>
-              {currentQuestionIndex + 1}
-              {t("general.progress")}
-              {questions.length}
-            </p>
+                    {currentQuestionIndex + 1}
+                    {t("general.progress")}
+                    {questions.length}
+                  </p>
                   <IconButton
                     onClick={() =>
                       handleSpeak(currentQuestion?.QuestionText || "")

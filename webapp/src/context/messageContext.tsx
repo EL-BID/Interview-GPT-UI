@@ -54,7 +54,7 @@ function MessageContext({ children }: { children: React.ReactNode }) {
             }}
         >
             {children}
-            <Snackbar
+          { showMessage.message && <Snackbar
                 open={openMessage}
                 autoHideDuration={3000}
                 onClose={handleCloseAlertDelete}
@@ -69,7 +69,7 @@ function MessageContext({ children }: { children: React.ReactNode }) {
                 >
                     {showMessage.message}
                 </Alert>
-            </Snackbar>
+            </Snackbar>}
         </MessageStore.Provider>
     );
 }
