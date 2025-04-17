@@ -30,7 +30,12 @@ import { responseStore } from "../../context/responseContext";
 const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 const chatbotEndpoint = "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
 
-function ChatInterview() {
+interface ChatInterviewProps {
+  onAllQuestionsComplete?: (isComplete: boolean) => void;
+  onQuestionProgress?: (currentIndex: number) => void;
+}
+
+function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInterviewProps) {
   const [chatHistory, setChatHistory] = useState<
     Array<{ role: string; content: string; isComplete: boolean }>
   >([]);
@@ -155,6 +160,7 @@ function ChatInterview() {
               setCurrentQuestionIndex(i);
               setCurrentQuestion(questions[i]);
               setCurrentThreadId(`${invitationCode}_${questions[i].Id}`);
+              onQuestionProgress?.(i);
             }
             break;
           }
@@ -167,14 +173,17 @@ function ChatInterview() {
             setCurrentQuestionIndex(i);
             setCurrentQuestion(questions[i]);
             setCurrentThreadId(`${invitationCode}_${questions[i].Id}`);
+            onQuestionProgress?.(i);
           }
           break;
         }
       }
 
-      // Si todas las preguntas están completas, desactivar el input
+      // Si todas las preguntas están completas, desactivar el input y notificar al padre
       if (allQuestionsComplete && isMounted) {
         setIsInterviewComplete(true);
+        onAllQuestionsComplete?.(true);
+        onQuestionProgress?.(questions.length - 1);
       }
 
       console.log("Final chat history:", allMessages);
@@ -188,7 +197,7 @@ function ChatInterview() {
     return () => {
       isMounted = false;
     };
-  }, [interview, questions, invitationCode, t]);
+  }, [interview, questions, invitationCode, t, onAllQuestionsComplete, onQuestionProgress]);
 
   useEffect(() => {
     if (!listening && transcript !== "") {
@@ -318,6 +327,8 @@ function ChatInterview() {
           // Verificar si es la última pregunta
           if (localQuestionIndex === questions.length - 1) {
             setIsInterviewComplete(true);
+            onAllQuestionsComplete?.(true);
+            onQuestionProgress?.(localQuestionIndex);
           } else {
             const nextQuestionIndex = localQuestionIndex + 1;
             if (nextQuestionIndex < questions.length) {
@@ -326,6 +337,7 @@ function ChatInterview() {
               setCurrentQuestionIndex(nextQuestionIndex);
               setCurrentQuestion(nextQuestion);
               setCurrentThreadId(`${invitationCode}_${nextQuestion.Id}`);
+              onQuestionProgress?.(nextQuestionIndex);
               const nextQuestionMessage = {
                 role: "assistant",
                 content: nextQuestion.QuestionText,

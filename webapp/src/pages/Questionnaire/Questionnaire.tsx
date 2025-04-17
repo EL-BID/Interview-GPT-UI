@@ -144,18 +144,44 @@ const Questions: React.FC<AppRoutesProps> = ({
   };
 
   const handleNextQuestion = async () => {
-    if (!currentQuestion?.Id) return;
+    console.log("Iniciando handleNextQuestion");
+    
+    if (interview?.ChatMode) {
+      console.log("Modo chat activado");
+      // En modo chat, navegamos a results cuando todas las preguntas estén completas
+      if (allQuestionsComplete) {
+        console.log("Todas las preguntas completas, navegando a results");
+        if (invitationCode) {
+          navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
+        } else if (accessToken) {
+          navigate(`/${uuid}/Result`);
+        }
+      }
+      return;
+    }
+
+    // Lógica para modo no chat
+    if (!currentQuestion?.Id) {
+      console.log("No hay currentQuestion.Id");
+      return;
+    }
     resetTranscript();
 
     // Obtener la respuesta guardada para la pregunta actual
-    const savedResponse = responses[currentQuestion.Id]
-    console.log("savedResponse",savedResponse)
+    const savedResponse = responses[currentQuestion.Id];
+    console.log("savedResponse:", savedResponse);
     
     // Crear el objeto de respuesta incluyendo el Id si existe una respuesta previa
     const newAnswer = {
       ...createAnswer(answer),
       ...(savedResponse?.Id && { Id: savedResponse.Id })
     };
+    console.log("newAnswer:", newAnswer);
+
+    console.log("presione generate");
+    // Guardar la respuesta actual
+    await updateAnswer(currentQuestion.Id, newAnswer);
+    console.log("Respuesta guardada");
 
     if (currentQuestionIndex < (questions.length || 0) - 1) {
       setFeedback("");
@@ -169,12 +195,9 @@ const Questions: React.FC<AppRoutesProps> = ({
       } else if (accessToken) {
         navigate(`/${uuid}/questions/${currentQuestionIndex + 2}`);
       }
-
       setCurrentQuestionIndex(currentQuestionIndex + 1);
       setCurrentQuestion(questions[currentQuestionIndex + 1]);
-      await updateAnswer(currentQuestion.Id, newAnswer);
     } else {
-      await updateAnswer(currentQuestion.Id, newAnswer);
       if (invitationCode) {
         navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
       } else if (accessToken) {
@@ -250,6 +273,16 @@ const Questions: React.FC<AppRoutesProps> = ({
     }
   };
 
+  const [allQuestionsComplete, setAllQuestionsComplete] = useState<boolean>(false);
+
+  const handleAllQuestionsComplete = (isComplete: boolean) => {
+    setAllQuestionsComplete(isComplete);
+  };
+
+  const handleQuestionProgress = (currentIndex: number) => {
+    setCurrentQuestionIndex(currentIndex);
+  };
+
   return (
     <>
       <UpperBar
@@ -292,7 +325,10 @@ const Questions: React.FC<AppRoutesProps> = ({
            
            
             {interview?.ChatMode ? (
-             <ChatInterview></ChatInterview>
+              <ChatInterview 
+                onAllQuestionsComplete={handleAllQuestionsComplete} 
+                onQuestionProgress={handleQuestionProgress}
+              />
             ) : (
               <>
                <Typography variant="h6" sx={{ fontWeight: "bold" }}>
@@ -428,13 +464,18 @@ const Questions: React.FC<AppRoutesProps> = ({
 
           <Button
             variant="contained"
-            onClick={handleNextQuestion}
+            onClick={() => {
+              console.log("Botón presionado");
+              handleNextQuestion();
+            }}
             disabled={
-              currentQuestion?.IsRequired
-                ? answer.length > 0
-                  ? false
-                  : true
-                : false
+              interview?.ChatMode
+                ? !allQuestionsComplete
+                : currentQuestion?.IsRequired
+                  ? answer.length > 0
+                    ? false
+                    : true
+                  : false
             }
             sx={{
               width: "90%",
@@ -445,13 +486,11 @@ const Questions: React.FC<AppRoutesProps> = ({
               },
             }}
           >
-            {t(
-              `general.${
-                currentQuestionIndex < (questions.length || 0) - 1
-                  ? "next"
-                  : "generate"
-              }`
-            )}
+            {interview?.ChatMode
+              ? t("general.generate")
+              : currentQuestionIndex < (questions.length || 0) - 1
+                ? t("general.next")
+                : t("general.generate")}
           </Button>
           <FeedbackSlider
             isVisible={showFeedback}
