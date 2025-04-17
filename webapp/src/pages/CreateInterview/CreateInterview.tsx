@@ -192,7 +192,7 @@ function CreateInterview() {
           );
 
           if (interview) {
-          
+          console.log("definitivoineterfecve", interview)
             setRequireAuth(interview.AuthOnly);
             setCompletedMessage(interview.CompletedMessage);
             setCompletedTitle(interview.CompletedTitle);
@@ -1478,7 +1478,7 @@ function CreateInterview() {
           </div>
         )}
         {activeStep === 2 && (
-          <div style={{ marginTop: "1.2rem", width: "60%", padding: "30px" }}>
+          <div style={{ marginTop: "1.2rem", width: "100%", padding: "30px" }}>
             {/*   <h4 style={{ marginTop: "50px", marginBottom: "-20px" }}>General Description</h4> */}
             <Typography variant="h6" className={styles.title}>
               {"Invitations"}
@@ -1492,7 +1492,7 @@ function CreateInterview() {
                 row
                 aria-labelledby="demo-row-radio-buttons-group-label"
                 name="row-radio-buttons-group"
-                value={value}
+                value={chatMode === false ?"question":"chat"}
                 onChange={handleChangeChatMode}
               >
                 <FormControlLabel

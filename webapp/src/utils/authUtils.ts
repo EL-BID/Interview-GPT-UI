@@ -52,7 +52,7 @@ export const getInitials = (account: AccountInfo | null) => {
   if (!account || !account.name) {
     return "";
   }
-  console.log(account.name);
+
   if (account.name.includes(",")) {
     const name = account.name?.split(", ").reverse();
     return name[0][0] + name[name.length - 1][0];

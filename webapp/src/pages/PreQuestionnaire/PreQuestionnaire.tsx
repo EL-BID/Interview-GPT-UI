@@ -41,25 +41,27 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
     }
   };
 
-  const typeInterview = true
+   const {
+      interview
+    } = useContext(QuestionStore);
   const [step, setStep] = useState<"welcome" | "instructions">("welcome");
 
   const dispatch = useDispatch();
 
   const { welcomeMessage, welcomeTitle } = useContext(QuestionStore);
-
+console.log("interview?.ChatMode", interview?.ChatMode)
   const startInterview = () => {
-    if (uuid !== null && invitationCode !== null && !typeInterview) {
+    if (uuid !== null && invitationCode !== null && interview?.ChatMode === false ) {
       navigate(`/public/${uuid}/questions/1?invitationCode=${invitationCode}`);
       /* dispatch(fetchQuestions({ uuid, invitationCode })) */
     } 
-    else if (uuid !== null && invitationCode !== null && typeInterview) {
+    else if (uuid !== null && invitationCode !== null && interview?.ChatMode) {
       navigate(`/public/${uuid}/questions/chatInterview?invitationCode=${invitationCode}`);
     }
-    else if (uuid !== null && accessToken && !typeInterview) {
+    else if (uuid !== null && accessToken && interview?.ChatMode === false ) {
       navigate(`/${uuid}/questions/1`);
     }
-    else if (uuid !== null && accessToken && typeInterview) {
+    else if (uuid !== null && accessToken && interview?.ChatMode) {
       navigate(`/${uuid}/questions/`);
     }
   };

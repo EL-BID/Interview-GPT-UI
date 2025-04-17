@@ -73,7 +73,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   >(null);
   const [openDialog, setOpenDialog] = React.useState(false);
   const accessToken = useAuthToken();
-  console.log("accessToken", accessToken)
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 
@@ -192,7 +191,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       const results = []
 
       for (const interview of selectedInterviews) {
-        console.log("interview", interview);
 
         const options = {
           accessToken,
@@ -629,7 +627,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               .map((session: any) => session.SessionId) // Extract unique users
           ).size;
           newResults[row.Id] = userCount
-          console.log("newResults", newResults)
 
           setQtyResults(newResults)
 

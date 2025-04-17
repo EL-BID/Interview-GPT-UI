@@ -485,7 +485,7 @@ function ChatInterview() {
   return (
     <section className={styles.container}>
       <div className={styles.container_center}>
-        <Box className={styles.chat} sx={{ height: "85%" }}>
+        <Box className={styles.chat} sx={{ height: "100%" }}>
           <FormControl
             fullWidth
             sx={{ height: "100%", alignItems: "flex-start" }}
@@ -528,7 +528,9 @@ function ChatInterview() {
             />
           </FormControl>
         </Box>
-        <div
+        {isInterviewComplete?
+        (<div style={{marginTop:"-200px"}}></div>
+        ):( <div
           className={styles.container_input}
           style={{
             display: "flex",
@@ -585,6 +587,9 @@ function ChatInterview() {
             <SendOutlinedIcon color="primary" />
           </div>
         </div>
+
+        )}
+       
       </div>
     </section>
   );
