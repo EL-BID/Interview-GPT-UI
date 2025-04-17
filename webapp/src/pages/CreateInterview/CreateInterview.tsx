@@ -192,7 +192,7 @@ function CreateInterview() {
           );
 
           if (interview) {
-          
+          console.log("definitivoineterfecve", interview)
             setRequireAuth(interview.AuthOnly);
             setCompletedMessage(interview.CompletedMessage);
             setCompletedTitle(interview.CompletedTitle);
@@ -1358,7 +1358,22 @@ function CreateInterview() {
                     margin="normal"
                     className={styles.textField}
                     value={newQuestionText}
-                    onChange={(e) => setNewQuestionText(e.target.value)}
+                   onChange={(e) =>  setQuestions((prevstate: any) => [
+                        ...prevstate,
+                        {
+                          Id:
+                            questions.reduce(
+                              (max, item) => (item.Id > max ? item.Id : max),
+                              0
+                            ) + 1,
+                          InterviewId: parseInt(interviewId || "0"),
+                          QuestionText: newQuestionText,
+                          QuestionOrder: prevstate.length + 1,
+                          IsRequired: isMandatory,
+                          Context: newQuestionContext,
+                        },
+                      ])}
+  
                   />
                   <TextField
                     label={"Context"}
@@ -1367,7 +1382,23 @@ function CreateInterview() {
                     margin="normal"
                     className={styles.textField}
                     value={newQuestionContext}
-                    onChange={(e) => setNewQuestionContext(e.target.value)}
+                    onChange={(e) =>  setQuestions((prevstate: any) => [
+                      ...prevstate,
+                      {
+                        Id:
+                          questions.reduce(
+                            (max, item) => (item.Id > max ? item.Id : max),
+                            0
+                          ) + 1,
+                        InterviewId: parseInt(interviewId || "0"),
+                        QuestionText: newQuestionText,
+                        QuestionOrder: prevstate.length + 1,
+                        IsRequired: isMandatory,
+                        Context: newQuestionContext,
+                      },
+                    ])}
+
+                    
                   />
                   <FormGroup
                     style={{
@@ -1478,7 +1509,7 @@ function CreateInterview() {
           </div>
         )}
         {activeStep === 2 && (
-          <div style={{ marginTop: "1.2rem", width: "60%", padding: "30px" }}>
+          <div style={{ marginTop: "1.2rem", width: "100%", padding: "30px" }}>
             {/*   <h4 style={{ marginTop: "50px", marginBottom: "-20px" }}>General Description</h4> */}
             <Typography variant="h6" className={styles.title}>
               {"Invitations"}
@@ -1492,7 +1523,7 @@ function CreateInterview() {
                 row
                 aria-labelledby="demo-row-radio-buttons-group-label"
                 name="row-radio-buttons-group"
-                value={value}
+                value={chatMode === false ?"question":"chat"}
                 onChange={handleChangeChatMode}
               >
                 <FormControlLabel
