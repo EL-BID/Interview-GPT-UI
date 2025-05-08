@@ -110,6 +110,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
       if (!isMounted || !interview || !questions || questions.length === 0 || !invitationCode) return;
 
       console.log("Starting loadInitialHistory with questions:", questions);
+      console.log("Interview:", interview);
       // Mostrar el mensaje de bienvenida
       const initialGreeting = t("general.admin.welcomechat", {
         interviewTitle: interview.Title,
@@ -258,6 +259,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           nombre: "",
         },
         user_response: answer,
+        description: interview?.Description || ""
       };
 
       const options = {

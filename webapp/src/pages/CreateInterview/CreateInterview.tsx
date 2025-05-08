@@ -507,7 +507,7 @@ function CreateInterview() {
         InterviewId: parseInt(interviewId || "0"),
         Labels: tags,
       };
-      saveTags(tagData);
+      //saveTags(tagData);
       const interviewData: any = {
         Uuid: interviewUuid,
         Title: interviewName,
@@ -1147,7 +1147,7 @@ function CreateInterview() {
                                         variant="body2"
                                         color="text.secondary"
                                       >
-                                        {"Audio response"}
+                                        {""}
                                       </Typography>
                                     </div>
                                   </div>
