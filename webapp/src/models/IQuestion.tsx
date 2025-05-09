@@ -111,6 +111,7 @@ export interface IChatRequest {
     nombre: string;
   };
   user_response: string;
+  description: string;
 }
 
 export interface ICheckpointMessage {

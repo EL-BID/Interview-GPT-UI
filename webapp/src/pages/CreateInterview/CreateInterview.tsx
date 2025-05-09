@@ -364,8 +364,7 @@ function CreateInterview() {
   //general: save data button next
   const saveAnswersByNext = async () => {
     if (activeStep === 0) {
-     console.log('step0no uuid')
-      // saveTags(tagData);
+      
       const interviewData: any = {
         Uuid: interviewUuid,
         Title: interviewName,
