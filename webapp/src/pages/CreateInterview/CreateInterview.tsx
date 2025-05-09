@@ -83,10 +83,10 @@ function CreateInterview() {
   const [newQuestionContext, setNewQuestionContext] = useState("");
   const [isMandatory, setIsMandatory] = useState(false);
   const [requireAuth, setRequireAuth] = useState(false);
-  const [welcomeTitle, setWelcomeTitle] = useState("");
-  const [welcomeMessage, setWelcomeMessage] = useState("");
-  const [completedTitle, setCompletedTitle] = useState("Thank You for Completing the Interview");
-  const [completedMessage, setCompletedMessage] = useState("");
+  const [welcomeTitle, setWelcomeTitle] = useState("Hi welcome to our interview");
+  const [welcomeMessage, setWelcomeMessage] = useState("We're excited to have you on board. Are you ready to begin?");
+  const [completedTitle, setCompletedTitle] = useState("Thank You for completing the interview");
+  const [completedMessage, setCompletedMessage] = useState("Thank you for your responses, they are highly valuable to us!");
   const [openDialogConfirmation, setOpenDialogConfirmation] =
     React.useState(false);
   const [selectedCardRemove, setSelectedCardRemove] = React.useState(0);
@@ -383,12 +383,8 @@ function CreateInterview() {
         Uuid: interviewUuid || newInterview?.Uuid,
         WelcomeMessage: welcomeMessage,
         WelcomeTitle: welcomeTitle,
-        CompletedMessage: completedMessage
-          ? completedMessage
-          : "Thank you for taking the time to complete the interview! We appreciate your input and will review your responses carefully.",
+        CompletedMessage: completedMessage,
         CompletedTitle: completedTitle
-          ? completedTitle
-          : "Thank You for Completing the Interview",
       };
 
       saveInterviewAnswersFunction(interviewData);
@@ -677,6 +673,8 @@ function CreateInterview() {
             setNewIsMandatory={setNewIsMandatory}
             newIsMandatory={newIsMandatory}
             newInterview={newInterview}
+            completedTitle={completedTitle}
+            completedMessage ={completedMessage}
           />
         )}
         {activeStep === 2 && (

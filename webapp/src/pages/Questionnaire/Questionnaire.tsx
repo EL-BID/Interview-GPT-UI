@@ -459,37 +459,39 @@ const Questions: React.FC<AppRoutesProps> = ({
               </>
             )}
           </div>
-
-          <Button
-            variant="contained"
-            onClick={() => {
-              console.log("Botón presionado");
-              handleNextQuestion();
-            }}
-            disabled={
-              interview?.ChatMode
-                ? !allQuestionsComplete
-                : currentQuestion?.IsRequired
-                  ? answer.length > 0
-                    ? false
-                    : true
-                  : false
-            }
-            sx={{
-              width: "90%",
-              maxWidth: "400px",
-              backgroundColor: isDisabled ? "lightgray" : "primary.main",
-              "&:hover": {
-                backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-              },
-            }}
-          >
             {interview?.ChatMode
-              ? t("general.generate")
-              : currentQuestionIndex < (questions.length || 0) - 1
-                ? t("general.next")
-                : t("general.generate")}
-          </Button>
+                ? !allQuestionsComplete: <Button
+                variant="contained"
+                onClick={() => {
+                  console.log("Botón presionado");
+                  handleNextQuestion();
+                }}
+                disabled={
+                  interview?.ChatMode
+                    ? !allQuestionsComplete
+                    : currentQuestion?.IsRequired
+                      ? answer.length > 0
+                        ? false
+                        : true
+                      : false
+                }
+                sx={{
+                  width: "90%",
+                  maxWidth: "400px",
+                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                  "&:hover": {
+                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                  },
+                }}
+              >
+                {interview?.ChatMode 
+                  ? t("general.generate")
+                  : currentQuestionIndex < (questions.length || 0) - 1
+                    ? t("general.next")
+                    : t("general.generate")}
+              </Button>
+              }
+         
           <FeedbackSlider
             isVisible={showFeedback}
             feedback={feedback}
