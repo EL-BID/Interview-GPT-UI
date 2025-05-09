@@ -26,9 +26,11 @@ import { IQuestion, IChatResponse, IChatRequest, ICheckpointResponse } from "../
 import { IAnswerData } from "../../models/IAnswer";
 import { QuestionStore } from "../../context/questionContext";
 import { responseStore } from "../../context/responseContext";
+import { useLanguage } from '../../context/languageContext';
 
 const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
-const chatbotEndpoint = "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
+//const chatbotEndpoint = "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
+const chatbotEndpoint = "http://localhost:7071/api";
 
 interface ChatInterviewProps {
   onAllQuestionsComplete?: (isComplete: boolean) => void;
@@ -69,6 +71,8 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
   } = useContext(QuestionStore);
 
   const { responses, updateAnswer } = useContext(responseStore);
+
+  const { currentLanguage } = useLanguage();
 
   // Función para cargar el historial inicial de una pregunta específica
   const loadQuestionHistory = async (question: IQuestion, questionIndex: number) => {
@@ -259,7 +263,8 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           nombre: "",
         },
         user_response: answer,
-        description: interview?.Description || ""
+        description: interview?.Description || "",
+        language: currentLanguage
       };
 
       const options = {

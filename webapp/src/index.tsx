@@ -9,12 +9,15 @@ import { msalInstance } from "./authConfig";
 import { Provider } from "react-redux";
 import { MsalProvider } from "@azure/msal-react";
 import store from "./store/store";
+import { LanguageProvider } from './context/languageContext';
 
 ReactDOM.render(
   <Provider store={store}>
     <React.StrictMode>
       <MsalProvider instance={msalInstance}>
-        <App />
+        <LanguageProvider>
+          <App />
+        </LanguageProvider>
       </MsalProvider>
     </React.StrictMode>
   </Provider>,
