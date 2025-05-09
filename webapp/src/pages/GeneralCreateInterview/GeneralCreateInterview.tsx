@@ -64,6 +64,7 @@ const GeneralCreateInterview = ({
     }
   };
 
+        
 
   return (
     <div className={styles.summary}>
@@ -115,23 +116,37 @@ const GeneralCreateInterview = ({
           <Autocomplete
             multiple
             //disableClearable={viewOnly}
-
+            filterSelectedOptions
             options={[]}
             fullWidth
             freeSolo
-            limitTags={3}
-            getOptionLabel={(option) => option}
+            //limitTags={3}
+            getOptionLabel={(option) => {
+              if (typeof option === "string") {
+                return option;
+              }
+              return option?.Label && option.Label;
+            }}
             value={tags}
-            onChange={(event: any, newValue: string[], reason) => {
-              setTags(newValue);
+            onChange={(event, newValue) => {
+              const formattedTags = newValue.map((item) => {
+                if (typeof item === "string") {
+                  return { Label: item };
+                }
+                return item;
+              });
+              setTags(formattedTags);
             }}
             inputValue={tagInput}
-            onInputChange={(event, newInputValue) => {
-              setTagInput(newInputValue);
+            onInputChange={(event, newInputValue, reason) => {
+              if (reason !== 'reset') {
+                setTagInput(newInputValue);
+              }
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                setTags([...tags, tagInput]);
+              if (e.key === "Enter" && tagInput.trim() !== "") {
+                e.preventDefault();
+                setTags([...tags, { Label: tagInput }]);
                 setTagInput("");
               }
             }}

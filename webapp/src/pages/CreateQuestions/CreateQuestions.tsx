@@ -57,7 +57,8 @@ const CreateQuestions = ({
   setQuestionContext,
   questionContext,
   setNewIsMandatory,
-  newIsMandatory
+  newIsMandatory, 
+  newInterview
 
 }: any) => {
   const { t } = useTranslation();
@@ -102,7 +103,7 @@ const CreateQuestions = ({
 
    //step2 save new question
    const saveNewQuestion = () => {
-    console.log("questionslist", questions)
+    console.log("interviewId", interviewId)
     if (questiontext.trim()) {
       setQuestions((prevstate: any) => [
         ...prevstate,
@@ -112,13 +113,14 @@ const CreateQuestions = ({
               (max:number, item:IQuestion) => (item.Id > max ? item.Id : max),
               0
             ) + 1,
-          InterviewId: parseInt(interviewId || "0"),
+          InterviewId: parseInt(interviewId || newInterview.Id || "0"),
           QuestionText: questiontext,
           QuestionOrder: prevstate.length + 1,
           IsRequired: newIsMandatory,
           Context: questionContext,
         },
       ]);
+      console.log("question", questions)
       setQuestionText("");
       setQuestionContext("");
       setNewIsMandatory(false);
