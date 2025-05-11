@@ -6,7 +6,7 @@ import translationES from "./i18n/es.json";
 // don't want to use this?
 // have a look at the Quick start guide
 // for passing in lng and translations on init
-const language = "en";
+const language = "es";
 
 const resources = {
     en: {

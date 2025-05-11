@@ -7,6 +7,7 @@ import {
   CircularProgress,
   Avatar,
   Divider,
+  Typography,
 } from "@mui/material";
 import React, { useState, useEffect, useRef, useCallback, useContext } from "react";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
@@ -45,6 +46,8 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
   const [isInterviewComplete, setIsInterviewComplete] = useState<boolean>(false);
   const [localQuestionIndex, setLocalQuestionIndex] = useState<number>(0);
   const [currentThreadId, setCurrentThreadId] = useState<string>("");
+  const [isLoadingInitialHistory, setIsLoadingInitialHistory] = useState<boolean>(true);
+  const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [searchParams] = useSearchParams();
@@ -113,6 +116,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
     const loadInitialHistory = async () => {
       if (!isMounted || !interview || !questions || questions.length === 0 || !invitationCode) return;
 
+      setIsLoadingInitialHistory(true);
       console.log("Starting loadInitialHistory with questions:", questions);
       console.log("Interview:", interview);
       // Mostrar el mensaje de bienvenida
@@ -194,6 +198,8 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
       console.log("Final chat history:", allMessages);
       if (isMounted) {
         setChatHistory(allMessages);
+        setIsLoadingInitialHistory(false);
+        setIsInitialLoad(false);
       }
     };
 
@@ -532,7 +538,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
                 "& .MuiOutlinedInput-root": {
                   height: "100%",
                   "& fieldset": {
-                    border: "none", // 👈 THIS REMOVES THE OUTLINE BORDER
+                    border: "none",
                   },
                 },
                 "& .MuiOutlinedInput-input": {
@@ -547,68 +553,81 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
             />
           </FormControl>
         </Box>
-        {isInterviewComplete?
-        (<div style={{marginTop:"-200px"}}></div>
-        ):( <div
-          className={styles.container_input}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-            padding: "8px 16px",
-            borderTop: "1px solid #e0e0e0",
-            backgroundColor: "white",
-          }}
-        >
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            {isRecording ? (
-              <IconButton color="error" onClick={handleStopRecording} disabled={isInterviewComplete}>
-                <StopIcon />
-              </IconButton>
-            ) : (
-              <IconButton color="primary" onClick={handleStartRecording} disabled={isInterviewComplete || !isMicrophoneAvailable}>
-                <MicIcon />
-              </IconButton>
-            )}
-          </div>
-          <Divider orientation="vertical" flexItem />
-          <TextField
-            value={answer}
-            onChange={handleAnswerChange}
-            variant="outlined"
-            multiline
-            inputProps={{ cols: 40, ref: inputRef }}
-            fullWidth
-            placeholder="Start typing.."
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSendMessage();
-              }
-            }}
-            disabled={isStreaming || isInterviewComplete}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": {
-                  border: "none", // 👈 removes the border!
-                },
-              },
-            }}
-          />
+        {isInitialLoad && isLoadingInitialHistory ? (
+          <Box sx={{ 
+            display: 'flex', 
+            flexDirection: 'column',
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            height: '100px',
+            gap: 2
+          }}>
+            <CircularProgress />
+            <Typography variant="body1" color="text.secondary">
+              Cargando mensajes...
+            </Typography>
+          </Box>
+        ) : isInterviewComplete ? (
+          <div style={{marginTop:"-200px"}}></div>
+        ) : (
           <div
-            className={styles.icon}
-            onClick={handleSendMessage}
+            className={styles.container_input}
             style={{
-              opacity: isStreaming ? 0.5 : 1,
-              cursor: isStreaming ? "not-allowed" : "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              padding: "8px 16px",
+              borderTop: "1px solid #e0e0e0",
+              backgroundColor: "white",
             }}
           >
-            <SendOutlinedIcon color="primary" />
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              {isRecording ? (
+                <IconButton color="error" onClick={handleStopRecording} disabled={isInterviewComplete}>
+                  <StopIcon />
+                </IconButton>
+              ) : (
+                <IconButton color="primary" onClick={handleStartRecording} disabled={isInterviewComplete || !isMicrophoneAvailable}>
+                  <MicIcon />
+                </IconButton>
+              )}
+            </div>
+            <Divider orientation="vertical" flexItem />
+            <TextField
+              value={answer}
+              onChange={handleAnswerChange}
+              variant="outlined"
+              multiline
+              inputProps={{ cols: 40, ref: inputRef }}
+              fullWidth
+              placeholder="Start typing.."
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSendMessage();
+                }
+              }}
+              disabled={isStreaming || isInterviewComplete}
+              sx={{
+                "& .MuiOutlinedInput-root": {
+                  "& fieldset": {
+                    border: "none", // 👈 removes the border!
+                  },
+                },
+              }}
+            />
+            <div
+              className={styles.icon}
+              onClick={handleSendMessage}
+              style={{
+                opacity: isStreaming ? 0.5 : 1,
+                cursor: isStreaming ? "not-allowed" : "pointer",
+              }}
+            >
+              <SendOutlinedIcon color="primary" />
+            </div>
           </div>
-        </div>
-
         )}
-       
       </div>
     </section>
   );

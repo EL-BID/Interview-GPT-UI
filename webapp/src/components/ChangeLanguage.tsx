@@ -30,12 +30,13 @@ function ChangeLanguage() {
                     color: "#fff",
                 }}
             >
-                <option style={{ color: "black" }} value="en">
-                    English
-                </option>
                 <option style={{ color: "black" }} value="es">
                     Español
                 </option>
+                <option style={{ color: "black" }} value="en">
+                    English
+                </option>
+                
             </Select>
         </IconButton>
     )
