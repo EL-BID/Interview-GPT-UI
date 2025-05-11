@@ -30,8 +30,8 @@ import { responseStore } from "../../context/responseContext";
 import { useLanguage } from '../../context/languageContext';
 
 const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
-//const chatbotEndpoint = "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
-const chatbotEndpoint = "http://localhost:7071/api";
+const chatbotEndpoint = "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
+//const chatbotEndpoint = "http://localhost:7071/api";
 
 interface ChatInterviewProps {
   onAllQuestionsComplete?: (isComplete: boolean) => void;
