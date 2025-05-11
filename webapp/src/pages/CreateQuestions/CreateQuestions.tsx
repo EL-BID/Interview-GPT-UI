@@ -57,7 +57,8 @@ const CreateQuestions = ({
   setQuestionContext,
   questionContext,
   setNewIsMandatory,
-  newIsMandatory
+  newIsMandatory, 
+  newInterview
 
 }: any) => {
   const { t } = useTranslation();
@@ -102,7 +103,7 @@ const CreateQuestions = ({
 
    //step2 save new question
    const saveNewQuestion = () => {
-    console.log("questionslist", questions)
+    console.log("interviewId", interviewId)
     if (questiontext.trim()) {
       setQuestions((prevstate: any) => [
         ...prevstate,
@@ -112,13 +113,14 @@ const CreateQuestions = ({
               (max:number, item:IQuestion) => (item.Id > max ? item.Id : max),
               0
             ) + 1,
-          InterviewId: parseInt(interviewId || "0"),
+          InterviewId: parseInt(interviewId || newInterview.Id || "0"),
           QuestionText: questiontext,
           QuestionOrder: prevstate.length + 1,
           IsRequired: newIsMandatory,
           Context: questionContext,
         },
       ]);
+      console.log("questionsssnew", questions)
       setQuestionText("");
       setQuestionContext("");
       setNewIsMandatory(false);
@@ -396,6 +398,7 @@ const CreateQuestions = ({
         {selectedCard === 100000000 && (
           <div className={styles.createInterview}>
             <h2>Welcome Screen</h2>
+            <p style={{marginTop:"-20px", fontSize:"10px", fontStyle:"oblique"}}>We encourage you to custom the title and message</p>
             <TextField
               label={"Title"}
               variant="standard"
@@ -582,42 +585,8 @@ const CreateQuestions = ({
         {selectedCard === 100000002 && (
           <div className={styles.createInterview}>
             <h2>Thank you Screen</h2>
-            <FormGroup
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                marginTop: "40px",
-                justifyContent: "space-between",
-              }}
-            >
-              <div style={{ marginLeft: "6px" }}>
-                <Typography variant="body2" component="div">
-                  {"Custom message"}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {"Optional message"}
-                </Typography>
-              </div>
-
-              <Switch
-                checked={
-                  (completedTitle && completedTitle.length > 0) ||
-                  (completedMessage && completedMessage.length > 0) ||
-                  checkedCcustom
-                }
-                onChange={(e) => {
-                  setCheckedCcustom(e.target.checked);
-                  if (!e.target.checked) {
-                    setCompletedTitle("");
-                    setCompletedMessage("");
-                  }
-                }}
-              />
-              {((completedTitle && completedTitle.length > 0) ||
-                (completedMessage && completedMessage.length > 0) ||
-                checkedCcustom) && (
-                <>
-                  <TextField
+            <p style={{marginTop:"-20px", fontSize:"10px", fontStyle:"oblique"}}>We encourage you to custom the title and message</p>
+            <TextField
                     label={"Title"}
                     variant="standard"
                     fullWidth
@@ -635,11 +604,10 @@ const CreateQuestions = ({
                     value={completedMessage}
                     onChange={(e) => setCompletedMessage(e.target.value)}
                   />
-                </>
-              )}
-            </FormGroup>
           </div>
         )}
+        
+          
       </div>
     </div>
   );

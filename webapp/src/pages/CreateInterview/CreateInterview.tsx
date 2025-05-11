@@ -57,6 +57,12 @@ import { MessageStore } from "../../context/messageContext";
 import GeneralCreateInterview from "../GeneralCreateInterview/GeneralCreateInterview";
 import CreateQuestions from "../CreateQuestions/CreateQuestions";
 
+interface ITag {
+  Id?:number,
+  InterviewId?: number,
+  Label: string;
+}
+
 function CreateInterview() {
   const [newQuestion, setNewQuestion] = useState<string>("");
   const [questions, setQuestions] = useState<IQuestion[]>([]);
@@ -77,15 +83,15 @@ function CreateInterview() {
   const [newQuestionContext, setNewQuestionContext] = useState("");
   const [isMandatory, setIsMandatory] = useState(false);
   const [requireAuth, setRequireAuth] = useState(false);
-  const [welcomeTitle, setWelcomeTitle] = useState("");
-  const [welcomeMessage, setWelcomeMessage] = useState("");
-  const [completedTitle, setCompletedTitle] = useState("");
-  const [completedMessage, setCompletedMessage] = useState("");
+  const [welcomeTitle, setWelcomeTitle] = useState("Hi welcome to our interview");
+  const [welcomeMessage, setWelcomeMessage] = useState("We're excited to have you on board. Are you ready to begin?");
+  const [completedTitle, setCompletedTitle] = useState("Thank You for completing the interview");
+  const [completedMessage, setCompletedMessage] = useState("Thank you for your responses, they are highly valuable to us!");
   const [openDialogConfirmation, setOpenDialogConfirmation] =
     React.useState(false);
   const [selectedCardRemove, setSelectedCardRemove] = React.useState(0);
   const [newInterview, setNewInterview] = useState<any>();
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<ITag[]>([]);
   const [tagInput, setTagInput] = useState<string>("");
   const [open, setOpen] = useState<boolean>(false);
   const [openAlert, setOpenAlert] = React.useState(false);
@@ -152,6 +158,7 @@ function CreateInterview() {
           );
 
           if (interview) {
+
             setRequireAuth(interview.AuthOnly);
             setCompletedMessage(interview.CompletedMessage);
             setCompletedTitle(interview.CompletedTitle);
@@ -166,7 +173,7 @@ function CreateInterview() {
             setExistingInvitations(interview.Invitations || []);
             setStatusInterview(interview.Status);
             setExistingQuestions(interview.Questions || []);
-            setTags(interview.Tags.map((tag: any) => tag.Label) || []);
+            setTags(interview.Tags);
             setChatMode(interview.ChatMode || false);
           }
         } catch (error) {
@@ -195,7 +202,7 @@ function CreateInterview() {
 
        
         const questionData: any = {
-          InterviewId: parseInt(interviewId || "0"),
+          InterviewId: parseInt(interviewId || newInterview.Id || '0'),
           QuestionText: question.QuestionText,
           QuestionOrder: question.QuestionOrder,
           IsRequired: question.IsRequired,
@@ -309,7 +316,7 @@ function CreateInterview() {
         method: "PUT",
         body: interviewData,
       };
-
+      console.log("tagggg", interviewData)
       if (accessToken) {
         const response = await callAPI(options);
         if (response) {
@@ -322,26 +329,26 @@ function CreateInterview() {
     }
   };
 
-  //step1 save tags
-  const saveTags = async (tagData: any) => {
-    try {
-      const options = {
-        accessToken,
-        endpoint: `${endpoint}/tags`,
-        method: "PUT",
-        body: tagData,
-      };
+  // //step1 save tags
+  // const saveTags = async (tagData: any) => {
+  //   try {
+  //     const options = {
+  //       accessToken,
+  //       endpoint: `${endpoint}/tags`,
+  //       method: "PUT",
+  //       body: tagData,
+  //     };
 
-      if (accessToken) {
-        const response = await callAPI(options);
-        if (response) {
-          console.log("resulttag", response);
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
+  //     if (accessToken) {
+  //       const response = await callAPI(options);
+  //       if (response) {
+  //         console.log("resulttag", response);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     console.error(e);
+  //   }
+  // };
 
   //general: handle button next
   const handleNext = () => {
@@ -357,20 +364,17 @@ function CreateInterview() {
   //general: save data button next
   const saveAnswersByNext = async () => {
     if (activeStep === 0) {
-      const tagData = {
-        InterviewId: parseInt(interviewId || "0"),
-        Labels: tags,
-      };
-      //saveTags(tagData);
+      
       const interviewData: any = {
         Uuid: interviewUuid,
         Title: interviewName,
         Description: description,
         Prompt: prompt,
+        Tags: tags, 
         Model: "gpt-4o",
         Status: "active",
       };
-
+      console.log('step0no uuid',interviewData )
       saveInterviewAnswersFunction(interviewData);
     }
     if (activeStep === 1) {
@@ -378,12 +382,8 @@ function CreateInterview() {
         Uuid: interviewUuid || newInterview?.Uuid,
         WelcomeMessage: welcomeMessage,
         WelcomeTitle: welcomeTitle,
-        CompletedMessage: completedMessage
-          ? completedMessage
-          : "Thank you for taking the time to complete the interview! We appreciate your input and will review your responses carefully.",
+        CompletedMessage: completedMessage,
         CompletedTitle: completedTitle
-          ? completedTitle
-          : "Thank You for Completing the Interview",
       };
 
       saveInterviewAnswersFunction(interviewData);
@@ -391,6 +391,7 @@ function CreateInterview() {
     }
 
     if (activeStep === steps.length - 1) {
+      console.log('inteviewuuidnew new', interviewUuid)
       if (
         (interviewId !== null && interviewUuid) ||
         (newInterview.Id !== null && newInterview?.Uuid)
@@ -404,6 +405,7 @@ function CreateInterview() {
 
         saveInvitations();
         saveInterviewAnswersFunction(interviewData);
+        console.log('inteviewuuidnew new iterviewdatafinal', interviewData)
         if (newInterview?.Uuid !== undefined) {
           setOpenMessage(true);
           setShowMessage({
@@ -426,6 +428,7 @@ function CreateInterview() {
           Prompt: prompt,
           Model: "gpt-4o",
           Status: "active",
+          Tags: tags, 
           WelcomeMessage: welcomeMessage,
           WelcomeTitle: welcomeTitle,
           CompletedMessage: completedMessage,
@@ -668,6 +671,9 @@ function CreateInterview() {
             setQuestionContext={setQuestionContext}
             setNewIsMandatory={setNewIsMandatory}
             newIsMandatory={newIsMandatory}
+            newInterview={newInterview}
+            completedTitle={completedTitle}
+            completedMessage ={completedMessage}
           />
         )}
         {activeStep === 2 && (

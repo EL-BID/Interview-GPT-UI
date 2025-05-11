@@ -28,7 +28,8 @@ export interface IInterview {
   }>;
   edit?: null;
   delete: null;
-  ChatMode: boolean
+  ChatMode: boolean,
+  Tags: any
 }
 
 export interface IResponse {
