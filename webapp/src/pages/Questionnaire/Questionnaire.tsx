@@ -459,21 +459,39 @@ const Questions: React.FC<AppRoutesProps> = ({
               </>
             )}
           </div>
-            {interview?.ChatMode
-                ? !allQuestionsComplete: <Button
+            {interview?.ChatMode ? (
+              allQuestionsComplete && (
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    console.log("Botón presionado");
+                    handleNextQuestion();
+                  }}
+                  sx={{
+                    width: "90%",
+                    maxWidth: "400px",
+                    backgroundColor: "primary.main",
+                    "&:hover": {
+                      backgroundColor: "primary.dark",
+                    },
+                  }}
+                >
+                  {t("general.generate")}
+                </Button>
+              )
+            ) : (
+              <Button
                 variant="contained"
                 onClick={() => {
                   console.log("Botón presionado");
                   handleNextQuestion();
                 }}
                 disabled={
-                  interview?.ChatMode
-                    ? !allQuestionsComplete
-                    : currentQuestion?.IsRequired
-                      ? answer.length > 0
-                        ? false
-                        : true
-                      : false
+                  currentQuestion?.IsRequired
+                    ? answer.length > 0
+                      ? false
+                      : true
+                    : false
                 }
                 sx={{
                   width: "90%",
@@ -484,13 +502,11 @@ const Questions: React.FC<AppRoutesProps> = ({
                   },
                 }}
               >
-                {interview?.ChatMode 
-                  ? t("general.generate")
-                  : currentQuestionIndex < (questions.length || 0) - 1
-                    ? t("general.next")
-                    : t("general.generate")}
+                {currentQuestionIndex < (questions.length || 0) - 1
+                  ? t("general.next")
+                  : t("general.finish")}
               </Button>
-              }
+            )}
          
           <FeedbackSlider
             isVisible={showFeedback}

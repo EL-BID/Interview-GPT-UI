@@ -568,7 +568,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
             </Typography>
           </Box>
         ) : isInterviewComplete ? (
-          <div style={{marginTop:"-200px"}}></div>
+          <Box sx={{ height: '100px' }} />
         ) : (
           <div
             className={styles.container_input}
@@ -611,7 +611,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
               sx={{
                 "& .MuiOutlinedInput-root": {
                   "& fieldset": {
-                    border: "none", // 👈 removes the border!
+                    border: "none",
                   },
                 },
               }}
