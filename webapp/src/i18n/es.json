@@ -42,6 +42,7 @@
     "invalid": "invitación invalida",
     "loadingmessage": "Por favor espere, cargando...",
     "admin": {
+      "addQuestion": "Agregar nueva pregunta",
       "login": "Portal del Admin",
       "Authenticat": "Authenticación",
       "Dashboard": "Tablero del administrador",
