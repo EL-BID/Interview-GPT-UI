@@ -307,6 +307,34 @@ function CreateInterview() {
     }
   };
 
+  const savetags =async()=>{
+
+    const labeltags = tags.map(tag=>tag.Label)
+
+    const tagdata = {
+    "InterviewId": interviewId ? parseInt(interviewId) : newInterview.Id,
+    "Labels": labeltags
+    }
+    
+    try {
+      const options = {
+        accessToken,
+        endpoint: `${endpoint}/tags`,
+        method: "PUT",
+        body: tagdata,
+      };
+  
+      if (accessToken) {
+        const response = await callAPI(options);
+        if (response) {
+          console.log("UPDATE TAGGS", response)
+        }
+      }
+    } catch (error) {
+      console.error("Error saving interview:", error);
+    }
+  }
+
   // step3 save in database all data interview
   const saveInterviewAnswersFunction = async (interviewData: any) => {
     try {
@@ -375,7 +403,9 @@ function CreateInterview() {
         Status: "active",
       };
       console.log('step0no uuid',interviewData )
+      savetags()
       saveInterviewAnswersFunction(interviewData);
+     
     }
     if (activeStep === 1) {
       const interviewData: any = {
