@@ -312,7 +312,7 @@ function CreateInterview() {
     const labeltags = tags.map(tag=>tag.Label)
 
     const tagdata = {
-    "InterviewId": interviewId ? parseInt(interviewId) : newInterview.Id,
+    "InterviewId": interviewId ? parseInt(interviewId) : newInterview ? newInterview.Id : null,
     "Labels": labeltags
     }
     
