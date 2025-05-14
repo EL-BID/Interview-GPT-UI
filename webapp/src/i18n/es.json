@@ -29,6 +29,7 @@
     "capture": "Grabar",
     "recording": "Grabando",
     "generate": "Generar",
+    "generateReportMessage": "Presiona el botón para generar el reporte de tu conversación",
     "done": "Listo!",
     "setdownload": "Todo esta listo para la grabar",
     "regenerate": "Regenerar con comentarios",
