@@ -29,6 +29,7 @@
     "capture": "Capture",
     "recording": "Recording",
     "generate": "Generate",
+    "generateReportMessage": "Press the button to generate your conversation report",
     "done": "You are done!",
     "setdownload": " Everything is set for download",
     "regenerate": "Regenerate with feedback",

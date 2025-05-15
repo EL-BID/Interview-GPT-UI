@@ -461,23 +461,37 @@ const Questions: React.FC<AppRoutesProps> = ({
           </div>
             {interview?.ChatMode ? (
               allQuestionsComplete && (
-                <Button
-                  variant="contained"
-                  onClick={() => {
-                    console.log("Botón presionado");
-                    handleNextQuestion();
-                  }}
-                  sx={{
-                    width: "90%",
-                    maxWidth: "400px",
-                    backgroundColor: "primary.main",
-                    "&:hover": {
-                      backgroundColor: "primary.dark",
-                    },
-                  }}
-                >
-                  {t("general.generate")}
-                </Button>
+                <>
+                  <Typography 
+                    variant="body2" 
+                    color="text.secondary" 
+                    sx={{ 
+                      textAlign: 'center',
+                      mb: 2,
+                      width: '90%',
+                      maxWidth: '400px'
+                    }}
+                  >
+                    {t("general.generateReportMessage")}
+                  </Typography>
+                  <Button
+                    variant="contained"
+                    onClick={() => {
+                      console.log("Botón presionado");
+                      handleNextQuestion();
+                    }}
+                    sx={{
+                      width: "90%",
+                      maxWidth: "400px",
+                      backgroundColor: "primary.main",
+                      "&:hover": {
+                        backgroundColor: "primary.dark",
+                      },
+                    }}
+                  >
+                    {t("general.generate")}
+                  </Button>
+                </>
               )
             ) : (
               <Button
