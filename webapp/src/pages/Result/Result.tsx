@@ -36,6 +36,7 @@ import { QuestionStore } from "../../context/questionContext";
 import { useAuthToken } from "../../hooks/useAuthToken";
 import { AppRoutesProps } from "../../routes/AppRoutes";
 import UpperBar from "../../components/UpperBar";
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh';
 
 const Result: React.FC<AppRoutesProps> = ({
   hideQuestions,
@@ -327,19 +328,22 @@ const Result: React.FC<AppRoutesProps> = ({
                   disableElevation
                   className={styles.regenerateButton}
                   sx={{
-                    backgroundColor: isStreaming ? 'transparent' : '#f5f5f5',
+                    backgroundColor: 'transparent',
                     boxShadow: 'none',
+                     padding: "0px 0px",
                     margin: 0,
                     opacity: isStreaming ? 0.3 : 1,
                     '&:hover': {
-                      backgroundColor: isStreaming ? 'transparent' : '#eeeeee'
+                      backgroundColor: 'transparent',
+                     
                     }
                   }}
                 >
-                  <CachedIcon
+                  <AutoFixHighIcon
                     sx={{
                       color: "#000",
                       border: "none",
+                      backgroundColor:"transparent !important"
                     }}
                   />
                 </Button>

@@ -79,9 +79,9 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
 
   // Función para cargar el historial inicial de una pregunta específica
   const loadQuestionHistory = async (question: IQuestion, questionIndex: number) => {
-    if (!invitationCode) return null;
+    if (!sessionId) return null;
     
-    const threadId = `${invitationCode}_${question.Id}`;
+    const threadId = `${sessionId}_${question.Id}`;
     try {
       const options = {
         accessToken,
@@ -114,7 +114,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
     let isMounted = true;
     
     const loadInitialHistory = async () => {
-      if (!isMounted || !interview || !questions || questions.length === 0 || !invitationCode) return;
+      if (!isMounted || !interview || !questions || questions.length === 0 || !sessionId) return;
 
       setIsLoadingInitialHistory(true);
       console.log("Starting loadInitialHistory with questions:", questions);
@@ -168,7 +168,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
               setLocalQuestionIndex(i);
               setCurrentQuestionIndex(i);
               setCurrentQuestion(questions[i]);
-              setCurrentThreadId(`${invitationCode}_${questions[i].Id}`);
+              setCurrentThreadId(`${sessionId}_${questions[i].Id}`);
               onQuestionProgress?.(i);
             }
             break;
@@ -181,7 +181,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
             setLocalQuestionIndex(i);
             setCurrentQuestionIndex(i);
             setCurrentQuestion(questions[i]);
-            setCurrentThreadId(`${invitationCode}_${questions[i].Id}`);
+            setCurrentThreadId(`${sessionId}_${questions[i].Id}`);
             onQuestionProgress?.(i);
           }
           break;
@@ -208,7 +208,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
     return () => {
       isMounted = false;
     };
-  }, [interview, questions, invitationCode, t, onAllQuestionsComplete, onQuestionProgress]);
+  }, [interview, questions, sessionId, t, onAllQuestionsComplete, onQuestionProgress]);
 
   useEffect(() => {
     if (!listening && transcript !== "") {
@@ -236,7 +236,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
   }, [chatHistory, scrollToBottom]);
 
   const handleSendMessage = async () => {
-    if (answer.trim() === "" || isStreaming || !invitationCode) return;
+    if (answer.trim() === "" || isStreaming || !sessionId) return;
 
     const newUserMessage = {
       role: "user",
@@ -312,7 +312,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
         // Mover a la siguiente pregunta solo si is_complete es específicamente true
         // 1. Obtener el historial actualizado de la pregunta actual
         const question = questions[localQuestionIndex];
-        const threadId = `${invitationCode}_${question.Id}`;
+        const threadId = `${sessionId}_${question.Id}`;
         try {
           const historyResponse: ICheckpointResponse = await callAPI({
             accessToken,
@@ -349,7 +349,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
               setLocalQuestionIndex(nextQuestionIndex);
               setCurrentQuestionIndex(nextQuestionIndex);
               setCurrentQuestion(nextQuestion);
-              setCurrentThreadId(`${invitationCode}_${nextQuestion.Id}`);
+              setCurrentThreadId(`${sessionId}_${nextQuestion.Id}`);
               onQuestionProgress?.(nextQuestionIndex);
               const nextQuestionMessage = {
                 role: "assistant",
@@ -568,7 +568,8 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
             </Typography>
           </Box>
         ) : isInterviewComplete ? (
-          <Box sx={{ height: '100px' }} />
+          <Box sx={{ height: '100px' }}>
+          </Box>
         ) : (
           <div
             className={styles.container_input}

@@ -435,7 +435,7 @@ function CreateInterview() {
 
         saveInvitations();
         saveInterviewAnswersFunction(interviewData);
-        console.log('inteviewuuidnew new iterviewdatafinal', interviewData)
+   
         if (newInterview?.Uuid !== undefined) {
           setOpenMessage(true);
           setShowMessage({
