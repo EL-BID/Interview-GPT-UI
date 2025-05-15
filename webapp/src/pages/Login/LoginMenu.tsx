@@ -39,7 +39,7 @@ function LoginMenu() {
     <div className={styles.container}>
       <div className={styles.container_center}>
         <div className={styles.textWithBlur}>
-          <h1>{t("general.admin.login")}</h1>
+          <h1>{uuid ? "Welcome": t("general.admin.login")}</h1>
           <p>{t("general.welcomemessage")}</p>
         </div>
         <Box

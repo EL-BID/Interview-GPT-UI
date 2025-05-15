@@ -28,10 +28,9 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const accessToken = useAuthToken();
-  console.log('location', location)
   const regex = /(?:\/public)?\/([a-f0-9-]{36})\/introduction/;
   const uuidMatch = location.pathname.match(regex);
-  const uuid = uuidMatch && uuidMatch[1]
+  const uuid = uuidMatch && uuidMatch[1];
   const { t } = useTranslation();
   const goBack = () => {
     if (step === "instructions") {
@@ -41,28 +40,33 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
     }
   };
 
-   const {
-      interview
-    } = useContext(QuestionStore);
+  const { interview } = useContext(QuestionStore);
   const [step, setStep] = useState<"welcome" | "instructions">("welcome");
 
   const dispatch = useDispatch();
 
   const { welcomeMessage, welcomeTitle } = useContext(QuestionStore);
-console.log("interview?.ChatMode", interview?.ChatMode)
+
   const startInterview = () => {
-    if (uuid !== null && invitationCode !== null && interview?.ChatMode === false ) {
+    if (
+      uuid !== null &&
+      invitationCode !== null &&
+      interview?.ChatMode === false
+    ) {
       navigate(`/public/${uuid}/questions/1?invitationCode=${invitationCode}`);
       /* dispatch(fetchQuestions({ uuid, invitationCode })) */
-    } 
-    else if (uuid !== null && invitationCode !== null && interview?.ChatMode) {
-      navigate(`/public/${uuid}/questions/chatInterview?invitationCode=${invitationCode}`);
-    }
-    else if (uuid !== null && accessToken && interview?.ChatMode === false ) {
+    } else if (
+      uuid !== null &&
+      invitationCode !== null &&
+      interview?.ChatMode
+    ) {
+      navigate(
+        `/public/${uuid}/questions/chatInterview?invitationCode=${invitationCode}`
+      );
+    } else if (uuid !== null && accessToken && interview?.ChatMode === false) {
       navigate(`/${uuid}/questions/1`);
-    }
-    else if (uuid !== null && accessToken && interview?.ChatMode) {
-      navigate(`/${uuid}/questions/`);
+    } else if (uuid !== null && accessToken && interview?.ChatMode) {
+      navigate(`/${uuid}/questions/chatInterview`);
     }
   };
 
@@ -122,13 +126,34 @@ console.log("interview?.ChatMode", interview?.ChatMode)
           ) : (
             <>
               <h2>{t("general.instructions")}</h2>
-              <p style={{ textAlign:"start" }}>
-                {t("general.instructionsThankYou")}<br></br>
-                {t("general.instructionsDataUsage")}<br></br><br></br>
-                {t("general.instructionsAudio")}<br></br>
-                {t("general.instructionsMic")}<br></br><br></br>
-                {t("general.instructionsFeedback")}
-              </p>
+              {interview?.ChatMode ? (
+                <p style={{ textAlign: "start" }}>
+                {t("general.instructionsThankYou")}
+                  <br></br>
+                  <br></br>
+                  {t("general.instructionsDataUsage")}
+                  <br></br>
+                  <br></br>
+                  Esta entrevista es de tipo chat donde vas a interactuar con un chat interactivo, las preguntas van a ser secuenciales
+                  <br></br>
+                  <br></br>
+                  Al finalizar la entrevista el chat se va a despedir y te aparecera un boton para genenerar un resumen de tus respuestas
+                  </p>
+              ) : (
+                <p style={{ textAlign: "start" }}>
+                  {t("general.instructionsThankYou")}
+                  <br></br>
+                  {t("general.instructionsDataUsage")}
+                  <br></br>
+                  <br></br>
+                  {t("general.instructionsAudio")}
+                  <br></br>
+                  {t("general.instructionsMic")}
+                  <br></br>
+                  <br></br>
+                  {t("general.instructionsFeedback")}
+                </p>
+              )}
 
               <Button
                 variant="contained"
