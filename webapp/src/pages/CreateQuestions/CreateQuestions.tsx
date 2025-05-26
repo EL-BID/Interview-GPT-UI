@@ -22,6 +22,7 @@ import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import ArticleRoundedIcon from "@mui/icons-material/ArticleRounded";
 import MarkUnreadChatAltRoundedIcon from "@mui/icons-material/MarkUnreadChatAltRounded";
 import { IQuestion } from "../../models/IQuestion";
+import truncateWords from "../../utils/TruncateWords";
 
 const CreateQuestions = ({
   questions,
@@ -374,7 +375,7 @@ const CreateQuestions = ({
                                   variant="body2"
                                   color="text.secondary"
                                 >
-                                  {"Audio response"}
+                                   {truncateWords(question.Context || '', 4)}
                                 </Typography>
                               </div>
                             </div>
