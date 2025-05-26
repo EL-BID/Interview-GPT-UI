@@ -149,9 +149,9 @@ const Questions: React.FC<AppRoutesProps> = ({
     
     if (interview?.ChatMode) {
       console.log("Modo chat activado");
-      // En modo chat, navegamos a results cuando todas las preguntas estén completas
+      // En modo chat, navegamos a results solo cuando se presiona el botón Generate
       if (allQuestionsComplete) {
-        console.log("Todas las preguntas completas, navegando a results");
+        console.log("Navegando a results después de presionar Generate");
         if (invitationCode) {
           navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
         } else if (accessToken) {
@@ -277,6 +277,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   const [allQuestionsComplete, setAllQuestionsComplete] = useState<boolean>(false);
 
   const handleAllQuestionsComplete = (isComplete: boolean) => {
+    console.log("handleAllQuestionsComplete llamado con:", isComplete);
     setAllQuestionsComplete(isComplete);
   };
 
@@ -300,7 +301,7 @@ const Questions: React.FC<AppRoutesProps> = ({
           style={isSmall ? { justifyContent: "space-between" } : {}}
         >
           <div
-            style={{ marginBottom: "10px", width: "100%" }} //marginTop: "20px",
+            style={{ marginBottom: "10px", width: "100%" }}
           >
             <LinearProgress
               variant="determinate"
@@ -349,7 +350,6 @@ const Questions: React.FC<AppRoutesProps> = ({
                 </h2>
                 <Box
                   display={"flex"}
-                  //justifyContent={"space-between"}
                   margin={"0 auto"}
                   maxWidth={"400px"}
                   width={"80%"}
@@ -459,68 +459,68 @@ const Questions: React.FC<AppRoutesProps> = ({
               </>
             )}
           </div>
-            {interview?.ChatMode ? (
-              allQuestionsComplete && (
-                <>
-                  <Typography 
-                    variant="body2" 
-                    color="text.secondary" 
-                    sx={{ 
-                      textAlign: 'center',
-                      mb: 2,
-                      width: '90%',
-                      maxWidth: '400px'
-                    }}
-                  >
-                    {t("general.generateReportMessage")}
-                  </Typography>
-                  <Button
-                    variant="contained"
-                    onClick={() => {
-                      console.log("Botón presionado");
-                      handleNextQuestion();
-                    }}
-                    sx={{
-                      width: "90%",
-                      maxWidth: "400px",
-                      backgroundColor: "primary.main",
-                      "&:hover": {
-                        backgroundColor: "primary.dark",
-                      },
-                    }}
-                  >
-                    {t("general.generate")}
-                  </Button>
-                </>
-              )
-            ) : (
-              <Button
-                variant="contained"
-                onClick={() => {
-                  console.log("Botón presionado");
-                  handleNextQuestion();
-                }}
-                disabled={
-                  currentQuestion?.IsRequired
-                    ? answer.length > 0
-                      ? false
-                      : true
-                    : false
-                }
-                sx={{
-                  width: "90%",
-                  maxWidth: "400px",
-                  backgroundColor: isDisabled ? "lightgray" : "primary.main",
-                  "&:hover": {
-                    backgroundColor: isDisabled ? "lightgray" : "primary.dark",
-                  },
-                }}
-              >
-                {currentQuestionIndex < (questions.length || 0) - 1
-                  ? t("general.next")
-                  : t("general.finish")}
-              </Button>
-            )}
+          {interview?.ChatMode ? (
+            allQuestionsComplete && (
+              <>
+                <Typography 
+                  variant="body2" 
+                  color="text.secondary" 
+                  sx={{ 
+                    textAlign: 'center',
+                    mb: 2,
+                    width: '90%',
+                    maxWidth: '400px'
+                  }}
+                >
+                  {t("general.generateReportMessage")}
+                </Typography>
+                <Button
+                  variant="contained"
+                  onClick={() => {
+                    console.log("Botón presionado");
+                    handleNextQuestion();
+                  }}
+                  sx={{
+                    width: "90%",
+                    maxWidth: "400px",
+                    backgroundColor: "primary.main",
+                    "&:hover": {
+                      backgroundColor: "primary.dark",
+                    },
+                  }}
+                >
+                  {t("general.generate")}
+                </Button>
+              </>
+            )
+          ) : (
+            <Button
+              variant="contained"
+              onClick={() => {
+                console.log("Botón presionado");
+                handleNextQuestion();
+              }}
+              disabled={
+                currentQuestion?.IsRequired
+                  ? answer.length > 0
+                    ? false
+                    : true
+                  : false
+              }
+              sx={{
+                width: "90%",
+                maxWidth: "400px",
+                backgroundColor: isDisabled ? "lightgray" : "primary.main",
+                "&:hover": {
+                  backgroundColor: isDisabled ? "lightgray" : "primary.dark",
+                },
+              }}
+            >
+              {currentQuestionIndex < (questions.length || 0) - 1
+                ? t("general.next")
+                : t("general.finish")}
+            </Button>
+          )}
          
           <FeedbackSlider
             isVisible={showFeedback}

@@ -282,8 +282,6 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
 
       const response: IChatResponse = await callAPI(options);
 
-      // Actualizar el historial de chat con los mensajes de la respuesta
-      // Filtramos solo el primer mensaje si es del usuario ya que ya lo agregamos antes
       const newMessages = response.messages
         .filter((msg, index) => !(index === 0 && msg.role === 'user'))
         .map((msg) => ({
@@ -292,25 +290,21 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           isComplete: true
         }));
 
-      // Reemplazar el mensaje temporal con los mensajes reales, evitando duplicados
-      setChatHistory((prev) => {
-        const withoutTemp = prev.slice(0, -1); // Eliminar el mensaje temporal
-        // Filtrar mensajes duplicados basándonos en el contenido y el rol
-        const uniqueMessages = newMessages.filter(newMsg => 
-          !withoutTemp.some(existingMsg => 
-            existingMsg.role === newMsg.role && 
-            existingMsg.content === newMsg.content
-          )
-        );
-        return [...withoutTemp, ...uniqueMessages];
+      await new Promise<void>((resolve) => {
+        setChatHistory((prev) => {
+          const withoutTemp = prev.slice(0, -1);
+          const uniqueMessages = newMessages.filter(newMsg => 
+            !withoutTemp.some(existingMsg => 
+              existingMsg.role === newMsg.role && 
+              existingMsg.content === newMsg.content
+            )
+          );
+          resolve();
+          return [...withoutTemp, ...uniqueMessages];
+        });
       });
 
-      // Esperar un momento para que el usuario pueda leer la respuesta
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
       if (response.is_complete === true) {
-        // Mover a la siguiente pregunta solo si is_complete es específicamente true
-        // 1. Obtener el historial actualizado de la pregunta actual
         const question = questions[localQuestionIndex];
         const threadId = `${sessionId}_${question.Id}`;
         try {
@@ -321,14 +315,13 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           });
           let responseText = "";
           if (historyResponse.last_checkpoint && historyResponse.last_checkpoint.messages.length > 0) {
-            // Concatenar la pregunta al inicio y luego los mensajes del usuario y del asistente
             const mensajes = historyResponse.last_checkpoint.messages
               .filter(msg => msg.content !== question.QuestionText)
               .map(msg => `${msg.role === 'user' ? 'Usuario' : 'AI'}: ${msg.content}`)
               .join("\n");
             responseText = `Pregunta: ${question.QuestionText}\n${mensajes}`;
           }
-          // 2. Guardar usando updateAnswer
+          
           const answerData = {
             InvitationCode: invitationCode || "",
             SessionId: sessionId,
@@ -337,7 +330,6 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           };
           await updateAnswer(question.Id, answerData);
 
-          // Verificar si es la última pregunta
           if (localQuestionIndex === questions.length - 1) {
             setIsInterviewComplete(true);
             onAllQuestionsComplete?.(true);
@@ -351,12 +343,18 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
               setCurrentQuestion(nextQuestion);
               setCurrentThreadId(`${sessionId}_${nextQuestion.Id}`);
               onQuestionProgress?.(nextQuestionIndex);
-              const nextQuestionMessage = {
-                role: "assistant",
-                content: nextQuestion.QuestionText,
-                isComplete: true,
-              };
-              setChatHistory((prev) => [...prev, nextQuestionMessage]);
+              
+              await new Promise<void>((resolve) => {
+                const nextQuestionMessage = {
+                  role: "assistant",
+                  content: nextQuestion.QuestionText,
+                  isComplete: true,
+                };
+                setChatHistory((prev) => {
+                  resolve();
+                  return [...prev, nextQuestionMessage];
+                });
+              });
             }
           }
         } catch (e) {
