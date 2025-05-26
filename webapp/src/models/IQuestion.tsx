@@ -29,7 +29,9 @@ export interface IInterview {
   edit?: null;
   delete: null;
   ChatMode: boolean,
-  Tags: any
+  Tags: any,
+  Sessions:any[],
+  Status:any
 }
 
 export interface IResponse {

@@ -39,10 +39,10 @@ const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                 </DialogContentText>
             </DialogContent>
             <DialogActions style={{justifyContent:"center"}}>
-                <Button onClick={onClose}  color="primary"  variant="contained" style={{padding:"7px 30px"}}>
+                <Button onClick={onClose}  color="secondary"  variant="outlined" style={{padding:"7px 30px"}}>
                 {t("general.cancel")}
                 </Button>
-                <Button onClick={onConfirm} color="secondary"  variant="outlined" autoFocus style={{padding:"7px 30px"}}>
+                <Button onClick={onConfirm} color="primary"  variant="contained" autoFocus style={{padding:"7px 30px"}}>
                 {t("general.accept")}
                 </Button>
             </DialogActions>

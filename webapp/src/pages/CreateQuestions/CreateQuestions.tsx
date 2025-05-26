@@ -57,12 +57,11 @@ const CreateQuestions = ({
   setQuestionContext,
   questionContext,
   setNewIsMandatory,
-  newIsMandatory, 
-  newInterview
-
+  newIsMandatory,
+  newInterview,
 }: any) => {
   const { t } = useTranslation();
-  
+
   // step2: order questions
   const handleDragEnd = (result: any) => {
     if (!result.destination) return; // No cambio de posición
@@ -80,7 +79,6 @@ const CreateQuestions = ({
     setQuestions(reorderedWithOrder);
   };
 
-
   const handleClose = () => {
     setAnchorEl(null);
   };
@@ -88,29 +86,37 @@ const CreateQuestions = ({
   // step2: add questions
   const addQuestion = () => {
     setSelectedCard(
-      questions.reduce((max:number, item:IQuestion) => (item.Id > max ? item.Id : max), 0) + 1
+      questions.reduce(
+        (max: number, item: IQuestion) => (item.Id > max ? item.Id : max),
+        0
+      ) + 1
     );
 
     setQuestions(questions);
   };
 
-   //step2: save edited question
-   const handleSaveEditedQuestion = () => {
+  //step2: save edited question
+  const handleSaveEditedQuestion = () => {
     setSelectedCard(null);
     setOpenMessage(true);
     setShowMessage({ message: "Your question was updated!", label: "success" });
   };
 
-   //step2 save new question
-   const saveNewQuestion = () => {
-    console.log("interviewId", interviewId)
+  const handleSaveAndAddEditedQuestion =()=>{
+    handleSaveEditedQuestion()
+    addQuestion()
+  }
+
+  //step2 save new question
+  const saveNewQuestion = () => {
+    console.log("interviewId", interviewId);
     if (questiontext.trim()) {
       setQuestions((prevstate: any) => [
         ...prevstate,
         {
           Id:
             questions.reduce(
-              (max:number, item:IQuestion) => (item.Id > max ? item.Id : max),
+              (max: number, item: IQuestion) => (item.Id > max ? item.Id : max),
               0
             ) + 1,
           InterviewId: parseInt(interviewId || newInterview.Id || "0"),
@@ -120,15 +126,56 @@ const CreateQuestions = ({
           Context: questionContext,
         },
       ]);
-      console.log("questionsssnew", questions)
+      console.log("questionsssnew", questions);
       setQuestionText("");
       setQuestionContext("");
       setNewIsMandatory(false);
-      setSelectedCard(null)
+      setSelectedCard(null);
+      setOpenMessage(true);
+      setShowMessage({
+        message: "Your question was created!",
+        label: "success",
+      });
     }
   };
 
+  const saveNewAddQuestion = () => {
+    console.log("interviewId", interviewId);
+    if (questiontext.trim()) {
+      setQuestions((prevstate: any) => [
+        ...prevstate,
+        {
+          Id:
+            questions.reduce(
+              (max: number, item: IQuestion) => (item.Id > max ? item.Id : max),
+              0
+            ) + 1,
+          InterviewId: parseInt(interviewId || newInterview.Id || "0"),
+          QuestionText: questiontext,
+          QuestionOrder: prevstate.length + 1,
+          IsRequired: newIsMandatory,
+          Context: questionContext,
+        },
+      ]);
+      console.log("questionsssnew", questions);
+      setQuestionText("");
+      setQuestionContext("");
+      setNewIsMandatory(false);
 
+      setSelectedCard(
+        questions.reduce(
+          (max: number, item: IQuestion) => (item.Id > max ? item.Id : max),
+          0
+        ) + 2
+      );
+
+      setOpenMessage(true);
+      setShowMessage({
+        message: "Your question was created! add new one",
+        label: "success",
+      });
+    }
+  };
   return (
     <div className={styles.questions}>
       <div style={{ width: "40%" }}>
@@ -398,7 +445,15 @@ const CreateQuestions = ({
         {selectedCard === 100000000 && (
           <div className={styles.createInterview}>
             <h2>Welcome Screen</h2>
-            <p style={{marginTop:"-20px", fontSize:"10px", fontStyle:"oblique"}}>We encourage you to custom the title and message</p>
+            <p
+              style={{
+                marginTop: "-20px",
+                fontSize: "10px",
+                fontStyle: "oblique",
+              }}
+            >
+              We encourage you to custom the title and message
+            </p>
             <TextField
               label={"Title"}
               variant="standard"
@@ -420,7 +475,7 @@ const CreateQuestions = ({
           </div>
         )}
         {questions.map(
-          (question:IQuestion, index:number) =>
+          (question: IQuestion, index: number) =>
             question.Id === selectedCard && (
               <div className={styles.createInterview} key={question.Id}>
                 <h2>{"Question"}</h2>
@@ -433,8 +488,8 @@ const CreateQuestions = ({
                   className={styles.textField}
                   value={question.QuestionText}
                   onChange={(e) =>
-                    setQuestions((prevQuestions:IQuestion[]) =>
-                      prevQuestions.map((q:IQuestion) =>
+                    setQuestions((prevQuestions: IQuestion[]) =>
+                      prevQuestions.map((q: IQuestion) =>
                         q.Id === question.Id
                           ? { ...q, QuestionText: e.target.value }
                           : q
@@ -451,8 +506,8 @@ const CreateQuestions = ({
                   className={styles.textField}
                   value={question.Context}
                   onChange={(e) =>
-                    setQuestions((prevQuestions:IQuestion[]) =>
-                      prevQuestions.map((q:IQuestion) =>
+                    setQuestions((prevQuestions: IQuestion[]) =>
+                      prevQuestions.map((q: IQuestion) =>
                         q.Id === question.Id
                           ? { ...q, Context: e.target.value }
                           : q
@@ -478,7 +533,7 @@ const CreateQuestions = ({
                   </div>
                   <Switch
                     onChange={(e) =>
-                      setQuestions((prevQuestions:IQuestion[]) =>
+                      setQuestions((prevQuestions: IQuestion[]) =>
                         prevQuestions.map((q) =>
                           q.Id === question.Id
                             ? { ...q, IsRequired: e.target.checked }
@@ -492,7 +547,6 @@ const CreateQuestions = ({
                 <div
                   style={{
                     display: "flex",
-                    padding: "9px",
                     justifyContent: "center",
                     marginTop: "24px",
                   }}
@@ -510,12 +564,22 @@ const CreateQuestions = ({
                   >
                     Save
                   </Button>
+                  <Button
+                    style={{ padding: "6px" }}
+                    variant="contained"
+                    onClick={() => handleSaveAndAddEditedQuestion()}
+                  >
+                    Save & Add another
+                  </Button>
                 </div>
               </div>
             )
         )}
         {selectedCard ===
-          questions.reduce((max:number, item:IQuestion) => (item.Id > max ? item.Id : max), 0) +
+          questions.reduce(
+            (max: number, item: IQuestion) => (item.Id > max ? item.Id : max),
+            0
+          ) +
             1 && (
           <div className={styles.createInterview}>
             <h2>Question</h2>
@@ -526,8 +590,7 @@ const CreateQuestions = ({
               margin="normal"
               className={styles.textField}
               value={questiontext}
-              onChange={(e)=>setQuestionText(e.target.value)
-              }
+              onChange={(e) => setQuestionText(e.target.value)}
             />
             <TextField
               label={"Context"}
@@ -536,8 +599,7 @@ const CreateQuestions = ({
               margin="normal"
               className={styles.textField}
               value={questionContext}
-              onChange={(e)=>setQuestionContext(e.target.value)
-              }
+              onChange={(e) => setQuestionContext(e.target.value)}
             />
             <FormGroup
               style={{
@@ -568,15 +630,15 @@ const CreateQuestions = ({
                 marginTop: "24px",
               }}
             >
-              <Button
-                variant="outlined"
-                onClick={() => setSelectedCard(null)}
-              >
+              <Button variant="outlined" onClick={() => setSelectedCard(null)}>
                 Cancel
               </Button>
 
               <Button variant="contained" onClick={saveNewQuestion}>
                 Save
+              </Button>
+              <Button style={{padding:"6px"}} variant="contained" onClick={saveNewAddQuestion}>
+                Save & Add another
               </Button>
             </div>
           </div>
@@ -585,29 +647,35 @@ const CreateQuestions = ({
         {selectedCard === 100000002 && (
           <div className={styles.createInterview}>
             <h2>Thank you Screen</h2>
-            <p style={{marginTop:"-20px", fontSize:"10px", fontStyle:"oblique"}}>We encourage you to custom the title and message</p>
+            <p
+              style={{
+                marginTop: "-20px",
+                fontSize: "10px",
+                fontStyle: "oblique",
+              }}
+            >
+              We encourage you to custom the title and message
+            </p>
             <TextField
-                    label={"Title"}
-                    variant="standard"
-                    fullWidth
-                    margin="normal"
-                    className={styles.textField}
-                    value={completedTitle}
-                    onChange={(e) => setCompletedTitle(e.target.value)}
-                  />
-                  <TextField
-                    label={"Message"}
-                    variant="standard"
-                    fullWidth
-                    margin="normal"
-                    className={styles.textField}
-                    value={completedMessage}
-                    onChange={(e) => setCompletedMessage(e.target.value)}
-                  />
+              label={"Title"}
+              variant="standard"
+              fullWidth
+              margin="normal"
+              className={styles.textField}
+              value={completedTitle}
+              onChange={(e) => setCompletedTitle(e.target.value)}
+            />
+            <TextField
+              label={"Message"}
+              variant="standard"
+              fullWidth
+              margin="normal"
+              className={styles.textField}
+              value={completedMessage}
+              onChange={(e) => setCompletedMessage(e.target.value)}
+            />
           </div>
         )}
-        
-          
       </div>
     </div>
   );

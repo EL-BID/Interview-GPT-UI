@@ -47,12 +47,12 @@ import ConfirmationDialog from "./ConfirmationDialog";
 import Loading from "./Loading";
 import ResultInterview from "../pages/Resultinterview/Resultinterview";
 import { MessageStore } from "../context/messageContext";
-
+import { IInterview, IInterviewApi2 } from "../models/IQuestion";
 
 type Order = "asc" | "desc";
 
 interface TableInterviewProps {
-  interviews: any[];
+  interviews: IInterview[];
   setUpdateTable: any;
 }
 
@@ -66,7 +66,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [response, setResponse] = React.useState<string | null>(null);
   const [loadertable, setLoadertable] = React.useState<boolean>(false);
   const [modalOpen, setModalOpen] = React.useState(false);
-  const [qtyResults, setQtyResults] = React.useState<{ [key: string]: any }>({});
+  const [qtyResults, setQtyResults] = React.useState<{ [key: string]: any }>(
+    {}
+  );
 
   const [selectedInterviewId, setSelectedInterviewId] = React.useState<
     number | null
@@ -76,15 +78,13 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const navigate = useNavigate();
   const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 
-  
-  const { openMessage, setOpenMessage, showMessage, setShowMessage } = useContext(MessageStore);
-
+  const { openMessage, setOpenMessage, showMessage, setShowMessage } =
+    useContext(MessageStore);
 
   const { t } = useTranslation();
   interface EnhancedTableToolbarProps {
     numSelected: number;
   }
-
 
   function EnhancedTableToolbar(props: EnhancedTableToolbarProps) {
     const { numSelected } = props;
@@ -94,8 +94,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         navigate(`/create-edit-interview?interviewId=${selectedInterviewId}`);
       }
     };
-
-
 
     return (
       <Toolbar
@@ -140,16 +138,17 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 <EditIcon />
               </IconButton>
             </Tooltip>
-            <Tooltip title="Delete">
-              <IconButton onClick={handleOpenDialog}>
-                <DeleteIcon />
-              </IconButton>
-            </Tooltip>
+
             <Tooltip title="Download interview(s)">
               <IconButton onClick={downloadInterview}>
                 <DownloadIcon />
               </IconButton>
             </Tooltip>
+            <Tooltip title="Delete">
+                <IconButton onClick={handleOpenDialog}>
+                  <DeleteIcon />
+                </IconButton>
+              </Tooltip>
             {/* <Tooltip title="Generate summary of user responses">
               <IconButton onClick={handleGenerateResponsesSummary}>
                 <AssistantIcon />
@@ -163,11 +162,18 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           </div>
         ) : (
           numSelected > 1 && (
-            <Tooltip title="Download interview(s)">
-              <IconButton onClick={downloadInterview}>
-                <DownloadIcon />
-              </IconButton>
-            </Tooltip>
+            <div style={{ display: "flex" }}>
+              <Tooltip title="Download interview(s)">
+                <IconButton onClick={downloadInterview}>
+                  <DownloadIcon />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete">
+                <IconButton onClick={handleOpenDialog}>
+                  <DeleteIcon />
+                </IconButton>
+              </Tooltip>
+            </div>
           )
         )}
       </Toolbar>
@@ -184,34 +190,25 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       return;
     }
 
-
-
     try {
       const csvData = [];
-      const results = []
+      const results = [];
 
       for (const interview of selectedInterviews) {
-
         const options = {
           accessToken,
           endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/results?InterviewId=${interview.Id}&Admin=true`,
           method: "GET",
         };
 
-
         const res = await callAPI(options);
-
-
-
-
 
         for (const session of interview.Sessions || []) {
           for (const question of interview.Questions || []) {
-
-
-            const responses = session.Responses.find((q: any) => q.InterviewQuestionId === question.Id);
+            const responses = session.Responses.find(
+              (q: any) => q.InterviewQuestionId === question.Id
+            );
             const resultai = res.find((q: any) => q.SessionId === session.Id);
-
 
             //const result = invitation.Results?.[0];
 
@@ -234,12 +231,9 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
               //ResultUser: result ? result.ResultUser : "",
               ResultCreatedAt: responses ? responses.CreatedAt : "",
               ResultUpdatedAt: responses ? responses.UpdatedAt : "",
-              ChatMode: interview.ChatMode
+              ChatMode: interview.ChatMode,
             });
           }
-
-
-
         }
       }
 
@@ -278,176 +272,49 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
     }
   };
 
-
-
   const deleteInterview = async () => {
     if (!selectedUuid) {
       console.error("No interview selected for deletion");
       return;
     }
 
-    const interview = interviews.find(
-      (interview) => interview.Uuid === selectedUuid
+    const selectedInterviews = interviews.filter((interview) =>
+      selected.includes(interview.Id)
     );
 
-
-    if (!interview) {
-      console.error("Interview not found");
+    if (selectedInterviews.length === 0) {
+      console.error("No interviews selected for deletion");
       return;
     }
-    const { Uuid, Questions, Invitations } = interview;
 
     try {
-      const interviewResponse = await callAPI({
-        accessToken,
-        method: "GET",
-        endpoint: `${endpoint}/interview?Admin=true&Uuid=${Uuid}`,
-      });
-
-      if (interviewResponse) {
+      for (const interview of selectedInterviews) {
         const deleteinter = {
-          Uuid: Uuid,
-          IsDeleted: true
-        }
-        try {
-          const interviewResponse = await callAPI({
-            accessToken,
-            method: "PUT",
-            endpoint: `${endpoint}/interview?Admin=true&Uuid=${Uuid}`,
-            body: deleteinter
-          });
-          setUpdateTable(true);
-          setOpenMessage(true)
-          setShowMessage({message:"Your interview was deleted successfully!", label:"success"});
+          Uuid: interview.Uuid,
+          IsDeleted: true,
+        };
 
-          //     navigate("/my-dashboard");
-          console.log('interview has been deleted')
-        }
-        catch (e) {
-          console.log(e)
-        }
+        const options = {
+          accessToken,
+          method: "PUT",
+          endpoint: `${endpoint}/interview?Admin=true&Uuid=${interview.Uuid}`,
+          body: deleteinter,
+        };
 
+        const res = await callAPI(options);
+        setUpdateTable(true);
+        setOpenMessage(true);
+        setShowMessage({
+          message: "Your interview was deleted successfully!",
+          label: "success",
+        });
 
+        //     navigate("/my-dashboard");
+        console.log("interview has been deleted");
       }
-
+    } catch (e) {
+      console.log(e);
     }
-    catch (e) {
-      console.log(e)
-    }
-
-
-    // try {
-    //   if (Invitations && Invitations.length > 0) {
-    //     for (const invitation of Invitations || []) {
-
-    //       if (invitation.Responses && invitation.Responses.length > 0) {
-    //         for (const response of invitation.Responses || []) {
-    //           try {
-    //             const deleteResponse = await callAPI({
-    //               accessToken,
-    //               method: "DELETE",
-    //               endpoint: `${endpoint}/public/response`,
-    //               body: { Id: response.Id },
-    //             });
-
-    //             console.log("deleteResponse", deleteResponse);
-    //           } catch (error) {
-    //             console.error(
-    //               `Failed to delete response with Id ${response.Id}:`,
-    //               error
-    //             );
-    //           }
-    //         }
-    //       } else {
-    //         console.log("No responses to delete for this invitation");
-    //       }
-
-    //       if (invitation.Results && invitation.Results.length > 0) {
-    //         for (const result of invitation.Results || []) {
-    //           try {
-    //             const deleteresult = await callAPI({
-    //               accessToken,
-    //               method: "DELETE",
-    //               endpoint: `${endpoint}/public/result`,
-    //               body: {
-    //                 Id: result.Id,
-    //                 InvitationCode: invitation.InvitationCode,
-    //               },
-    //             });
-    //             console.log("deleteresult", deleteresult);
-    //           } catch (error) {
-    //             console.error(
-    //               `Failed to delete result with Id ${result.Id}:`,
-    //               error
-    //             );
-    //           }
-    //         }
-    //       } else {
-    //         console.log("No results to delete for this invitation");
-    //       }
-
-    //       try {
-    //         const deleteinvitation = await callAPI({
-    //           accessToken,
-    //           method: "DELETE",
-    //           endpoint: `${endpoint}/invitation`,
-    //           body: { Id: invitation.Id },
-    //         });
-    //         console.log("deleteinvitation", deleteinvitation);
-    //       } catch (error) {
-    //         console.error(
-    //           `Failed to delete invitation with Id ${invitation.Id}:`,
-    //           error
-    //         );
-    //       }
-    //     }
-    //   } else {
-    //     console.log("No invitations to delete");
-    //   }
-
-    //   if (Questions && Questions.length > 0) {
-    //     for (const question of Questions || []) {
-    //       try {
-    //         const deleteQuestion = await callAPI({
-    //           accessToken,
-    //           method: "DELETE",
-    //           endpoint: `${endpoint}/question`,
-    //           body: { Id: question.Id },
-    //         });
-    //         console.log("deleteQuestion", deleteQuestion);
-    //       } catch (error) {
-    //         console.error(
-    //           `Failed to delete question with Id ${question.Id}:`,
-    //           error
-    //         );
-    //       }
-    //     }
-    //   } else {
-    //     console.log("No questions to delete");
-    //   }
-
-    //   try {
-    //     const deleteInterview = await callAPI({
-    //       accessToken,
-    //       method: "DELETE",
-    //       endpoint: `${endpoint}/interview`,
-    //       body: { Uuid },
-    //     });
-    //     console.log("deleteInterview", deleteInterview);
-
-    //     console.log(
-    //       `Interview ${interview.Title} and all related data deleted successfully`
-    //     );
-
-    //     setUpdateTable(true);
-
-    //     navigate("/my-dashboard");
-    //   } catch (error) {
-    //     console.error(`Failed to delete interview with Uuid ${Uuid}:`, error);
-    //   }
-    // } catch (error) {
-    //   console.error("Error deleting interview:", error);
-    // }
   };
 
   const handleRequestSort = (
@@ -560,13 +427,15 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
           ...interview,
           Questions: interview.Questions ? interview.Questions.join(", ") : "",
           InvitationsEmails: interview.Invitations
-            ? interview.Invitations.map((invite: any) => invite.Email).join(", ")
+            ? interview.Invitations.map((invite: any) => invite.Email).join(
+                ", "
+              )
             : "",
           InvitationsCodes: interview.Invitations
             ? interview.Invitations.map((invite: any) => ({
-              email: invite.Email,
-              code: invite.InvitationCode,
-            }))
+                email: invite.Email,
+                code: invite.InvitationCode,
+              }))
             : [],
         })),
         getComparator(order, orderBy)
@@ -601,54 +470,38 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   };
   const goResults = (id: number) => {
     navigate(`/results-interview?interviewId=${id}`);
-  }
+  };
 
-  useEffect(() => {
-    const fetchResults = async () => {
-      try {
-        const newResults: { [key: string]: any } = {};
-        for (const row of visibleRows) {
+  // useEffect(() => {
+  //   const fetchResults = async () => {
+  //     try {
+  //       const newResults: { [key: string]: any } = {};
+  //       for (const row of visibleRows) {
+  //         // if (response) {
 
+  //         //   newResults[row.Id] = response.length
+  //         // }
 
-          // if (response) {
+  //         const optionInterview = {
+  //           accessToken,
+  //           method: "GET",
+  //           endpoint: `${endpoint}/interview?Admin=true&Uuid=${row.Uuid}`,
+  //         };
+  //         const onlyInterview = await callAPI(optionInterview);
+  //         const userCount = new Set(
+  //           onlyInterview.Sessions.filter((session: any) => session.SessionUser) // Ensure the session has a user
+  //             .map((session: any) => session.SessionId) // Extract unique users
+  //         ).size;
+  //         newResults[row.Id] = userCount;
 
-          //   newResults[row.Id] = response.length
-          // }
-
-          const optionInterview = {
-            accessToken,
-            method: "GET",
-            endpoint: `${endpoint}/interview?Admin=true&Uuid=${row.Uuid}`
-          }
-          const onlyInterview = await callAPI(optionInterview);
-          const userCount = new Set(
-            onlyInterview.Sessions
-              .filter((session: any) => session.SessionUser) // Ensure the session has a user
-              .map((session: any) => session.SessionId) // Extract unique users
-          ).size;
-          newResults[row.Id] = userCount
-
-          setQtyResults(newResults)
-
-        }
-
-
-
-      }
-      catch (e) {
-        console.log(e)
-      }
-
-
-
-    }
-    fetchResults()
-
-
-
-  }, [visibleRows, ResultInterview, accessToken, interviews])
-
-
+  //         setQtyResults(newResults);
+  //       }
+  //     } catch (e) {
+  //       console.log(e);
+  //     }
+  //   };
+  //   fetchResults();
+  // }, [visibleRows, ResultInterview, accessToken, interviews]);
 
   return (
     <Box sx={{ width: "100%" }}>
@@ -677,10 +530,10 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                 const isItemSelected = isSelected(row.Id);
                 const labelId = `enhanced-table-checkbox-${index}`;
                 {
-                  row.Invitations && row.Invitations.map((invitation: any) => {
-                    const responses = invitation.Responses || [];
-
-                  })
+                  row.Invitations &&
+                    row.Invitations.map((invitation: any) => {
+                      const responses = invitation.Responses || [];
+                    });
                 }
 
                 return (
@@ -726,20 +579,31 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
                       {qtyResults !== undefined ? `${qtyResults[row.Id]}/${row.Invitations.length} ` : 'no data'}
                     </TableCell> */}
 
-                    <TableCell align="left" style={{ width: "180px" }}
+                    <TableCell
+                      align="left"
+                      style={{ width: "180px" }}
                       component="th"
                       id={labelId}
                       scope="row"
-                      padding="none">
-                      <Button style={{ padding: "10px", fontSize: "14px", margin: "1px", width: "80%" }} variant="contained" color="primary"
+                      padding="none"
+                    >
+                      <Button
+                        style={{
+                          padding: "10px",
+                          fontSize: "14px",
+                          margin: "1px",
+                          width: "80%",
+                        }}
+                        variant="contained"
+                        color="primary"
                         onClick={(e) => {
-
                           e.stopPropagation();
-                          goResults(row.Id)
-                        }
-
-                        }
-                      >Result</Button></TableCell>
+                          goResults(row.Id);
+                        }}
+                      >
+                        Result
+                      </Button>
+                    </TableCell>
 
                     {/* <TableCell align="right">
                       <LinearProgress
@@ -774,14 +638,12 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         />
       </Paper>
 
-
       <ConfirmationDialog
         open={openDialog}
         onClose={handleCloseDialog}
         onConfirm={handleConfirmAction}
         message={t("general.admin.deleteInterview")}
       />
-       
     </Box>
   );
 }

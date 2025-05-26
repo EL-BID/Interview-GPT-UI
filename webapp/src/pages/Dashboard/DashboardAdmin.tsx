@@ -32,7 +32,7 @@ function DashboardAdmin() {
   useEffect(() => {
     const fetchInterviews = async () => {
       try {
-        const totalInterviews: any[] = []; // Ensure it's an array
+        let totalInterviews: any[] = []; // Ensure it's an array
 
         const options = {
           accessToken,
@@ -43,10 +43,12 @@ function DashboardAdmin() {
         if (accessToken || updateTable) {
           setLoading(true);
           const response = await callAPI(options);
+          console.log("where is the response? null?",response)
           setInterviews(response)
 
           if (response) {
             const uuidInterviews = response.map((resp: any) => resp.Uuid);
+            console.log("uuidInterviewswhere is null?", uuidInterviews)
 
             // Use for...of to await each API call sequentially
             for (const e of uuidInterviews) {
@@ -57,6 +59,7 @@ function DashboardAdmin() {
               };
               const response2 = await callAPI(options2);
               totalInterviews.push(response2);
+              totalInterviews = totalInterviews.filter(item => item !== null);
             }
 
             console.log("Total Interviews:", totalInterviews);
