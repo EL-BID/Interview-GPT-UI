@@ -15,8 +15,8 @@
 .column {
   display: flex;
   flex-direction: column;
-  width: 70%;
-  margin-left: 20px;
+  width: 100%;
+  // margin-left: 20px;
 }
 
 .createInterview {
@@ -34,7 +34,7 @@
 
 .questionContainer {
   display: flex;
-  justify-content: end;
+  justify-content: start;
 }
 
 .questions {

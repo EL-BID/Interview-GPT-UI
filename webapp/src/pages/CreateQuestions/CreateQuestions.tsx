@@ -237,7 +237,22 @@ const CreateQuestions = ({
               </Box>
             </CardActionArea>
           </Card>
-          <br></br>
+     
+           <div className={styles.column}>
+            <Box className={styles.questionContainer}>
+              <Button
+                variant="contained"
+                size="small"
+                style={{
+                  padding:"10px",
+                  margin:"0px"
+                }}
+                onClick={addQuestion}
+              >
+                {t("general.admin.addQuestion")}
+              </Button>
+            </Box>
+          </div>
           <DragDropContext onDragEnd={handleDragEnd}>
             <Droppable droppableId="questionsList">
               {(provided: any) => (
@@ -375,23 +390,7 @@ const CreateQuestions = ({
             </Droppable>
           </DragDropContext>
 
-          <div className={styles.column}>
-            <Box className={styles.questionContainer}>
-              <Button
-                variant="contained"
-                size="small"
-                style={{
-                  width: "100%",
-                  maxWidth: "250px",
-                  minWidth: "100px",
-                  borderRadius: "20px",
-                }}
-                onClick={addQuestion}
-              >
-                {t("general.admin.addQuestion")}
-              </Button>
-            </Box>
-          </div>
+         
           <Card key={100000002}>
             <CardActionArea
               onClick={() => setSelectedCard(100000002)}
