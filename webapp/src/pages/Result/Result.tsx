@@ -386,7 +386,7 @@ const Result: React.FC<AppRoutesProps> = ({
             </Box>
 
             <Box display={"flex"} justifyContent={"space-between"} mt={2}>
-              <Button onClick={handleClose} color="secondary">
+              <Button onClick={handleClose} color="secondary" variant="outlined">
                 {t("general.cancel")}
               </Button>
               <Button
@@ -412,12 +412,12 @@ const Result: React.FC<AppRoutesProps> = ({
                 ? completedMessage
                 : t("general.thankYouMessage")}
             </p>
-            <Button
+            {completedMessage !== null ? null:<Button
               variant="contained"
               sx={{ width: "80%", marginTop: "auto" }}
             >
               OK
-            </Button>
+            </Button>}
           </>
         );
     }
@@ -449,7 +449,7 @@ const Result: React.FC<AppRoutesProps> = ({
               {t("general.invalid")}
             </Alert>
           ) : null}
-          <Button
+          { completedMessage ?null : <Button
             variant="text"
             sx={{
               position: "absolute",
@@ -463,7 +463,7 @@ const Result: React.FC<AppRoutesProps> = ({
             }}
           >
             <ArrowBackIcon onClick={goBack} sx={{ color: "#000" }} />
-          </Button>
+          </Button>}
           {handleSteps()}
         </div>
       </div>

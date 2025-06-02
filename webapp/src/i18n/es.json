@@ -94,6 +94,9 @@
     "instructionsDataUsage": "Tus datos no serán almacenados, solo se utilizarán para organizar y analizar las respuestas.",
     "instructionsAudio": "🔊 Haz clic para escuchar las preguntas.",
     "instructionsMic": "🎤 Haz clic para grabar tus respuestas.",
-    "instructionsFeedback": "Retroalimentación: Después de responder, usa el botón de validación para obtener retroalimentación instantánea y mejorar tus respuestas."
+    "instructionsFeedback": "Retroalimentación: Después de responder, usa el botón de validación para obtener retroalimentación instantánea y mejorar tus respuestas.",
+    "tipochat":"Esta entrevista es de tipo chat donde vas a interactuar con un chat interactivo, las preguntas van a ser secuenciales",
+    "thankyoumessage":"Al finalizar la entrevista el chat se va a despedir y te aparecera un boton para genenerar un resumen de tus respuestas",
+    "loadingmessages":"Cargando mensajes..."
   }
 }

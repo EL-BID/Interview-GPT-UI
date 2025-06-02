@@ -96,6 +96,9 @@
     "instructionsAudio": "🔊 Click to listen to the questions.",
     "instructionsMic": "🎤 Click to record your answers.",
     "instructionsFeedback": "Feedback: After responding, use the validation button for instant feedback to refine your answers.",
-    "getFeedback": "get your feedback"
+    "getFeedback": "get your feedback",
+    "tipochat":"This is a chat interview where you will interact with an interactive chat, the questions will be sequential.",
+    "thankyoumessage":"At the end of the interview the chat will dismiss and you will see a button to generate a summary of your answers.",
+    "loadingmessages":"Loading menssages..."
   }
 }
