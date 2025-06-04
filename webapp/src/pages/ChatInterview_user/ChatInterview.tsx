@@ -539,7 +539,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           }}>
             <CircularProgress />
             <Typography variant="body1" color="text.secondary">
-              Cargando mensajes...
+              {t("general.loadingmessages")}
             </Typography>
           </Box>
         ) : isInterviewComplete ? (

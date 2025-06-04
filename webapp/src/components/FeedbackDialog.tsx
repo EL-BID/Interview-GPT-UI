@@ -72,16 +72,18 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           fullWidth></TextField>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose} color="primary" variant="contained">
+        <Button onClick={onClose} 
+          color="secondary"
+          variant="outlined"
+          >
           {t("general.cancel")}
         </Button>
         <Button
           onClick={() => {
             onConfirm(feedback);
           }}
-          color="secondary"
-          variant="outlined"
-          autoFocus>
+           color="primary" variant="contained"
+           autoFocus>
           {t("general.accept")}
         </Button>
       </DialogActions>

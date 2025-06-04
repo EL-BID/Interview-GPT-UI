@@ -134,10 +134,10 @@ const PreQuestionnaire: React.FC<AppRoutesProps> = ({
                   {t("general.instructionsDataUsage")}
                   <br></br>
                   <br></br>
-                  Esta entrevista es de tipo chat donde vas a interactuar con un chat interactivo, las preguntas van a ser secuenciales
+                   {t("general.tipochat")}
                   <br></br>
                   <br></br>
-                  Al finalizar la entrevista el chat se va a despedir y te aparecera un boton para genenerar un resumen de tus respuestas
+                   {t("general.thankyoumessage")}
                   </p>
               ) : (
                 <p style={{ textAlign: "start" }}>
