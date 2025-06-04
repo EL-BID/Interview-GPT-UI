@@ -53,7 +53,7 @@ export async function generateInterviewGPT(
 ) {
   try {
     const response = await fetch(
-      `https://fa-np-tl-chatinterview.azurewebsites.net/api/interview-gpt-openai?`,
+      `https://fa-np-tl-resultschat.azurewebsites.net/api/interview-gpt-openai?`,
       {
         method: "POST",
         headers: {
@@ -95,7 +95,7 @@ export async function chatIA(
 ) {
   try {
     const response = await fetch(
-      `https://fa-np-tl-chatinterview.azurewebsites.net/api/chat_ia_interview?`,
+      `https://fa-np-tl-resultschat.azurewebsites.net/api/chat_ia_interview?`,
       {
         method: "POST",
         headers: {
@@ -136,7 +136,7 @@ export const generateInterviewGPTo = createAsyncThunk(
   async (prompt: string, { rejectWithValue }) => {
     try {
       const response = await fetch(
-        `https://fa-np-tl-chatinterview.azurewebsites.net/api/interview-gpt-openai?`,
+        `https://fa-np-tl-resultschat.azurewebsites.net/api/interview-gpt-openai?`,
         {
           method: "POST",
           headers: {
@@ -175,7 +175,7 @@ export const generateInterviewGPTo = createAsyncThunk(
 export async function generateResultGPT() {
   try {
     const response = await fetch(
-      `https://fa-np-tl-chatinterview.azurewebsites.net/api/interview-gpt-openai?`,
+      `https://fa-np-tl-resultschat.azurewebsites.net/api/interview-gpt-openai?`,
       {
         method: "POST",
         headers: {

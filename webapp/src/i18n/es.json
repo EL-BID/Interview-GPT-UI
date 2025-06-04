@@ -42,6 +42,7 @@
     "validate": "Validar",
     "invalid": "invitación invalida",
     "loadingmessage": "Por favor espere, cargando...",
+    "returnHome": "Volver al inicio",
     "admin": {
       "addQuestion": "Agregar nueva pregunta",
       "login": "Portal del Admin",

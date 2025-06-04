@@ -401,6 +401,11 @@ const Result: React.FC<AppRoutesProps> = ({
           </>
         );
       case "thankYou":
+        // Extraer uuid solo si sigue a /public/
+        const uuidMatch = window.location.pathname.match(/\/public\/([a-f0-9\-]{36})/i);
+        console.log('uuidMatch', uuidMatch);
+        const uuid = uuidMatch ? uuidMatch[1] : null;
+        console.log('uuid', uuid);
         return (
           <>
             {" "}
@@ -415,8 +420,17 @@ const Result: React.FC<AppRoutesProps> = ({
             <Button
               variant="contained"
               sx={{ width: "80%", marginTop: "auto" }}
+              onClick={() => {
+                if (invitationCode && uuid) {
+                  navigate(`/public/${uuid}?invitationCode=${invitationCode}`);
+                } else if (uuid) {
+                  navigate(`/${uuid}`);
+                } else {
+                  navigate("/");
+                }
+              }}
             >
-              OK
+              {t("general.returnHome")}
             </Button>
           </>
         );

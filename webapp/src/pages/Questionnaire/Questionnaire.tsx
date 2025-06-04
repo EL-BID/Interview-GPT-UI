@@ -51,7 +51,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   hideQuestions,
 }) => {
   const navigate = useNavigate();
-  const uuidMatch = location.pathname.match(/([a-f0-9\-]+)\/questions\/\d+$/);
+  const uuidMatch = location.pathname.match(/public\/([a-f0-9\-]+)/i) || location.pathname.match(/^\/([a-f0-9\-]+)/i);
   const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
 
   const [searchParams] = useSearchParams();
