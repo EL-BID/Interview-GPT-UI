@@ -42,6 +42,7 @@
     "accept": "Accept",
     "invalid": "Invalid invitation",
     "loadingmessage": "Please wait, loading data...",
+    "returnHome": "Return to home",
     "admin": {
       "login": "Admin Portal",
       "Authenticat": "Log in",

@@ -9,7 +9,7 @@ import {
   Divider,
   Typography,
 } from "@mui/material";
-import React, { useState, useEffect, useRef, useCallback, useContext } from "react";
+import React, { useState, useEffect, useRef, useCallback, useContext} from "react";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import styles from "./ChatInterview.module.scss";
 import { callAPI } from "../../services/interview.service";
@@ -37,6 +37,43 @@ interface ChatInterviewProps {
   onAllQuestionsComplete?: (isComplete: boolean) => void;
   onQuestionProgress?: (currentIndex: number) => void;
 }
+
+// Mover CustomInputComponent fuera del componente principal
+const CustomInputComponent = React.forwardRef<HTMLDivElement, any>((props, ref) => (
+  <div
+    ref={ref}
+    style={{
+      height: "100%",
+      overflowY: "auto",
+      padding: "16px",
+      width: "100%",
+      scrollBehavior: "smooth",
+      display: "flex",
+      flexDirection: "column-reverse",
+    }}
+  >
+    <div ref={props.chatBoxRef}>
+      {props.chatHistory.map((message: any, index: number) =>
+        props.renderChatMessage(message, index)
+      )}
+    </div>
+  </div>
+));
+
+CustomInputComponent.displayName = 'CustomInputComponent';
+
+// Componente memoizado para los mensajes del chat
+interface ChatMessagesProps {
+  chatHistory: Array<{ role: string; content: string; isComplete: boolean }>;
+  renderChatMessage: (message: { role: string; content: string; isComplete: boolean }, index: number) => JSX.Element;
+}
+const ChatMessages = React.memo(function ChatMessages({ chatHistory, renderChatMessage }: ChatMessagesProps) {
+  return (
+    <div>
+      {chatHistory.map((message, index) => renderChatMessage(message, index))}
+    </div>
+  );
+});
 
 function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInterviewProps) {
   const [chatHistory, setChatHistory] = useState<
@@ -400,26 +437,16 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           {!isUser ? (
             <Avatar
               alt="AI"
-              src="/ai-avatar.png" // or leave empty for initials
+              src="/ai-avatar.png"
               sx={{ width: 32, height: 32, mr: 1 }}
             />
           ) : (
             <Avatar
               alt="USER"
-              src="/ai-avatar.png" // or leave empty for initials
+              src="/ai-avatar.png"
               sx={{ width: 32, height: 32, mr: 1 }}
             />
           )}
-          {/* <div
-                style={{
-                  fontWeight: "bold",
-                  display: "flex",
-                  alignContent: "center",
-                  marginRight: "10px",
-                }}
-              >
-                {message.role === "assistant" ? "Assistant:" : "User:"}
-              </div> */}
           {!message.isComplete ? (
             <Box
               sx={{
@@ -481,76 +508,26 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
     setHasTextChanged(newValue !== previousAnswer);
   };
 
-  // Componente personalizado para el input con forwardRef
-  const CustomInputComponent = React.forwardRef<HTMLDivElement, any>((props, ref) => (
-    <div
-      ref={ref}
-      style={{
-        height: "100%",
-        overflowY: "auto",
-        padding: "16px",
-        width: "100%",
-        scrollBehavior: "smooth",
-        display: "flex",
-        flexDirection: "column-reverse",
-      }}
-    >
-      <div ref={chatBoxRef}>
-        {chatHistory.map((message, index) =>
-          renderChatMessage(message, index)
-        )}
-      </div>
-    </div>
-  ));
-
-  CustomInputComponent.displayName = 'CustomInputComponent';
-
   return (
     <section className={styles.container}>
       <div className={styles.container_center}>
-        <Box className={styles.chat} sx={{ height: "100%" }}>
-          <FormControl
-            fullWidth
-            sx={{ height: "100%", alignItems: "flex-start" }}
-          >
-            <TextField
-              value=""
-              variant="outlined"
-              multiline
-              fullWidth
-              inputProps={{
-                style: {
-                  height: "100%",
-                  overflowY: "auto",
-                  whiteSpace: "pre-wrap",
-                  border: "none",
-                },
-              }}
-              sx={{
-                height: "100%",
-                "& .MuiInputBase-root": {
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                },
-                "& .MuiOutlinedInput-root": {
-                  height: "100%",
-                  "& fieldset": {
-                    border: "none",
-                  },
-                },
-                "& .MuiOutlinedInput-input": {
-                  height: "100% !important",
-                  overflowY: "auto !important",
-                },
-              }}
-              InputProps={{
-                readOnly: true,
-                inputComponent: CustomInputComponent
-              }}
-            />
-          </FormControl>
+        {/* Área de mensajes del chat */}
+        <Box
+          className={styles.chat}
+          sx={{
+            height: "100%",
+            overflowY: "auto",
+            maxWidth: "100%",
+            px: "32px",
+          }}
+          ref={chatBoxRef}
+        >
+          <ChatMessages
+            chatHistory={chatHistory}
+            renderChatMessage={renderChatMessage}
+          />
         </Box>
+        {/* Loader inicial */}
         {isInitialLoad && isLoadingInitialHistory ? (
           <Box sx={{ 
             display: 'flex', 
@@ -569,6 +546,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
           <Box sx={{ height: '100px' }}>
           </Box>
         ) : (
+          // Input y controles debajo del chat
           <div
             className={styles.container_input}
             style={{
@@ -610,7 +588,7 @@ function ChatInterview({ onAllQuestionsComplete, onQuestionProgress }: ChatInter
               sx={{
                 "& .MuiOutlinedInput-root": {
                   "& fieldset": {
-                    border: "none",
+                      border: "none",
                   },
                 },
               }}
