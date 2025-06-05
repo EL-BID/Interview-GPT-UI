@@ -70,7 +70,7 @@ const Home: FC<HomeRoutesProps> = ({
           />
           <Box
             sx={{
-              paddingTop: "12px",
+              // paddingTop: "12px",
               display: "flex",
               flexDirection: "row",
             }}

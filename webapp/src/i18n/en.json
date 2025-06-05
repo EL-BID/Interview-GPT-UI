@@ -44,7 +44,7 @@
     "loadingmessage": "Please wait, loading data...",
     "admin": {
       "login": "Admin Portal",
-      "Authenticat": "Authenticate",
+      "Authenticat": "Log in",
       "Dashboard": "Dashboard administrador",
       "active": "Active",
       "inactive": "Inactive",
