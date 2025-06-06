@@ -2,24 +2,14 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  // height: 85vh;
+ 
   /* Adjust as needed */
   font-size: 14px;
 
-  
   @media (min-width: 769px) {
     font-size: 16px; // Text size for desktop
   }
-  .container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: row;
-      height: 85vh;
-      /* Adjust as needed */
-      font-size: 14px;}
 }
-
 
 .container_center {
   display: flex;
