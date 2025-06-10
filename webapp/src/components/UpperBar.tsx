@@ -98,6 +98,7 @@ function UpperBar(props: IUpperBar) {
             fontSize: "16px",
           },
         }}
+        
       >
         <Toolbar>
           <IconButton
@@ -105,7 +106,7 @@ function UpperBar(props: IUpperBar) {
             aria-label="open drawer"
             edge="start"
             onClick={handleDrawerOpen}
-            sx={{ marginRight: "20px" }}
+            sx={{ marginRight: "20px"}}
           >
             {uuid && <MenuIcon />}
           </IconButton>

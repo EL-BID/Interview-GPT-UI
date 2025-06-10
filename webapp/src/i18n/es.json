@@ -46,7 +46,7 @@
     "admin": {
       "addQuestion": "Agregar nueva pregunta",
       "login": "Portal del Admin",
-      "Authenticat": "Authenticación",
+      "Authenticat": "Iniciar Sesión",
       "Dashboard": "Tablero del administrador",
       "active": "Activo",
       "inactive": "Inactivo",
