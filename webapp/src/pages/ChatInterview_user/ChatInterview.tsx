@@ -321,6 +321,8 @@ function ChatInterview({
   }, [chatHistory, scrollToBottom]);
 
   const handleSendMessage = async () => {
+    handleStopRecording()
+    setAnswer("");
     if (answer.trim() === "" || isStreaming || !sessionId) return;
 
     const newUserMessage = {
