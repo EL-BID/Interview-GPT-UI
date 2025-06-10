@@ -2,14 +2,15 @@ import React, { FC, ReactNode, useState } from "react";
 import { styled, Theme, CSSObject } from "@mui/material/styles";
 import styles from "./DrawerWrapper.module.scss";
 import MuiDrawer from "@mui/material/Drawer";
-import { Avatar, Button, IconButton } from "@mui/material";
+import { Avatar, Button, IconButton, Tooltip } from "@mui/material";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
 import HomeIcon from "@mui/icons-material/Home";
 import { useMsal } from "@azure/msal-react";
 import { getInitials, getFirstAndLastName } from "../../utils/authUtils";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import ViewSidebarRoundedIcon from '@mui/icons-material/ViewSidebarRounded';
+import ViewSidebarRoundedIcon from "@mui/icons-material/ViewSidebarRounded";
+import LogoutIcon from "@mui/icons-material/Logout";
 
 const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
   open,
@@ -18,6 +19,7 @@ const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
   const drawerWidth = "20%";
   const { t } = useTranslation();
   const navigate = useNavigate();
+    const { instance } = useMsal();
 
   const openedMixin = (theme: Theme): CSSObject => ({
     width: drawerWidth,
@@ -91,6 +93,14 @@ const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
     setOpen(!open);
   };
 
+
+  const handleLogout = () => {
+    instance.logoutRedirect({
+      postLogoutRedirectUri: `${window.location.origin}`,
+    });
+  };
+
+
   return (
     <Drawer variant="permanent" open={open}>
       <section
@@ -102,29 +112,44 @@ const DrawerWrapper: FC<{ open: boolean; setOpen: (arg: boolean) => void }> = ({
           {open ? (
             <section>
               <h3>{fullName}</h3>
-              <p style={{color:'#28496b'}}>{t("general.admin.admin")}</p>
+              <p style={{ color: "#28496b" }}>{t("general.admin.admin")}</p>
             </section>
           ) : null}
         </div>
-
-        <button
-          className={styles.button}
-          onClick={() => {
-            navigate("/my-dashboard");
-          }}
-        >
-          <HomeIcon />
-          {open ? <p> {t("general.admin.home")} </p> : null}
-        </button>
-        <button
-          className={styles.button}
-          onClick={() => {
-            navigate("/create-edit-interview");
-          }}
-        >
-          <FactCheckIcon />
-          {open ? <p>{t("general.admin.createInterview")} </p> : null}
-        </button>
+        <Tooltip title="Home">
+          <button
+            className={styles.button}
+            onClick={() => {
+              navigate("/my-dashboard");
+            }}
+          >
+            <HomeIcon />
+            {open ? <p style={{fontSize:"16px"}}> {t("general.admin.home")} </p> : null}
+          </button>
+        </Tooltip>
+        <Tooltip title="Create interview">
+          <button
+            className={styles.button}
+            onClick={() => {
+              navigate("/create-edit-interview");
+            }}
+          >
+            <FactCheckIcon />
+            {open ? <p style={{fontSize:"16px"}}>{t("general.admin.createInterview")} </p> : null}
+          </button>
+        </Tooltip>
+         <Tooltip title="Create interview">
+          <button
+            className={styles.button}
+            onClick={() => {
+              handleLogout();
+            }}
+          >
+            <LogoutIcon />
+            {open ? <p style={{fontSize:"16px"}}>{"Log out"} </p> : null}
+          </button>
+        </Tooltip>
+       
       </section>
 
       <button

@@ -1,0 +1,23 @@
+.button {
+    display: flex;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0);
+    border: none;
+    color: #28496b;
+    margin-bottom: 10px;
+
+    &:hover {
+        color: #749ccc;
+    }
+
+    p {
+        font-size: 1.2rem;
+        font-weight: 500;
+        margin-left: 1rem;
+        margin-top: 0.5rem;
+        margin-bottom: 0.5rem;
+        text-align: left;
+        text-transform: capitalize;
+        cursor: pointer;
+    }
+}

@@ -27,7 +27,7 @@ import { AppDispatch, RootState } from "../store/store";
 import { fetchQuestions } from "../store/slices/questionsSlice";
 import { IUpperBar } from "../models/IUpperBar";
 import ToggleButtonDark from "./ToggleButtonDark";
-import SignOutButton from "../components/SignOutButton";
+import SignOutButton from "./SignOutbutton/SignOutButton";
 import Tooltip from "@mui/material/Tooltip";
 import SettingsIcon from "@mui/icons-material/Settings";
 
