@@ -98,7 +98,7 @@ function UpperBar(props: IUpperBar) {
             fontSize: "16px",
           },
         }}
-        style={{backgroundColor:" #bed9f8"}}
+        
       >
         <Toolbar>
           <IconButton
