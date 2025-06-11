@@ -24,27 +24,28 @@
 
 ## ¿Qué es Interview GPT?
 
-Interview GPT es una **aplicación web** desarrollada con **React** y **TypeScript**, diseñada para **facilitar la recolección de datos cualitativos** a través de experiencias conversacionales. Ofrece dos modos de interacción:
+Interview GPT es una aplicación web desarrollada con React y TypeScript, diseñada para facilitar la recolección de datos cualitativos a través de experiencias conversacionales. Ofrece dos modos de interacción:
 
-- **Chat estilo WhatsApp**: todas las preguntas y respuestas aparecen en un hilo continuo.
-- **Secuencial**: cada pregunta se muestra por separado, ayudando al entrevistado a centrarse en un sólo ítem a la vez.
+- Chat: todas las preguntas y respuestas aparecen en un hilo continuo.
+- Secuencial: cada pregunta se muestra por separado, ayudando al entrevistado a centrarse en un sólo ítem a la vez.
 
-La plataforma adopta un enfoque **mobile-first**, optimizado para que los usuarios puedan completar entrevistas desde cualquier dispositivo con una experiencia adaptativa y fluida. Además:
+La plataforma adopta un enfoque mobile-first, optimizado para que los usuarios puedan completar entrevistas desde cualquier dispositivo. Además:
 
-- Permite responder **por texto** o usando el **micrófono**, aumentando la accesibilidad.
-- Al finalizar, muestra un **análisis automático** configurado por el administrador, basado en patrones de respuesta.
-- Dispone de un **panel de administración** con estadísticas agrupadas por pregunta, usuario o fecha, y chat en vivo para profundizar en hallazgos.
+- Permite responder por texto o usando el micrófono.
+- Al finalizar, muestra un análisis configurado por el administrador, basado en las respuesta.
+- Dispone de un panel de administración con los resultados agrupados por entrevista, chart con el avance de las entrevistas llenadas con respecto a las creadas, y chat en vivo para profundizar en hallazgos.
 
 ---
 
 ## Características principales
 
-- **Dos modos de entrevista**: chat continuo y secuencial.
-- **Respuestas por texto o voz**.
-- **Análisis automático** al finalizar cada entrevista.
-- **Panel analítico para administradores**.
-- **Chat en vivo** para seguimiento y asistencia.
-- **Mobile-first**: interfaz responsiva.
+- Dos modos de entrevista: chat y secuencial.
+- Respuestas por texto o voz.
+- Análisis automático al finalizar cada entrevista.
+- Panel para administradores.
+- Chat en vivo para seguimiento y asistencia para el administrador.
+- Analisis sobre los resultados con insights para el administrador.
+- Mobile-first: interfaz responsiva.
 
 ---
 
@@ -149,7 +150,7 @@ Al finalizar, recibe un análisis automático de sus respuestas.
 
 #### 3.5 Contributions
 
-¡Gracias por tu interés en mejorar Interview GPT!
+Gracias por tu interés en mejorar Interview GPT.
 
 Actualmente no aceptamos pull requests directos a este repositorio. Sin embargo, si deseas explorar el código, desarrollar nuevas funcionalidades o proponer mejoras, te animamos a crear tu propia versión del proyecto (mediante fork o clonación).
 
