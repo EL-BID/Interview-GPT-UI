@@ -294,7 +294,7 @@ const Questions: React.FC<AppRoutesProps> = ({
       />
       <div
         className={styles.container}
-        style={isSmall ? { height: "85dvh" } : {}}
+        // style={isSmall ? { height: "85dvh" } : {}}
       >
         <div
           className={styles.container_center}
@@ -461,7 +461,8 @@ const Questions: React.FC<AppRoutesProps> = ({
           </div>
           {interview?.ChatMode ? (
             allQuestionsComplete && (
-              <>
+              <div style={{position:"fixed", bottom:"0"}}>
+                <br></br>
                 <Typography 
                   variant="body2" 
                   color="text.secondary" 
@@ -491,7 +492,7 @@ const Questions: React.FC<AppRoutesProps> = ({
                 >
                   {t("general.generate")}
                 </Button>
-              </>
+              </div>
             )
           ) : (
             <Button

@@ -11,6 +11,7 @@ import DrawerWrapper from "../../components/DrawerWrapper/DrawerWrapper";
 import { getFirstName } from "../../utils/authUtils";
 import { useMsal } from "@azure/msal-react";
 import { MessageStore } from "../../context/messageContext";
+import ChangeLanguage from "../../components/ChangeLanguage";
 
 function DashboardAdmin() {
   const [interviews, setInterviews] = useState([]);
@@ -94,8 +95,11 @@ function DashboardAdmin() {
   return (
     <>
       <DrawerWrapper open={open} setOpen={setOpen} />
+      {/* <div style={{ marginLeft:"50px"}}><ChangeLanguage /></div> */}
       <div style={{ width: open ? "80%" : "95%" }} className={styles.container}>
+         
         <div className={styles.summary}>
+         
           <div className={styles.summarygroup}>
             <div className={styles.summarycount}>
               <Typography variant="h2" sx={{ mb: "15px" }}>
