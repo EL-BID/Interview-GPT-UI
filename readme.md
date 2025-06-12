@@ -58,6 +58,7 @@ La plataforma adopta un enfoque mobile-first, optimizado para que los usuarios p
 - **npm** v9+ o **yarn** v1.22+  
 - **Git** v2.34 o superior (para clonar el repositorio)
 
+
 ### 3.2 Estructura y módulos principales
 
 La aplicación está organizada de forma modular y escalable:
@@ -115,7 +116,17 @@ npm run build
 yarn build
 El resultado se generará en la carpeta build/, listo para servir con tu servidor estático favorito (e.g., Nginx, Firebase Hosting).
 
-Dependencias externas
+
+## Configuración
+
+El funcionamiento del proyecto depende de la configuración de variables de ambiente para establecer la ubicación del Backend (API) y la autenticación para el módulo administrativo. La configuración se hace creando un archivo .env en el directorio raíz (ver archivo .env.example para ver un ejemplo de este archivo).
+
+### Autenticación
+
+Actualmente, el proyecto solamente soporta autenticación vía Microsoft Entra ID (Azure Active Directory). Esta autenticación y gestión de tokens de acceso se realiza mediante la librería de MSAL de Microsoft.
+
+## Dependencias externas
+
 React 18+
 
 React Router
@@ -127,7 +138,7 @@ i18next (internacionalización)
 Web Speech API (reconocimiento de voz)
 
 
-#### 3.4 Manual del usuario
+## 3.4 Manual del usuario
 
 Manual de uso Administración
 
@@ -148,7 +159,7 @@ Completa la entrevista en modo chat o secuencial.
 
 Al finalizar, recibe un análisis automático de sus respuestas.
 
-#### 3.5 Contributions
+## 3.5 Contributions
 
 Gracias por tu interés en mejorar Interview GPT.
 
@@ -160,16 +171,19 @@ Si tienes sugerencias, detectaste algún error o deseas compartir una propuesta 
 Estaremos encantados de conocer tus ideas y colaborar en su desarrollo.
 
 
-#### 3.6 Autores
-Ignacio Cerrato
-
-José Daniel
+## 3.6 Autores
 
 Alejandra Pérez Ortega
 
 Jhoselyn Pajuelo Villanueva
 
-#### 3.7 Licencia
+Ignacio Cerrato
+
+José Daniel Zárate
+
+
+
+## 3.7 Licencia
 Este proyecto está bajo la Licencia MIT. Consulta el archivo LICENSE para más detalles.
 
 Copy
