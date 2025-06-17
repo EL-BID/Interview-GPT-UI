@@ -301,7 +301,7 @@ const Questions: React.FC<AppRoutesProps> = ({
           style={isSmall ? { justifyContent: "space-between" } : {}}
         >
           <div
-            style={{ marginBottom: "10px", width: "100%" }}
+            style={{  width: "100%" }}
           >
             <LinearProgress
               variant="determinate"
@@ -469,7 +469,7 @@ const Questions: React.FC<AppRoutesProps> = ({
                   sx={{ 
                     textAlign: 'center',
                     mb: 2,
-                    width: '90%',
+                    // width: '90%',
                     maxWidth: '400px'
                   }}
                 >

@@ -813,13 +813,13 @@ function CreateInterview() {
             <Typography
               variant="h6"
               className={styles.title}
-              sx={{ marginTop: "50px" }}
+              // sx={{ marginTop: "50px" }}
             >
               {"Send Invitations:"}
             </Typography>
             <div
               style={{
-                marginTop: "20px",
+                // marginTop: "20px",
                 marginLeft: "6px",
               }}
               className={styles.stepContainer}
@@ -828,7 +828,7 @@ function CreateInterview() {
                 <Typography
                   variant="body2"
                   component="div"
-                  sx={{ marginBottom: "10px" }}
+                  // sx={{ marginBottom: "10px" }}
                 >
                   {t("general.admin.invitationEmail")}
                 </Typography>
