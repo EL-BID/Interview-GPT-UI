@@ -55,14 +55,15 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
             <Routes>
               <React.Fragment></React.Fragment>
               {/*  <Route path="" element={<NoPage />} /> */}
-              <Route path="home" element={<BannerMain />} />
+              <Route path="/" element={<BannerMain />} />
               <Route
                 path="/public/:uuid/*"
                 element={
                   <FetchUuid>
                     <Routes>
+                      <Route path="/" element={<BannerMain />} />
                       <Route
-                        path=""
+                        path="/home"
                         element={
                           <Home
                             hideQuestions={hideQuestions}
@@ -113,7 +114,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                   <FetchUuid>
                     <Routes>
                       <Route
-                        path=""
+                        path="/home"
                         element={
                           <Home
                             hideQuestions={hideQuestions}
@@ -168,7 +169,7 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
                   </FetchUuid>
                 }
               />
-              <Route path="" element={<LoginMenu />} />
+              <Route path="/login" element={<LoginMenu />} />
               <Route element={<ProtectedRoute />}>
                 <Route path="my-dashboard" element={<DashboardAdmin />} />
                 <Route

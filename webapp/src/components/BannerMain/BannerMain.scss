@@ -1,9 +1,16 @@
 .banner-main {
+  color:#27496b;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to right, #f4f4f4, #e0e0e0);
-  padding: 3rem 5rem;
+  background: #79c6ca80;
+  background:  linear-gradient(
+    90deg,
+    #6eafd2 0%,
+    #c4bbea 70%,
+    #bdfcf6 100%
+  );
+  padding: 3rem 3rem;
 
   &__content {
     max-width: 50%;
@@ -12,13 +19,13 @@
   &__title {
     font-size: 3rem;
     font-weight: 600;
-    color: #1a1a1a;
     margin-bottom: 0.5rem;
+     color: #27496b;
   }
 
   &__subtitle {
     font-size: 1.25rem;
-    color: #333;
+    color: #27496b;
     margin-bottom: 2rem;
   }
 
@@ -75,10 +82,77 @@
     max-width: 45%;
 
     img {
-      width: 100%;
-      height: auto;
-      border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+
+      margin-right: -30px;
     }
+  }
+}
+
+.banner_content {
+  background-color: #ffffff;
+
+  .MuiTabs-root {
+    border-bottom: 1px solid #e0e0e0;
+
+    .MuiTab-root {
+      // font-weight: 500;
+      // font-size: 20px;
+      text-transform: none;
+      padding: 12px 24px;
+      transition: color 0.2s ease;
+
+      &.Mui-selected {
+        color: #27496b;
+        font-weight: 600;
+      }
+
+      &:hover {
+        color: #3d6690;
+        background-color: rgba(25, 118, 210, 0.05);
+      }
+    }
+
+    .MuiTabs-indicator {
+      height: 3px;
+      background-color: #27496b;
+      border-radius: 2px;
+    }
+  }
+
+  .MuiBox-root {
+    // padding: 1.5rem;
+    margin-left:1rem ;
+
+    .MuiTypography-root {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #333;
+    }
+  }
+
+  @media (max-width: 768px) {
+    padding: 1rem;
+
+    .MuiTab-root {
+      font-size: 0.9rem;
+      padding: 10px 16px;
+    }
+
+    .MuiBox-root {
+      padding: 1rem;
+    }
+  }
+}
+
+.footer-main {
+  background-color:  #6eafd2 ;
+  padding: 1rem 1.8rem;
+  color: #fff;
+
+  .footer-content {
+    margin: 0 auto;
+    display: flex;
+    justify-content: end;
+    align-items: center;
   }
 }
