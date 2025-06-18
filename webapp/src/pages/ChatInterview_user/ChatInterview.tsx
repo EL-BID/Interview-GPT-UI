@@ -582,7 +582,7 @@ function ChatInterview({
         <Box
           className={styles.chat}
           sx={{
-            height: "100%",
+            height: "75vh",
             overflowY: "auto",
             maxWidth: "100%",
             px: "32px",
