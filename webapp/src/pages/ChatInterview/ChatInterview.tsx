@@ -15,6 +15,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import TextConverter from "../../utils/TextConverter";
 import { useTranslation } from "react-i18next";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import { transformInterviewData } from "../../utils/interviewDataTransformer";
 
 const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
 
@@ -120,11 +121,13 @@ function ChatInterview() {
       let accumulatedResponse = "";
 
       const systemMessage =
-        "Please limit your responses to answering the user's questions based solely on the context of the interview that has been provided to you. Do not provide information or opinions outside of this specific interview context. Be friendly and highly professional in your responses. If the user asks for information unrelated to the interview or requests something outside the scope of the interview, kindly inform them that you cannot respond to that and politely redirect them to ask questions about the interview.";
+        "Please limit your responses to answering the user's questions based on the information about the interview that has been provided to you, including the interview context, invitations, users, questions and their responses. Do not provide information or opinions outside of this specific interview context. Be friendly and highly professional in your responses. If the user asks for information unrelated to the interview or requests something outside the scope of the interview, kindly inform them that you cannot respond to that and politely redirect them to ask questions about the interview.";
+
+      const simplifiedData = transformInterviewData(interviewData);
 
       await chatIA(
         inputUser,
-        interviewData,
+        simplifiedData,
         messageHistoryRef.current,
         (response: string) => {
           accumulatedResponse += response;
