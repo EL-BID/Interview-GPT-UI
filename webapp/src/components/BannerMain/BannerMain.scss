@@ -1,14 +1,14 @@
 .banner-main {
-  color:#14989e;
+  color:#27496b;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background: #79c6ca80;
-  background: linear-gradient(
+  background:  linear-gradient(
     90deg,
-    rgba(121, 198, 202, 1) 0%,
-    rgba(255, 255, 255, 1) 96%,
-    rgba(255, 255, 255, 1) 100%
+    #6eafd2 0%,
+    #c4bbea 70%,
+    #bdfcf6 100%
   );
   padding: 3rem 3rem;
 
@@ -20,12 +20,12 @@
     font-size: 3rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
-     color: #098b90;
+     color: #27496b;
   }
 
   &__subtitle {
     font-size: 1.25rem;
-    color: #14989e;
+    color: #27496b;
     margin-bottom: 2rem;
   }
 
@@ -102,19 +102,19 @@
       transition: color 0.2s ease;
 
       &.Mui-selected {
-        color: #14989e;
+        color: #27496b;
         font-weight: 600;
       }
 
       &:hover {
-        color: #55a5aa;
+        color: #3d6690;
         background-color: rgba(25, 118, 210, 0.05);
       }
     }
 
     .MuiTabs-indicator {
       height: 3px;
-      background-color: #5db2b6;
+      background-color: #27496b;
       border-radius: 2px;
     }
   }
@@ -144,3 +144,15 @@
   }
 }
 
+.footer-main {
+  background-color:  #6eafd2 ;
+  padding: 1rem 1.8rem;
+  color: #fff;
+
+  .footer-content {
+    margin: 0 auto;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+  }
+}
