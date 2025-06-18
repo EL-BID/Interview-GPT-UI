@@ -112,7 +112,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
             variant="h6"
             component="div"
           >
-            Interviews
+            {t("general.admin.interviews")}
           </Typography>
           {numSelected > 0 ? (
             <Typography

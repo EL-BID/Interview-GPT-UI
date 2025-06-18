@@ -23,6 +23,7 @@ import { useMsal } from "@azure/msal-react";
 import LoginMenu from "../pages/Login/LoginMenu";
 import ResultInterview from "../pages/Resultinterview/Resultinterview";
 import MessageContext from "../context/messageContext";
+import BannerMain from "../components/BannerMain/BannerMain";
 
 export interface AppRoutesProps {
   hideQuestions: boolean;
@@ -51,136 +52,140 @@ const AppRoutes: React.FC<AppRoutesProps> = ({
       <QuestionContext>
         <ResponseContext>
           <MessageContext>
-          <Routes>
-            <React.Fragment></React.Fragment>
-            {/*  <Route path="" element={<NoPage />} /> */}
-            <Route
-              path="/public/:uuid/*"
-              element={
-                <FetchUuid>
-                  <Routes>
-                    <Route
-                      path=""
-                      element={
-                        <Home
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                          publicMode={true}
-                        />
-                      }
-                    />
-                    <Route
-                      path="introduction"
-                      element={
-                        <PreQuestionnaire
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route
-                      path="questions/:questionId"
-                      element={
-                        <Questions
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route
-                      path="result"
-                      element={
-                        <Result
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route path="notfound" element={<NotFound />} />
-                  </Routes>
-                </FetchUuid>
-              }
-            />
-            <Route
-              path="/:uuid/*"
-              element={
-                <FetchUuid>
-                  <Routes>
-                    <Route
-                      path=""
-                      element={
-                        <Home
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                          publicMode={false}
-                        />
-                      }
-                    />
-                    <Route
-                      path="introduction"
-                      element={
-                        <PreQuestionnaire
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route
-                      path="questions/:questionId"
-                      element={
-                        <Questions
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route
-                      path="questions/chatInterview"
-                      element={
-                        <Questions
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route
-                      path="result"
-                      element={
-                        <Result
-                          hideQuestions={hideQuestions}
-                          darkMode={darkMode}
-                          setDarkMode={setDarkMode}
-                        />
-                      }
-                    />
-                    <Route path="notfound" element={<NotFound />} />
-                  </Routes>
-                </FetchUuid>
-              }
-            />
-            <Route path="" element={<LoginMenu />} />
-            <Route element={<ProtectedRoute />}>
-              <Route path="my-dashboard" element={<DashboardAdmin />} />
-              <Route path="create-edit-interview" element={<CreateInterview />} />
-              <Route path="results-interview" element={<ResultInterview />} />
+            <Routes>
+              <React.Fragment></React.Fragment>
+              {/*  <Route path="" element={<NoPage />} /> */}
+              <Route path="home" element={<BannerMain />} />
               <Route
-                path="create-edit-interview"
-                element={<CreateInterview />}
+                path="/public/:uuid/*"
+                element={
+                  <FetchUuid>
+                    <Routes>
+                      <Route
+                        path=""
+                        element={
+                          <Home
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                            publicMode={true}
+                          />
+                        }
+                      />
+                      <Route
+                        path="introduction"
+                        element={
+                          <PreQuestionnaire
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route
+                        path="questions/:questionId"
+                        element={
+                          <Questions
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route
+                        path="result"
+                        element={
+                          <Result
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route path="notfound" element={<NotFound />} />
+                    </Routes>
+                  </FetchUuid>
+                }
               />
-              <Route path="chat-interview" element={<ChatInterview />} />
-            </Route>
-            <Route path="notfound" element={<NotFound />} />
-          </Routes>
-          {/* <BottomBar /> */}
-          {/*shouldHideBottomBar ? <BottomBar /> : null*/}
+              <Route
+                path="/:uuid/*"
+                element={
+                  <FetchUuid>
+                    <Routes>
+                      <Route
+                        path=""
+                        element={
+                          <Home
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                            publicMode={false}
+                          />
+                        }
+                      />
+                      <Route
+                        path="introduction"
+                        element={
+                          <PreQuestionnaire
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route
+                        path="questions/:questionId"
+                        element={
+                          <Questions
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route
+                        path="questions/chatInterview"
+                        element={
+                          <Questions
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route
+                        path="result"
+                        element={
+                          <Result
+                            hideQuestions={hideQuestions}
+                            darkMode={darkMode}
+                            setDarkMode={setDarkMode}
+                          />
+                        }
+                      />
+                      <Route path="notfound" element={<NotFound />} />
+                    </Routes>
+                  </FetchUuid>
+                }
+              />
+              <Route path="" element={<LoginMenu />} />
+              <Route element={<ProtectedRoute />}>
+                <Route path="my-dashboard" element={<DashboardAdmin />} />
+                <Route
+                  path="create-edit-interview"
+                  element={<CreateInterview />}
+                />
+                <Route path="results-interview" element={<ResultInterview />} />
+                <Route
+                  path="create-edit-interview"
+                  element={<CreateInterview />}
+                />
+                <Route path="chat-interview" element={<ChatInterview />} />
+              </Route>
+              <Route path="notfound" element={<NotFound />} />
+            </Routes>
+            {/* <BottomBar /> */}
+            {/*shouldHideBottomBar ? <BottomBar /> : null*/}
           </MessageContext>
         </ResponseContext>
       </QuestionContext>

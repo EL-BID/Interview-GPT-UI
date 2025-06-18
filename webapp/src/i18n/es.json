@@ -44,6 +44,7 @@
     "loadingmessage": "Por favor espere, cargando...",
     "returnHome": "Volver al inicio",
     "admin": {
+      "interviews":"Entrevistas",
       "addQuestion": "Agregar nueva pregunta",
       "login": "Portal del Admin",
       "Authenticat": "Iniciar Sesión",
@@ -98,6 +99,7 @@
     "instructionsFeedback": "Retroalimentación: Después de responder, usa el botón de validación para obtener retroalimentación instantánea y mejorar tus respuestas.",
     "tipochat":"Esta entrevista es de tipo chat donde vas a interactuar con un chat interactivo, las preguntas van a ser secuenciales",
     "thankyoumessage":"Al finalizar la entrevista el chat se va a despedir y te aparecera un boton para genenerar un resumen de tus respuestas",
-    "loadingmessages":"Cargando mensajes..."
+    "loadingmessages":"Cargando mensajes...",
+       "getFeedback": "Obten un feedback"
   }
 }

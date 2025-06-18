@@ -44,6 +44,7 @@
     "loadingmessage": "Please wait, loading data...",
     "returnHome": "Return to home",
     "admin": {
+         "interviews":"Interviews",
       "login": "Admin Portal",
       "Authenticat": "Log in",
       "Dashboard": "Dashboard administrador",

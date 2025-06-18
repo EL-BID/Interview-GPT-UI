@@ -1,0 +1,84 @@
+.banner-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(to right, #f4f4f4, #e0e0e0);
+  padding: 3rem 5rem;
+
+  &__content {
+    max-width: 50%;
+  }
+
+  &__title {
+    font-size: 3rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 0.5rem;
+  }
+
+  &__subtitle {
+    font-size: 1.25rem;
+    color: #333;
+    margin-bottom: 2rem;
+  }
+
+  &__buttons {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background-color 0.3s ease;
+
+      &--primary {
+        background-color: #002050;
+        color: white;
+
+        &:hover {
+          background-color: #00367d;
+        }
+      }
+
+      &--secondary {
+        background-color: white;
+        border: 2px solid #002050;
+        color: #002050;
+
+        &:hover {
+          background-color: #f0f0f0;
+        }
+      }
+    }
+  }
+
+  &__link {
+    .btn--link {
+      background: none;
+      color: #002050;
+      font-weight: bold;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__image {
+    max-width: 45%;
+
+    img {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+  }
+}
