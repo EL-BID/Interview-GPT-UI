@@ -1,26 +1,17 @@
-# bitbucket-pipelines.yml
-# Sincroniza únicamente la rama `developer` de Bitbucket → GitHub
 image: atlassian/default-image:3
  
 pipelines:
   branches:
-    developer:                           # se dispara solo en pushes a developer
+    developer:
       - step:
           name: Sync developer → GitHub
-          image: alpine/git:latest       # contenedor mínimo con git
+          image: alpine/git:latest
           clone:
-            enabled: false               # evitamos el clone automático
+            enabled: false
           script:
-            # 1) Nos aseguramos de tener ssh (por si la imagen no lo trae)
             - apk add --no-cache openssh-client
- 
-            # 2) Clonamos *solo* la rama developer desde Bitbucket
-            - git clone --depth 1 --single-branch \
-                --branch developer \
-                git@bitbucket.org:iadbtechlab/interview-gpt.git repo
- 
-            # 3) Enviamos esa rama a GitHub, forzando que quede idéntica
+            - ssh-keyscan github.com >> ~/.ssh/known_hosts
+            - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
+            - git clone --depth 1 --single-branch --branch developer git@bitbucket.org:iadbtechlab/interview-gpt.git repo
             - cd repo
-            - git push --force \
-                git@github.com:EL-BID/Interview-GPT-UI.git \
-                developer:developer
+            - git push --force git@github.com:EL-BID/Interview-GPT-UI.git developer:developer
