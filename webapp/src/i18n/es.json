@@ -44,7 +44,7 @@
     "loadingmessage": "Por favor espere, cargando...",
     "returnHome": "Volver al inicio",
     "admin": {
-      "interviews":"Entrevistas",
+      "interviews": "Entrevistas",
       "addQuestion": "Agregar nueva pregunta",
       "login": "Portal del Admin",
       "Authenticat": "Iniciar Sesión",
@@ -97,9 +97,54 @@
     "instructionsAudio": "🔊 Haz clic para escuchar las preguntas.",
     "instructionsMic": "🎤 Haz clic para grabar tus respuestas.",
     "instructionsFeedback": "Retroalimentación: Después de responder, usa el botón de validación para obtener retroalimentación instantánea y mejorar tus respuestas.",
-    "tipochat":"Esta entrevista es de tipo chat donde vas a interactuar con un chat interactivo, las preguntas van a ser secuenciales",
-    "thankyoumessage":"Al finalizar la entrevista el chat se va a despedir y te aparecera un boton para genenerar un resumen de tus respuestas",
-    "loadingmessages":"Cargando mensajes...",
-       "getFeedback": "Obten un feedback"
+    "tipochat": "Esta entrevista es de tipo chat donde vas a interactuar con un chat interactivo, las preguntas van a ser secuenciales",
+    "thankyoumessage": "Al finalizar la entrevista el chat se va a despedir y te aparecera un boton para genenerar un resumen de tus respuestas",
+    "loadingmessages": "Cargando mensajes...",
+    "getFeedback": "Obten un feedback",
+    "banner": {
+      "description": "Es una aplicación web diseñada para facilitar la recogida de datos cualitativos a través de experiencias conversacionales.",
+      "slogan": "Genera resultados a partir de información cualitativa recogida mediante entrevistas",
+      "login": "Inicia sesión",
+      "types": "Ofrece dos modos de interacción:",
+      "chatmodedescription": " Todas las preguntas y respuestas aparecen en un hilo de conversación continuo.",
+      "sequentialmodedescription": " Cada pregunta se muestra de una en una, lo que ayuda al entrevistado a mantenerse centrado en un único elemento.",
+      "benefits": "La plataforma sigue un enfoque de diseño mobile-first, garantizando una experiencia fluida en cualquier dispositivo. Los usuarios pueden:",
+      "voice": "Responder mediante texto o voz (con micrófono).",
+      "analysis": "Recibir un análisis final generado en base a sus respuestas, configurado por el administrador.",
+      "adminbenefit": "Además, los administradores tienen acceso a un potente cuadro de mando que incluye:",
+      "results": "Resultados de las entrevistas",
+      "chart": "Gráficos que muestran el progreso de finalización (entrevistas completadas frente a entrevistas creadas).",
+      "livechat": " Una herramienta de chat en vivo para un análisis y seguimiento más profundos.",
+      "releaseinfo": "Sobre esta app",
+      "version": "Version 1.0",
+      "released": "Publicado:",
+      "overview": "Visión general",
+      "features": "Características",
+      "developedby": "Desarrollado por",
+      "admin": {
+        "creation": "Creación de entrevista",
+        "creationdescription": "El administrador crea una nueva entrevista especificando su título, descripción detallada y estado (por ejemplo, activa o borrador). Elige si los participantes deben autenticarse y selecciona el modo de interacción, ya sea un chat o un flujo de preguntas estructurado y secuencial.",
+        "prompt": "Prompt Configuration",
+        "promptdescription": "Durante la configuración de la entrevista, el administrador define una pregunta de IA que impulsará el análisis posterior. Esta pregunta puede solicitar una puntuación de sentimiento, un resumen ejecutivo, puntos clave o cualquier otro resultado personalizado. El sistema aplicará este mensaje tanto a cada participante como a todo el conjunto de respuestas.",
+        "question": "Gestión de preguntas",
+        "questiondescription": "El administrador es el autor de cada pregunta de la entrevista, comenzando con un mensaje de bienvenida personalizado para orientar a los participantes y terminando con una nota final para darles las gracias y explicarles el uso de los datos. Para cada pregunta principal, proporcionan pistas contextuales para que, en modo chat, la IA pueda generar seguimientos inteligentes alineados con la intención original.  En el modo secuencial, las preguntas se presentan de una en una en un orden predefinido. Después de cada respuesta, el usuario recibe un feedback para asegurarse de que su respuesta se ajusta a la intención de la pregunta",
+        "invitation": "Envío de invitaciones",
+        "invitationdescription": "Una vez establecidas las preguntas y los avisos de la entrevista, el administrador introduce las direcciones de correo electrónico de los participantes y activa los correos electrónicos de invitación automáticos. Cada invitación contiene un enlace de acceso único; el administrador puede supervisar la entrega o copiar las URL directas para su distribución manual.",
+        "dashboard": "Visión general del panel de control",
+        "dashboarddescription": "El administrador puede acceder a un cuadro de mandos con metadatos clave de las entrevistas, como las fechas de las entrevistas, el número de participantes y el estado de cada sesión.",
+        "aiAnalysis": "Análisis de IA",
+        "aiAnalysisdescription": "Esta sección proporciona perspectivas generadas por IA basadas en la consulta configurada.",
+        "chatdescription": "Los administradores pueden ver un feed en tiempo real de las respuestas entrantes en un formato estilo chat",
+        "download": "Descargar las respuestas",
+        "downloaddescription": "Esta sección permite al administrador descargar una hoja de cálculo con todas las respuestas recopiladas."
+      },
+      "user": {
+        "chatinteractivo": "Los usuarios pueden participar en una experiencia de chat dinámica, en la que el sistema realiza preguntas iniciales y de seguimiento en un formato conversacional o secuencial.",
+        "followupq": "La IA generará preguntas de seguimiento para garantizar que las respuestas sean relevantes y estén alineadas con la intención de la pregunta original.",
+        "voiceuser": "Los usuarios pueden responder a las preguntas hablando o escribiendo, soportando tanto el formato de chat como el de entrevista secuencial.",
+        "finalreview": "Revisión del resultado final",
+        "finalreviewdescription": "Al final de la entrevista, los usuarios recibirán un resultado o análisis resumido generado en base a sus respuestas y a la pregunta configurada por el administrador. Tendrán la oportunidad de revisar, editar y refinar el resultado antes de enviarlo."
+      }
+    }
   }
 }

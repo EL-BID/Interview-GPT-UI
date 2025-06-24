@@ -1,7 +1,15 @@
 import React, { useState, useEffect, useContext } from "react";
 import styles from "./DashboardAdmin.module.scss";
 import TableInterview from "../../components/TableInterview";
-import { Alert, Box, Button, Chip, Snackbar, Typography, SnackbarCloseReason } from "@mui/material";
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  Snackbar,
+  Typography,
+  SnackbarCloseReason,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { callAPI } from "../../services/interview.service";
 import { useAuthToken } from "../../hooks/useAuthToken";
@@ -22,12 +30,10 @@ function DashboardAdmin() {
   const [totalInterviews, setTotalInterviews] = useState<any>([]);
   // const [openAlertDelete, setOpenAlertDelete] = React.useState(false);
 
-
-
   const accessToken = useAuthToken();
   const { accounts } = useMsal();
   const firstName = getFirstName(accounts[0]);
-  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api"
+  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
   const navigate = useNavigate();
   const { t } = useTranslation();
   useEffect(() => {
@@ -44,12 +50,11 @@ function DashboardAdmin() {
         if (accessToken || updateTable) {
           setLoading(true);
           const response = await callAPI(options);
-          console.log("where is the response? null?",response)
-          setInterviews(response)
+
+          setInterviews(response);
 
           if (response) {
             const uuidInterviews = response.map((resp: any) => resp.Uuid);
-            console.log("uuidInterviewswhere is null?", uuidInterviews)
 
             // Use for...of to await each API call sequentially
             for (const e of uuidInterviews) {
@@ -60,11 +65,10 @@ function DashboardAdmin() {
               };
               const response2 = await callAPI(options2);
               totalInterviews.push(response2);
-              totalInterviews = totalInterviews.filter(item => item !== null);
+              totalInterviews = totalInterviews.filter((item) => item !== null);
             }
 
-            console.log("Total Interviews:", totalInterviews);
-            setTotalInterviews(totalInterviews)
+            setTotalInterviews(totalInterviews);
             //; // Store fetched interviews
             setLoading(false);
             setUpdateTable(false);
@@ -79,7 +83,6 @@ function DashboardAdmin() {
     fetchInterviews();
   }, [accessToken, updateTable]);
 
- 
   const createNewInterview = () => {
     navigate("/create-edit-interview");
   };
@@ -95,11 +98,18 @@ function DashboardAdmin() {
   return (
     <>
       <DrawerWrapper open={open} setOpen={setOpen} />
-      {/* <div style={{ marginLeft:"50px"}}><ChangeLanguage /></div> */}
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          right: "20px",
+        }}
+      >
+        {" "}
+        <ChangeLanguage />
+      </div>
       <div style={{ width: open ? "80%" : "95%" }} className={styles.container}>
-         
         <div className={styles.summary}>
-         
           <div className={styles.summarygroup}>
             <div className={styles.summarycount}>
               <Typography variant="h2" sx={{ mb: "15px" }}>
@@ -156,8 +166,6 @@ function DashboardAdmin() {
           Your interview was deleted successfully!
         </Alert>
       </Snackbar> */}
-      
-    
     </>
   );
 }

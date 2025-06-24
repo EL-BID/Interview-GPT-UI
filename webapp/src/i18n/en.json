@@ -44,7 +44,7 @@
     "loadingmessage": "Please wait, loading data...",
     "returnHome": "Return to home",
     "admin": {
-         "interviews":"Interviews",
+      "interviews": "Interviews",
       "login": "Admin Portal",
       "Authenticat": "Log in",
       "Dashboard": "Dashboard administrador",
@@ -99,8 +99,53 @@
     "instructionsMic": "🎤 Click to record your answers.",
     "instructionsFeedback": "Feedback: After responding, use the validation button for instant feedback to refine your answers.",
     "getFeedback": "get your feedback",
-    "tipochat":"This is a chat interview where you will interact with an interactive chat, the questions will be sequential.",
-    "thankyoumessage":"At the end of the interview the chat will dismiss and you will see a button to generate a summary of your answers.",
-    "loadingmessages":"Loading menssages..."
+    "tipochat": "This is a chat interview where you will interact with an interactive chat, the questions will be sequential.",
+    "thankyoumessage": "At the end of the interview the chat will dismiss and you will see a button to generate a summary of your answers.",
+    "loadingmessages": "Loading menssages...",
+    "banner": {
+      "description": "Is a web application designed to facilitate the collection of qualitative data through conversational experiences.",
+      "slogan": "Generates results from qualitative information collected through interviews.",
+      "login": "Log in",
+      "types": " It offers two interaction modes:",
+      "chatmodedescription": " All questions and responses appear in a continuous conversational thread.",
+      "sequentialmodedescription": "  Each question is shown one at a time, helping the interviewee stay focused on a single item.",
+      "benefits": "The platform follows a mobile-first design approach, ensuring a smooth experience on any device. Users can:",
+      "voice": "Respond using text or voice (microphone-enabled).",
+      "analysis": " Receive a final analysis generated based on their responses, configured by the administrator.",
+      "adminbenefit": " Additionally, administrators have access to a powerful dashboard that includes:",
+      "results": "Interview results.",
+      "chart": " Charts showing completion progress (filled vs. created interviews).",
+      "livechat": " A live chat tool for deeper analysis and follow-up.",
+      "releaseinfo": "About This Release",
+      "version": "Version 1.0",
+      "released": "Released:",
+      "overview": "Overview",
+      "features": "Features",
+      "developedby": "Developed by",
+      "admin": {
+        "creation": "Interview Creation",
+        "creationdescription": "The administrator creates a new interview by specifying its title, detailed description, and status (e.g. active or draft). They choose whether participants must authenticate and select the interaction mode—either a chat or a structured, sequential question flow.",
+        "prompt": "Prompt Configuration",
+        "promptdescription": "During interview setup, the administrator defines an AI prompt that will drive downstream analysis. This prompt can request sentiment scoring, an executive summary, bullet-point takeaways, or any other tailored output. The system will apply this prompt both per-participant and across the entire set of responses.",
+        "question": "Question Management",
+        "questiondescription": "The administrator authors every question in the interview, beginning with a custom welcome message to orient participants and ending with a closing note to thank them and explain data use. For each core question, they provide contextual hints so that in chat mode the AI can generate intelligent follow-ups aligned to the original intent.  In sequential mode, questions are presented one at a time in a predefined order. After each response, the user receives feedback to ensure their answer aligns with the intent of the question.",
+        "invitation": "Invitation Dispatch",
+        "invitationdescription": "Once the interview’s questions and prompts are set, the administrator enters participant email addresses and triggers automatic invitation emails. Each invite contains a unique access link; the administrator can monitor delivery or copy direct URLs for manual distribution.",
+        "dashboard": "Dashboard Overview",
+        "dashboarddescription": "The administrator can access a dashboard with key interview metadata such as interview dates, number of participants, and status of each session.",
+        "aiAnalysis": "AI Analysis",
+        "aiAnalysisdescription": "This section provides AI-generated insights based on the configured prompt.",
+        "chatdescription": "Administrators can view a real-time feed of incoming responses in a chat-style format.",
+        "download": "Download the responses",
+        "downloaddescription": "This section allows the administrator to download a spreadsheet with all collected responses."
+      },
+      "user": {
+        "chatinteractive": "Users can engage in a dynamic chat experience, where the system asks initial and follow-up questions in a conversational  or sequential format.",
+        "followupq": "The AI will generate follow-up questions to ensure responses are relevant and aligned with the intent of the original question.",
+        "voiceuser": "Users can respond to questions either by speaking or typing, supporting both chat and sequential interview formats.",
+        "finalreview": "Final Result Review",
+        "finalreviewdescription": "At the end of the interview, users will receive a summarized result or analysis generated based on their responses and the prompt configured by the administrator. They will have the opportunity to review, edit, and refine the result before submitting it."
+      }
+    }
   }
 }
