@@ -40,9 +40,9 @@ import { QuestionStore } from "../../context/questionContext";
 import { responseStore } from "../../context/responseContext";
 import { useLanguage } from "../../context/languageContext";
 
-const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
-const chatbotEndpoint =
-  "https://fa-np-tl-interviewai-chat.azurewebsites.net/api";
+
+const chatbotEndpoint ="https://fa-np-tl-interview-ai-services.azurewebsites.net/api";
+  
 //const chatbotEndpoint = "http://localhost:7071/api";
 
 interface ChatInterviewProps {
@@ -363,7 +363,7 @@ function ChatInterview({
       const options = {
         accessToken,
         method: "POST",
-        endpoint: `${chatbotEndpoint}/interview_chat`,
+        endpoint: `${chatbotEndpoint}/interview_chat?`,
         body: requestBody,
       };
 

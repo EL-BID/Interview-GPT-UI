@@ -45,7 +45,8 @@ export async function callAPI(params: CallApiParams) {
     throw error;
   }
 }
-
+const linkProd = "https://fa-np-tl-interview-ai-services.azurewebsites.net/api/interview-gpt-openai?"
+const linkLocal = "http://localhost:7071/api/interview-gpt-openai"
 export async function generateInterviewGPT(
   prompt: string,
   setResponse: any,
@@ -53,7 +54,7 @@ export async function generateInterviewGPT(
 ) {
   try {
     const response = await fetch(
-      `https://fa-np-tl-resultschat.azurewebsites.net/api/interview-gpt-openai?`,
+      `${linkProd}`,
       {
         method: "POST",
         headers: {
@@ -85,6 +86,9 @@ export async function generateInterviewGPT(
   }
 }
 
+const linkProd1 = "https://fa-np-tl-interview-ai-services.azurewebsites.net/api/chat_ia_interview?"
+const linkLocal1 = "http://localhost:7071/api/chat_ia_interview"
+
 export async function chatIA(
   inputUser: string,
   interviewData: any,
@@ -95,7 +99,7 @@ export async function chatIA(
 ) {
   try {
     const response = await fetch(
-      `https://fa-np-tl-resultschat.azurewebsites.net/api/chat_ia_interview?`,
+      `${linkProd1}`,
       {
         method: "POST",
         headers: {
@@ -136,7 +140,7 @@ export const generateInterviewGPTo = createAsyncThunk(
   async (prompt: string, { rejectWithValue }) => {
     try {
       const response = await fetch(
-        `https://fa-np-tl-resultschat.azurewebsites.net/api/interview-gpt-openai?`,
+        `${linkProd}`,
         {
           method: "POST",
           headers: {
@@ -175,7 +179,7 @@ export const generateInterviewGPTo = createAsyncThunk(
 export async function generateResultGPT() {
   try {
     const response = await fetch(
-      `https://fa-np-tl-resultschat.azurewebsites.net/api/interview-gpt-openai?`,
+      `${linkProd}`,
       {
         method: "POST",
         headers: {

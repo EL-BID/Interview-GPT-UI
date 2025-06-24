@@ -56,13 +56,12 @@ function SummaryInterview() {
                         };
                         const response2 = await callAPI(options2);
 
-                        console.log(interview.Questions, interview.Questions)
-
                         let promptText = "Generate a summary report based on the following questions and answers:\n\n";
 
                         response2.Sessions.forEach((session: any) => {
                             if(session.Responses && session.Responses.length>0){
                                 session.Responses.forEach((response:any)=>{
+                                   
                                     const question = interview.Questions.find((q: IQuestion) => q.Id === response.InterviewQuestionId);
                                     if (question) {
                                         promptText += `Question: ${question.QuestionText}\nAnswer: ${response.ResponseText}\n\n`;
