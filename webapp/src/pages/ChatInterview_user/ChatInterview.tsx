@@ -161,19 +161,14 @@ function ChatInterview({
       };
 
       const response: ICheckpointResponse = await callAPI(options);
-      console.log(`Response for question ${question.Id}:`, response);
-
+     
       if (
         response.last_checkpoint &&
         response.last_checkpoint.messages.length > 0
       ) {
         // Verificar explícitamente que status sea "success"
         const isComplete = response.status === "success";
-        console.log(
-          `Question ${question.Id} completion status:`,
-          response.status,
-          isComplete
-        );
+      
 
         return {
           messages: response.last_checkpoint.messages,
@@ -205,8 +200,6 @@ function ChatInterview({
         return;
 
       setIsLoadingInitialHistory(true);
-      console.log("Starting loadInitialHistory with questions:", questions);
-      console.log("Interview:", interview);
       // Mostrar el mensaje de bienvenida
       const initialGreeting = t("general.admin.welcomechat", {
         interviewTitle: interview.Title,
@@ -225,8 +218,7 @@ function ChatInterview({
       for (let i = 0; i < questions.length; i++) {
         if (!isMounted) return;
 
-        console.log(`Processing question ${i}:`, questions[i]);
-
+       
         // Primero agregamos la pregunta actual
         allMessages.push({
           role: "assistant",
@@ -235,8 +227,7 @@ function ChatInterview({
         });
 
         const questionHistory = await loadQuestionHistory(questions[i], i);
-        console.log(`Question ${i} history:`, questionHistory);
-
+       
         if (questionHistory) {
           // Agregar mensajes del historial si existen
           const historyMessages = questionHistory.messages
@@ -283,7 +274,7 @@ function ChatInterview({
         onQuestionProgress?.(questions.length - 1);
       }
 
-      console.log("Final chat history:", allMessages);
+  
       if (isMounted) {
         setChatHistory(allMessages);
         setIsLoadingInitialHistory(false);

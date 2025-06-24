@@ -101,8 +101,7 @@ const Result: React.FC<AppRoutesProps> = ({
       adminPrompt: interview?.Prompt || ""
     });
 
-    console.log('Prompt with feedback', promptWithFeedback);
-    console.log('User feedback', feedbackToUse);
+
 
     const iaGeneration = async () => {
       setShowLoader(true);
@@ -199,26 +198,16 @@ const Result: React.FC<AppRoutesProps> = ({
         }
       }
 
-      //    ResultUser: ResultUser,
-
-      /*  console.log("All answers saved successfully.", response); */
-    } catch (error) {
+       } catch (error) {
       console.error("Error saving answers:", error);
     }
   };
 
-  //useEffect(() => {
-    //const callResult = async () => {
-      //const result = await generateResultGPT();
-      //console.log("resultpuedesi", result);
-    //};
-  //}, []);
 
   useEffect(() => {
     // Solo ejecutar cuando interview tenga datos válidos y responses exista
     if (interview?.Id && interview?.Prompt && responses && 
         Object.keys(responses).length > 0 && !hasGeneratedRef.current) {
-      console.log('Generating interview with complete data', responses);
       hasGeneratedRef.current = true;
       
       const userInterviewData = questions!.map(
@@ -403,9 +392,7 @@ const Result: React.FC<AppRoutesProps> = ({
       case "thankYou":
         // Extraer uuid solo si sigue a /public/
         const uuidMatch = window.location.pathname.match(/\/public\/([a-f0-9\-]{36})/i);
-        console.log('uuidMatch', uuidMatch);
         const uuid = uuidMatch ? uuidMatch[1] : null;
-        console.log('uuid', uuid);
         return (
           <>
             {" "}

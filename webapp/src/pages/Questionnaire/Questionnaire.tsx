@@ -44,6 +44,9 @@ import FeedbackSlider from "../../components/FeedbackSlider/FeedbackSlider";
 import { set } from "date-fns";
 import RateReviewOutlinedIcon from "@mui/icons-material/RateReviewOutlined";
 import ChatInterview from "../ChatInterview_user/ChatInterview";
+import { useLanguage } from "../../context/languageContext";
+
+
 
 const Questions: React.FC<AppRoutesProps> = ({
   darkMode,
@@ -53,11 +56,16 @@ const Questions: React.FC<AppRoutesProps> = ({
   const navigate = useNavigate();
   const uuidMatch = location.pathname.match(/public\/([a-f0-9\-]+)/i) || location.pathname.match(/^\/([a-f0-9\-]+)/i);
   const uuid = uuidMatch ? uuidMatch[1] : "ID not found";
-
+  const { currentLanguage } = useLanguage();
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
   const { t } = useTranslation();
-  const { transcript, listening, resetTranscript, isMicrophoneAvailable } =
+ const {
+    transcript,
+    listening,
+    resetTranscript,
+    browserSupportsSpeechRecognition,
+  } =
     useSpeechRecognition();
 
   const [answer, setAnswer] = useState<string>("");
@@ -101,8 +109,7 @@ const Questions: React.FC<AppRoutesProps> = ({
   const [previousAnswer, setPreviousAnswer] = useState<string>("");
 
   useEffect(() => {
-    console.log("currentQuestion", currentQuestion);
-    console.log("responses", responses);
+  
     if (
       currentQuestion &&
       currentQuestion.Id !== undefined &&
@@ -122,20 +129,10 @@ const Questions: React.FC<AppRoutesProps> = ({
   };
 
   useEffect(() => {
-    if (!listening && transcript !== "") {
-      const newText = transcript.trim();
-      setAnswer((prevAnswer) => {
-        if (prevAnswer.trim().endsWith(newText)) {
-          return prevAnswer;
-        }
-        const updatedAnswer = prevAnswer.trim() + " " + newText;
-        setHasTextChanged(updatedAnswer !== previousAnswer);
-        return updatedAnswer;
-      });
-      resetTranscript();
-    }
-  }, [listening, transcript, previousAnswer]);
+      setAnswer(transcript);
+    }, [transcript]); 
 
+ 
   const handleClear = () => {
     setAnswer("");
     setShowFeedback(false);
@@ -145,14 +142,13 @@ const Questions: React.FC<AppRoutesProps> = ({
   };
 
   const handleNextQuestion = async () => {
-    console.log("Iniciando handleNextQuestion");
+
     
     if (interview?.ChatMode) {
-      console.log("Modo chat activado");
+ 
       // En modo chat, navegamos a results solo cuando se presiona el botón Generate
       if (allQuestionsComplete) {
-        console.log("Navegando a results después de presionar Generate");
-        if (invitationCode) {
+         if (invitationCode) {
           navigate(`/public/${uuid}/Result?invitationCode=${invitationCode}`);
         } else if (accessToken) {
           navigate(`/${uuid}/Result`);
@@ -163,26 +159,24 @@ const Questions: React.FC<AppRoutesProps> = ({
 
     // Lógica para modo no chat
     if (!currentQuestion?.Id) {
-      console.log("No hay currentQuestion.Id");
+
       return;
     }
     resetTranscript();
 
     // Obtener la respuesta guardada para la pregunta actual
     const savedResponse = responses[currentQuestion.Id];
-    console.log("savedResponse:", savedResponse);
+
     
     // Crear el objeto de respuesta incluyendo el Id si existe una respuesta previa
     const newAnswer = {
       ...createAnswer(answer),
       ...(savedResponse?.Id && { Id: savedResponse.Id }),
     };
-    console.log("newAnswer:", newAnswer);
-
-    console.log("presione generate");
+   
     // Guardar la respuesta actual
     await updateAnswer(currentQuestion.Id, newAnswer);
-    console.log("Respuesta guardada");
+    // Respuesta guardada
 
     if (currentQuestionIndex < (questions.length || 0) - 1) {
       setFeedback("");
@@ -263,21 +257,30 @@ const Questions: React.FC<AppRoutesProps> = ({
   };
 
   const handleRecording = () => {
-    if (!listening && isMicrophoneAvailable) {
+   if (!browserSupportsSpeechRecognition) {
+      console.warn("Speech Recognition no soportado");
+      return;
+    }
+
+    if (!listening) {
       resetTranscript();
       SpeechRecognition.startListening({
-        language: "es-CO",
+        language: currentLanguage? "es-CO":"en-US",
         continuous: true,
       });
     } else {
       SpeechRecognition.stopListening();
     }
+
+  };
+
+  const handleStopRecording = () => {
+    SpeechRecognition.stopListening();
   };
 
   const [allQuestionsComplete, setAllQuestionsComplete] = useState<boolean>(false);
 
   const handleAllQuestionsComplete = (isComplete: boolean) => {
-    console.log("handleAllQuestionsComplete llamado con:", isComplete);
     setAllQuestionsComplete(isComplete);
   };
 
@@ -478,7 +481,6 @@ const Questions: React.FC<AppRoutesProps> = ({
                 <Button
                   variant="contained"
                   onClick={() => {
-                    console.log("Botón presionado");
                     handleNextQuestion();
                   }}
                   sx={{
@@ -498,7 +500,7 @@ const Questions: React.FC<AppRoutesProps> = ({
             <Button
               variant="contained"
               onClick={() => {
-                console.log("Botón presionado");
+
                 handleNextQuestion();
               }}
               disabled={
@@ -519,7 +521,7 @@ const Questions: React.FC<AppRoutesProps> = ({
             >
               {currentQuestionIndex < (questions.length || 0) - 1
                 ? t("general.next")
-                : t("general.finish")}
+                : t("general.generate")}
             </Button>
           )}
          

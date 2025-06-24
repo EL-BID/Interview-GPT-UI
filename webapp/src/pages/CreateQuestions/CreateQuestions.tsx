@@ -110,7 +110,7 @@ const CreateQuestions = ({
 
   //step2 save new question
   const saveNewQuestion = () => {
-    console.log("interviewId", interviewId);
+
     if (questiontext.trim()) {
       setQuestions((prevstate: any) => [
         ...prevstate,
@@ -127,7 +127,7 @@ const CreateQuestions = ({
           Context: questionContext,
         },
       ]);
-      console.log("questionsssnew", questions);
+
       setQuestionText("");
       setQuestionContext("");
       setNewIsMandatory(false);
@@ -141,7 +141,7 @@ const CreateQuestions = ({
   };
 
   const saveNewAddQuestion = () => {
-    console.log("interviewId", interviewId);
+ 
     if (questiontext.trim()) {
       setQuestions((prevstate: any) => [
         ...prevstate,
@@ -158,7 +158,7 @@ const CreateQuestions = ({
           Context: questionContext,
         },
       ]);
-      console.log("questionsssnew", questions);
+    
       setQuestionText("");
       setQuestionContext("");
       setNewIsMandatory(false);

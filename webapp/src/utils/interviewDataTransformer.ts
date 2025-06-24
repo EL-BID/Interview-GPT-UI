@@ -27,8 +27,7 @@ export const transformInterviewData = (interviewData: any): SimplifiedInterviewD
     createdBy: interviewData.CreatedBy,
     invitations: interviewData.Invitations,
   };
-  console.log("interviewData", interviewData);
-
+ 
   const sessions = interviewData.Sessions
     .filter((session: any) => session.Status === "Completed")
     .map((session: any) => {
@@ -59,8 +58,6 @@ export const transformInterviewData = (interviewData: any): SimplifiedInterviewD
       };
     });
 
-  console.log("sessions", sessions);
-  console.log("interviewContext", interviewContext);
 
   return {
     interviewContext,

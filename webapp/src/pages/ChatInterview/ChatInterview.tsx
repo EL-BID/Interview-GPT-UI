@@ -60,7 +60,6 @@ function ChatInterview() {
               endpoint: `${endpoint}/interview?Admin=true&Uuid=${interview.Uuid}`,
           };
           const response2 = await callAPI(options2);
-          console.log('response2', response2)
             setInterviewData(response2);
             const initialGreeting = t("general.admin.welcomechat", {
               interviewTitle: interview.Title,
@@ -145,8 +144,7 @@ function ChatInterview() {
         systemMessage
       );
 
-      console.log("response", accumulatedResponse);
-
+     
       setChatHistory((prev) => {
         const updatedHistory = [...prev];
         updatedHistory[updatedHistory.length - 1] = {

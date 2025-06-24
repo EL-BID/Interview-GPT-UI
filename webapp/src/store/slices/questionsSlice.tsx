@@ -24,8 +24,7 @@ export const fetchQuestions = createAsyncThunk<
     if (!response || response.error) {
       return rejectWithValue("Invalid UUID or Invitation Code");
     }
-    console.log("response", response);
-    return response;
+     return response;
   } catch (error) {
     console.error("Error fetching interview data:", error);
     return rejectWithValue("Failed to fetch interview");

@@ -92,7 +92,6 @@ function ResultInterview() {
 
   useEffect(() => {
     const fetchInterviews = async () => {
-      console.log("accessTokenmotiv", accessToken);
       if (interviewId && accessToken) {
         try {
           const options = {
@@ -101,8 +100,7 @@ function ResultInterview() {
             endpoint: `${endpoint}/interviews?All=yes`,
           };
           const response = await callAPI(options);
-          console.log("response", response);
-
+        
           if (response) {
             const interview = response.find(
               (item: any) => item.Id.toString() === interviewId
@@ -116,8 +114,7 @@ function ResultInterview() {
               endpoint: `${endpoint}/interview?Admin=true&Uuid=${interview.Uuid}`,
             };
             const onlyInterview = await callAPI(optionInterview);
-            console.log("interviewonlyonly", onlyInterview.Sessions);
-
+          
             const responsesByInterview = onlyInterview.Sessions.flatMap(
               (session: any) =>
                 session.Responses.map((response: any) => ({

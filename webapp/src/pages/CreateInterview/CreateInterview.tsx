@@ -238,7 +238,7 @@ function CreateInterview() {
       );
 
       if (emailList.length === 0) {
-        console.log("No emails provided, skipping invitations step.");
+        //No emails provided, skipping invitations step.
         return;
       }
 
@@ -327,7 +327,7 @@ function CreateInterview() {
       if (accessToken) {
         const response = await callAPI(options);
         if (response) {
-          console.log("UPDATE TAGGS", response)
+          //UPDATE TAGGS
         }
       }
     } catch (error) {
@@ -344,7 +344,6 @@ function CreateInterview() {
         method: "PUT",
         body: interviewData,
       };
-      console.log("tagggg", interviewData)
       if (accessToken) {
         const response = await callAPI(options);
         if (response) {
@@ -357,26 +356,6 @@ function CreateInterview() {
     }
   };
 
-  // //step1 save tags
-  // const saveTags = async (tagData: any) => {
-  //   try {
-  //     const options = {
-  //       accessToken,
-  //       endpoint: `${endpoint}/tags`,
-  //       method: "PUT",
-  //       body: tagData,
-  //     };
-
-  //     if (accessToken) {
-  //       const response = await callAPI(options);
-  //       if (response) {
-  //         console.log("resulttag", response);
-  //       }
-  //     }
-  //   } catch (e) {
-  //     console.error(e);
-  //   }
-  // };
 
   //general: handle button next
   const handleNext = () => {
@@ -402,7 +381,6 @@ function CreateInterview() {
         Model: "gpt-4o",
         Status: "active",
       };
-      console.log('step0no uuid',interviewData )
       savetags()
       saveInterviewAnswersFunction(interviewData);
      
@@ -421,7 +399,7 @@ function CreateInterview() {
     }
 
     if (activeStep === steps.length - 1) {
-      console.log('inteviewuuidnew new', interviewUuid)
+
       if (
         (interviewId !== null && interviewUuid) ||
         (newInterview.Id !== null && newInterview?.Uuid)
@@ -450,8 +428,7 @@ function CreateInterview() {
           });
         }
       } else {
-        console.log("question and save and no id", questions);
-
+       
         const interviewData: any = {
           Title: interviewName,
           Description: description,

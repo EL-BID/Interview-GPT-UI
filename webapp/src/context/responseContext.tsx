@@ -95,7 +95,6 @@ function ResponseContext({ children }: { children: React.ReactNode }) {
           },
           {}
         );
-        console.log("listAnswersByQuestionId", listAnswersByQuestionId);
         setResponses(listAnswersByQuestionId);
         setLoading(false);
       }

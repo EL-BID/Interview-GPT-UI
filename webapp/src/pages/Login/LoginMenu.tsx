@@ -22,8 +22,7 @@ function LoginMenu() {
     instance
       .loginPopup(loginRequest)
       .then((response: any) => {
-        console.log(response);
-        if(uuid){
+         if(uuid){
           navigate(`/${uuid}/introduction`)
         }else{
           navigate(`/my-dashboard`);

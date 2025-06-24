@@ -10,7 +10,6 @@ interface CallApiParams {
 }
 
 export async function callAPI(params: CallApiParams) {
-  console.log("params", params);
   const { accessToken, endpoint, method = "GET", body = null } = params;
 
   const headers = new Headers();
@@ -25,8 +24,7 @@ export async function callAPI(params: CallApiParams) {
     body: body ? JSON.stringify(body) : null,
   };
 
-  console.log("options", options);
-
+ 
   try {
     const response = await fetch(endpoint, options);
     if (!response.ok) {
@@ -125,8 +123,7 @@ export async function chatIA(
         const { value, done: doneReading } = await reader.read();
         done = doneReading;
         const chunk = decoder.decode(value, { stream: true });
-        console.log("chunk", chunk);
-        setResponse(chunk);
+         setResponse(chunk);
       }
     }
   } catch (error) {

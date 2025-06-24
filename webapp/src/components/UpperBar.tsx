@@ -85,7 +85,7 @@ function UpperBar(props: IUpperBar) {
 
   const handleSettingsClick = () => {
     // Handle settings click
-    console.log("Settings clicked");
+   
   };
 
   return (

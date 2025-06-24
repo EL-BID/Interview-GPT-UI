@@ -310,7 +310,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
         });
 
         //     navigate("/my-dashboard");
-        console.log("interview has been deleted");
       }
     } catch (e) {
       console.log(e);
@@ -462,7 +461,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
 
     await deleteInterview();
     setLoadertable(false);
-    console.log("Interview eliminated!");
   };
 
   const handleRowClick = (id: number) => {
@@ -471,37 +469,6 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const goResults = (id: number) => {
     navigate(`/results-interview?interviewId=${id}`);
   };
-
-  // useEffect(() => {
-  //   const fetchResults = async () => {
-  //     try {
-  //       const newResults: { [key: string]: any } = {};
-  //       for (const row of visibleRows) {
-  //         // if (response) {
-
-  //         //   newResults[row.Id] = response.length
-  //         // }
-
-  //         const optionInterview = {
-  //           accessToken,
-  //           method: "GET",
-  //           endpoint: `${endpoint}/interview?Admin=true&Uuid=${row.Uuid}`,
-  //         };
-  //         const onlyInterview = await callAPI(optionInterview);
-  //         const userCount = new Set(
-  //           onlyInterview.Sessions.filter((session: any) => session.SessionUser) // Ensure the session has a user
-  //             .map((session: any) => session.SessionId) // Extract unique users
-  //         ).size;
-  //         newResults[row.Id] = userCount;
-
-  //         setQtyResults(newResults);
-  //       }
-  //     } catch (e) {
-  //       console.log(e);
-  //     }
-  //   };
-  //   fetchResults();
-  // }, [visibleRows, ResultInterview, accessToken, interviews]);
 
   return (
     <Box sx={{ width: "100%" }}>

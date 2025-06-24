@@ -35,8 +35,7 @@ function SummaryInterview() {
                         endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/interviews?All=yes`,
                     };
                     const response = await callAPI(options);
-                    console.log("response", response);
-
+                   
                     if (response) {
                         const interview: IInterviewApi2 = response.find(
                             (item: any) => item.Id.toString() === interviewId
@@ -100,8 +99,7 @@ function SummaryInterview() {
     const handleCopyInvitationLinkAuth = () => {
         const responsetext = `${response}`;
         navigator.clipboard.writeText(responsetext);
-        console.log(`Copied to clipboard: ${responsetext}`);
-    };
+          };
 
 
     const downloadInterview = () => {

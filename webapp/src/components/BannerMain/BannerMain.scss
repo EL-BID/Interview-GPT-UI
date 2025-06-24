@@ -1,4 +1,5 @@
 .banner-main {
+
   color:#27496b;
   display: flex;
   justify-content: space-between;
@@ -10,7 +11,7 @@
     #c4bbea 70%,
     #bdfcf6 100%
   );
-  padding: 3rem 3rem;
+  padding: 5rem 3rem 1rem;
 
   &__content {
     max-width: 50%;
@@ -144,6 +145,9 @@
   }
 }
 
+.version-info{
+  height: 50vh;
+}
 .footer-main {
   background-color:  #6eafd2 ;
   padding: 1rem 1.8rem;
