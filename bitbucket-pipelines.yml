@@ -1,17 +1,31 @@
-image: atlassian/default-image:3
+# Sincroniza la rama `developer` de Bitbucket → GitHub (solo en esa dirección)
+image: atlassian/default-image:3    # contenedor base de Bitbucket
  
 pipelines:
   branches:
     developer:
       - step:
-          name: Sync developer → GitHub
-          image: alpine/git:latest
+          name: Sync → GitHub (developer)
+          image: alpine/git:latest  # trae git y git-lfs
           clone:
-            enabled: false
+            enabled: false          # desactivamos el clon automático
           script:
-            - apk add --no-cache openssh-client
+            # 1) Entorno y dependencias
+            - apk add --no-cache openssh-client git-lfs
+            - git lfs install --skip-smudge        # evita bajar binarios LFS
             - ssh-keyscan github.com >> ~/.ssh/known_hosts
             - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
-            - git clone --depth 1 --single-branch --branch developer git@bitbucket.org:iadbtechlab/interview-gpt.git repo
+ 
+            # 2) Clonar la rama 'developer' desde Bitbucket (historial completo)
+            - git clone --single-branch --branch developer \
+                git@bitbucket.org:iadbtechlab/interview-gpt.git repo
             - cd repo
-            - git push --force git@github.com:EL-BID/Interview-GPT-UI.git developer:developer
+ 
+            # 3) (Opcional) Migrar archivos grandes a Git LFS
+            # - git lfs migrate import --include="*.mp4,*.zip,*.png"
+ 
+            # 4) Empujar la rama 'developer' al repo privado de GitHub
+            - git remote add github git@github.com:EL-BID/Interview-GPT-UI.git
+            - git push --force github developer:developer
+            # Para espejar TODAS las ramas/tags reemplaza la línea anterior por:
+            # - git push --mirror github
