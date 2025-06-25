@@ -71,11 +71,10 @@ function FunctionalitiesIGPT({ panels, typePanel }: FunctionalitiesIGPTProps) {
 
       <div
         className="content_functionality__body"
-        style={{ display: "flex", alignItems: "flex-start" }}
       >
         <div
           className="content_functionality__list"
-          style={{ flex: 1, marginRight: 50 }}
+      
         >
           {panels.map(({ id, title, description }) => (
             <Accordion
@@ -102,23 +101,13 @@ function FunctionalitiesIGPT({ panels, typePanel }: FunctionalitiesIGPTProps) {
           ))}
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            alignContent: "start",
-            justifyContent: "start",
-          }}
+        <div  className="content_functionality__container_image"
+         
         >
           <img
             src={currentImage}
             alt="Feature illustration"
-            style={{
-              width: "550px",
-              borderRadius: 8,
-              aspectRatio: "1",
-              objectFit: "contain",
-              marginTop: "-70px",
-            }}
+            className="content_functionality__image"
           />
         </div>
       </div>
@@ -183,7 +172,7 @@ const BannerMain: React.FC = () => {
     {
       id: "panel4",
       title: `${t("general.banner.admin.invitation")}`,
-      description: `${t("general.admin.banner.invitationdescription")}
+      description: `${t("general.banner.admin.invitationdescription")}
 `.trim(),
       image: invitationsImage,
     },
@@ -267,17 +256,18 @@ const BannerMain: React.FC = () => {
             </Button>
           </div>
         </div>
-        <div className="banner-main__image" style={{ zIndex: "200" }}>
+        <div className="banner-main__container_image" style={{ zIndex: "200" }}>
           <img
             src={portadabg}
             alt="Inteviewgpt-image"
-            style={{ width: "90%" }}
+            className="banner-main__image"
+        
           />
         </div>
       </section>
-      <section className="banner_content">
+      <section className="banner_secondary">
         <Box>
-          <Box sx={{ borderBottom: 1, borderColor: "divider", px: 2 }}>
+          <Box sx={{ borderBottom: 1, borderColor: "divider", px: 2}}>
             <Tabs
               value={value}
               onChange={handleChange}
@@ -285,14 +275,15 @@ const BannerMain: React.FC = () => {
               textColor="primary"
               indicatorColor="primary"
               variant="scrollable"
+              
             >
               <Tab label= {t("general.banner.overview")} {...a11yProps(0)} />
               <Tab label={t("general.banner.features")} {...a11yProps(1)} />
               <Tab label={t("general.banner.developedby")}  {...a11yProps(2)} />
             </Tabs>
           </Box>
-          <CustomTabPanel value={value} index={0}>
-            <div style={{height:"50vh"}}>
+          <CustomTabPanel value={value} index={0} >
+            <div style={{ marginBottom: "40px" }}>
             <p>
               <h2>Interview GPT</h2>
               {t("general.banner.description")}

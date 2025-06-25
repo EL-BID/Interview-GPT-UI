@@ -1,16 +1,13 @@
+.banner{
+  height: 98vh;
+  height: 98dvh;
+}
 .banner-main {
-
-  color:#27496b;
+  color: #27496b;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #79c6ca80;
-  background:  linear-gradient(
-    90deg,
-    #6eafd2 0%,
-    #c4bbea 70%,
-    #bdfcf6 100%
-  );
+  background: linear-gradient(90deg, #6eafd2 0%, #c4bbea 70%, #bdfcf6 100%);
   padding: 5rem 3rem 1rem;
 
   &__content {
@@ -21,7 +18,7 @@
     font-size: 3rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
-     color: #27496b;
+    color: #27496b;
   }
 
   &__subtitle {
@@ -46,7 +43,6 @@
       &--primary {
         background-color: #002050;
         color: white;
-
         &:hover {
           background-color: #00367d;
         }
@@ -56,7 +52,6 @@
         background-color: white;
         border: 2px solid #002050;
         color: #002050;
-
         &:hover {
           background-color: #f0f0f0;
         }
@@ -64,30 +59,46 @@
     }
   }
 
-  &__link {
-    .btn--link {
-      background: none;
-      color: #002050;
-      font-weight: bold;
-      padding: 0;
-      border: none;
-      cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
+  &__container_image {
+    max-width: 45%;
+    display: flex;
+    justify-content: flex-end;
   }
 
   &__image {
-    max-width: 45%;
+    width: 100%;
+    max-width: 550px;
+    height: auto;
+  }
 
-    img {
+  @media (max-width: 768px) {
+    flex-direction: column;
+    padding: 3rem 1.5rem 1rem;
 
-      margin-right: -30px;
+    &__title {
+      font-size: 2rem;
+    }
+
+    &__subtitle {
+      font-size: 1rem;
+    }
+
+    &__content {
+      max-width: 100%;
+    }
+
+    &__container_image {
+      max-width: 100%;
+      margin: 2rem 0;
+      justify-content: center;
+    }
+
+    &__image {
+      max-width: 350px;
     }
   }
 }
+
 
 .banner_content {
   background-color: #ffffff;
@@ -96,8 +107,6 @@
     border-bottom: 1px solid #e0e0e0;
 
     .MuiTab-root {
-      // font-weight: 500;
-      // font-size: 20px;
       text-transform: none;
       padding: 12px 24px;
       transition: color 0.2s ease;
@@ -119,39 +128,75 @@
       border-radius: 2px;
     }
   }
+}
 
+.content_functionality {
+  &__body {
+    display: flex;
+    flex-direction: row;
+  }
+
+  &__list {
+    flex: 1;
+    margin-right: 50px;
+  }
+
+  &__container_image {
+    display: flex;
+    align-content: start;
+    justify-content: start;
+
+    img {
+      width: 550px;
+      border-radius: 8px;
+      aspect-ratio: 1;
+      object-fit: contain;
+      margin-top: -70px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    &__body {
+      flex-direction: column;
+      align-items: center;   // centrar contenido en móvil
+    }
+
+    &__list {
+      margin-right: 0;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+
+    &__container_image {
+      justify-content: center;
+      width: 100%;
+
+      img {
+        width: 350px;
+        margin-top: -25px;
+      }
+    }
+  }
   .MuiBox-root {
-    // padding: 1.5rem;
-    margin-left:1rem ;
-
     .MuiTypography-root {
       font-size: 1rem;
       line-height: 1.6;
       color: #333;
     }
   }
-
-  @media (max-width: 768px) {
-    padding: 1rem;
-
-    .MuiTab-root {
-      font-size: 0.9rem;
-      padding: 10px 16px;
-    }
-
-    .MuiBox-root {
-      padding: 1rem;
-    }
-  }
 }
 
-.version-info{
+.version-info {
   height: 50vh;
 }
+
 .footer-main {
-  background-color:  #6eafd2 ;
+  background-color: #6eafd2;
   padding: 1rem 1.8rem;
   color: #fff;
+  position: fixed;
+  bottom: 0;
+  width: 100%;
 
   .footer-content {
     margin: 0 auto;
