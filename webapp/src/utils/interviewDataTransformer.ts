@@ -27,9 +27,9 @@ export const transformInterviewData = (interviewData: any): SimplifiedInterviewD
     createdBy: interviewData.CreatedBy,
     invitations: interviewData.Invitations,
   };
+
  
   const sessions = interviewData.Sessions
-    .filter((session: any) => session.Status === "Completed")
     .map((session: any) => {
       const responses = interviewData.Questions.map((question: any) => {
         const responseObj = session.Responses.find(
