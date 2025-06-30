@@ -325,12 +325,7 @@ const BannerMain: React.FC = () => {
             <div className="version-info">
               <h3>{t("general.banner.releaseinfo")}</h3>
               <ul>
-                <li>
-                  <strong>{t("general.banner.version")}</strong>
-                </li>
-                <li>
-                  <strong>{t("general.banner.released")}</strong> June 18, 2025
-                </li>
+               
 
                 <li>
                   <strong>TechLab Portal:</strong>{" "}
@@ -347,7 +342,7 @@ const BannerMain: React.FC = () => {
                   <a href="mailto:support@iadb.org">techlab@iadb.org</a>
                 </li>
                 <li>
-                  <strong>Tech Stack:</strong> React 18, TypeScript, MUI v5,
+                  <strong>Tech Stack:</strong> React 17, TypeScript, MUI v5,
                   Azure AD
                 </li>
               </ul>
