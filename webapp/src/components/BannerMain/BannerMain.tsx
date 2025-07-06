@@ -69,13 +69,8 @@ function FunctionalitiesIGPT({ panels, typePanel }: FunctionalitiesIGPTProps) {
         <h2>User Features</h2>
       )}
 
-      <div
-        className="content_functionality__body"
-      >
-        <div
-          className="content_functionality__list"
-      
-        >
+      <div className="content_functionality__body">
+        <div className="content_functionality__list">
           {panels.map(({ id, title, description }) => (
             <Accordion
               key={id}
@@ -101,9 +96,7 @@ function FunctionalitiesIGPT({ panels, typePanel }: FunctionalitiesIGPTProps) {
           ))}
         </div>
 
-        <div  className="content_functionality__container_image"
-         
-        >
+        <div className="content_functionality__container_image">
           <img
             src={currentImage}
             alt="Feature illustration"
@@ -230,6 +223,10 @@ const BannerMain: React.FC = () => {
     },
   ];
 
+  const handlelogin = () => {
+     navigate("/login");
+  };
+
   return (
     <div className="banner">
       <section className="banner-main">
@@ -249,7 +246,7 @@ const BannerMain: React.FC = () => {
           <p className="banner-main__subtitle">{t("general.banner.slogan")}</p>
           <div className="banner-main__buttons">
             <Button
-              onClick={() => navigate("/login")}
+              onClick={()=>handlelogin()}
               style={{ background: "#356a89", margin: "0px", height: "50px" }}
             >
               {t("general.banner.login")}
@@ -261,13 +258,12 @@ const BannerMain: React.FC = () => {
             src={portadabg}
             alt="Inteviewgpt-image"
             className="banner-main__image"
-        
           />
         </div>
       </section>
       <section className="banner_secondary">
         <Box>
-          <Box sx={{ borderBottom: 1, borderColor: "divider", px: 2}}>
+          <Box sx={{ borderBottom: 1, borderColor: "divider", px: 2 }}>
             <Tabs
               value={value}
               onChange={handleChange}
@@ -275,58 +271,53 @@ const BannerMain: React.FC = () => {
               textColor="primary"
               indicatorColor="primary"
               variant="scrollable"
-              
             >
-              <Tab label= {t("general.banner.overview")} {...a11yProps(0)} />
+              <Tab label={t("general.banner.overview")} {...a11yProps(0)} />
               <Tab label={t("general.banner.features")} {...a11yProps(1)} />
-              <Tab label={t("general.banner.developedby")}  {...a11yProps(2)} />
+              <Tab label={t("general.banner.developedby")} {...a11yProps(2)} />
             </Tabs>
           </Box>
-          <CustomTabPanel value={value} index={0} >
+          <CustomTabPanel value={value} index={0}>
             <div style={{ marginBottom: "40px" }}>
-            <p>
-              <h2>Interview GPT</h2>
-              {t("general.banner.description")}
-            </p>
+              <p>
+                <h2>Interview GPT</h2>
+                {t("general.banner.description")}
+              </p>
 
-            <p>{t("general.banner.types")}</p>
-            <ul>
-              <li>
-                <strong>Chat Mode</strong>:{" "}
-                {t("general.banner.chatmodedescription")}
-              </li>
-              <li>
-                <strong>Sequential Mode</strong>:{" "}
-                {t("general.banner.sequentialmodedescription")}
-              </li>
-            </ul>
+              <p>{t("general.banner.types")}</p>
+              <ul>
+                <li>
+                  <strong>Chat Mode</strong>:{" "}
+                  {t("general.banner.chatmodedescription")}
+                </li>
+                <li>
+                  <strong>Sequential Mode</strong>:{" "}
+                  {t("general.banner.sequentialmodedescription")}
+                </li>
+              </ul>
 
-            <p>{t("general.banner.benefits")}</p>
-            <ul>
-              <li>{t("general.banner.voice")}</li>
-              <li>{t("general.banner.analysis")}</li>
-            </ul>
+              <p>{t("general.banner.benefits")}</p>
+              <ul>
+                <li>{t("general.banner.voice")}</li>
+                <li>{t("general.banner.analysis")}</li>
+              </ul>
 
-            <p>{t("general.banner.adminbenefit")}</p>
-            <ul>
-              <li> {t("general.banner.results")}</li>
-              <li>{t("general.banner.chart")}</li>
-              <li>{t("general.banner.livechat")}</li>
-            </ul>
+              <p>{t("general.banner.adminbenefit")}</p>
+              <ul>
+                <li> {t("general.banner.results")}</li>
+                <li>{t("general.banner.chart")}</li>
+                <li>{t("general.banner.livechat")}</li>
+              </ul>
             </div>
           </CustomTabPanel>
           <CustomTabPanel value={value} index={1}>
-         
             <FunctionalitiesIGPT panels={panels_admin} typePanel={"admin"} />
             <FunctionalitiesIGPT panels={panels_user} typePanel={"user"} />
-
           </CustomTabPanel>
           <CustomTabPanel value={value} index={2}>
             <div className="version-info">
               <h3>{t("general.banner.releaseinfo")}</h3>
               <ul>
-               
-
                 <li>
                   <strong>TechLab Portal:</strong>{" "}
                   <a
