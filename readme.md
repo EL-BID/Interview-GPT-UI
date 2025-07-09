@@ -51,14 +51,15 @@ La plataforma adopta un enfoque mobile-first, optimizado para que los usuarios p
 ### 3.1 Requisitos del sistema operativo
 
 - **macOS**, **Windows 10/11** o cualquier distribución moderna de **Linux**  
-- **Node.js** v18.x o superior  
-- **npm** v9+  
+- **Node.js** v16.x 
+- **npm** v8  
 - **Git** v2.34 o superior (para clonar el repositorio)
 
 
 ### 3.2 Instalación de dependencias
 
 git clone https://github.com/iadb/interview-gpt.git
+create a file .env following ""example.env""
 cd interview-gpt/webapp
 
 npm install
@@ -111,9 +112,122 @@ José Daniel Zárate
 
 
 ## Licencia
+License.md
+
+---------------------------
+
+# Interview GPT
+
+**Helps teams to collect qualitative data through conversational interviewing
+
+---
+
+## Table of contents
+
+1. [What is Interview GPT](#what-is-interview-gpt)
+2. [Main features](#main-features-principal-features)
+3. [Installation guide](#installation-guide)
+   - 3.1 Operating system requirements](#31-operating-system-requirements)
+   - 3.2 Installing dependencies](#33-installing-dependencies)
+   - 3.3 Execution-in-development](#34-execution-in-development)
+4. [Deployment for production](#deployment-for-production)
+5. [Contributions](#contributions)
+6. [Authors](#authors)
+7. [License](#license)
+
+---
+
+## What is Interview GPT?
+
+Interview GPT is a web application developed with React and TypeScript, designed to facilitate the collection of qualitative data through conversational experiences. It offers two modes of interaction:
+
+- Chat: all questions and answers appear in a continuous thread.
+- Sequential: each question is displayed separately, helping the respondent to focus on a single item at a time.
+
+The platform takes a mobile-first approach, optimized so users can complete interviews from any device. In addition:
 
 
 
+- Allows you to respond by text or using the microphone.
+- At the end, it displays an analysis configured by the administrator, based on the answers.
+- It has an administration panel with the results grouped by interview, chart with the progress of the completed interviews with respect to the created ones, and live chat to deepen the findings.
+
+---
+
+## Main features
+
+- Two interview modes: chat and sequential.
+- Text or voice responses.
+- Automatic analysis at the end of each interview.
+- Panel for administrators.
+- Live chat for follow-up and assistance for the administrator.
+- Analysis of results with insights for the administrator.
+- Mobile-first: responsive interface.
+
+---
+
+## Installation guide
+
+### 3.1 Operating system requirements
+
+- **macOS**, **Windows 10/11** or any modern **Linux** distribution  
+- **Node.js** v16.x 
+- npm** v8  
+- **Git** v2.34 or higher (to clone the repository)
+
+
+### 3.2 Installing dependencies
+
+git clone https://github.com/iadb/interview-gpt.git
+cd interview-gpt/webapp
+
+npm install
+
+
+### 3.3 Running in development
+
+npm start
+
+The application will open at http://localhost:3000.
+
+### 3.4 Production deployment
+
+npm run build
+
+The output will be generated in the build/ folder, ready to serve with your favorite static server (e.g., Nginx, Firebase Hosting).
+
+### 3.5 Configuration
+
+The operation of the project depends on the configuration of environment variables to set the location of the Backend (API) and the authentication for the administrative module. The configuration is done by creating an .env file in the root directory (see .env.example file for an example of this file).
+
+### 3.6 Authentication
+
+Currently, the project only supports authentication via Microsoft Entra ID (Azure Active Directory). This authentication and access token management is done via Microsoft's MSAL library.
+
+
+## Contributions
+
+Thank you for your interest in improving Interview GPT.
+
+We do not currently accept direct pull requests to this repository. However, if you wish to explore the code, develop new features or propose improvements, we encourage you to create your own version of the project (by fork or cloning).
+
+If you have suggestions, detected a bug or want to share an improvement proposal, feel free to write to us at:  
+**techlab@iadb.org**
+
+We will be happy to hear your ideas and collaborate in its development.
+
+
+## Authors
+
+Alejandra Pérez Ortega
+
+Jhoselyn Pajuelo Villanueva
+
+Ignacio Cerrato
+
+José Daniel Zárate
 
 
 
+## License
+License.md
