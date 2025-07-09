@@ -122,6 +122,7 @@
       "overview": "Overview",
       "features": "Features",
       "developedby": "Developed by",
+        "contact":"Contact us",
       "admin": {
         "creation": "Interview Creation",
         "creationdescription": "The administrator creates a new interview by specifying its title, detailed description, and status (e.g. active or draft). They choose whether participants must authenticate and select the interaction mode—either a chat or a structured, sequential question flow.",

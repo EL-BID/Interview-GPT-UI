@@ -224,7 +224,7 @@ const BannerMain: React.FC = () => {
   ];
 
   const handlelogin = () => {
-     navigate("/login");
+    navigate("/login");
   };
 
   return (
@@ -246,7 +246,7 @@ const BannerMain: React.FC = () => {
           <p className="banner-main__subtitle">{t("general.banner.slogan")}</p>
           <div className="banner-main__buttons">
             <Button
-              onClick={()=>handlelogin()}
+              onClick={() => handlelogin()}
               style={{ background: "#356a89", margin: "0px", height: "50px" }}
             >
               {t("general.banner.login")}
@@ -329,13 +329,21 @@ const BannerMain: React.FC = () => {
                   </a>
                 </li>
                 <li>
-                  <strong>Support:</strong>{" "}
+                  <strong>{t("general.banner.contact")}</strong>{" "}
                   <a href="mailto:support@iadb.org">techlab@iadb.org</a>
                 </li>
                 <li>
-                  <strong>Tech Stack:</strong> React 17, TypeScript, MUI v5,
-                  Azure AD
+                  <strong>Tech Stack:</strong> Node 16, React 17, TypeScript,
+                  MUI v5, Azure AD
                 </li>
+                <li><strong>Team:</strong></li>
+                <ul>
+                  
+                  <li>Alejandra Perez</li>
+                  <li>Jhoselyn Pajuelo</li>
+                  <li>Ignacio Cerrato</li>
+                  <li>Jose Daniel Zarate</li>
+                </ul>
               </ul>
             </div>
           </CustomTabPanel>

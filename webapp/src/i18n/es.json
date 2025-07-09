@@ -121,6 +121,7 @@
       "overview": "Visión general",
       "features": "Características",
       "developedby": "Desarrollado por",
+      "contact":"Contáctanos",
       "admin": {
         "creation": "Creación de entrevista",
         "creationdescription": "El administrador crea una nueva entrevista especificando su título, descripción detallada y estado (por ejemplo, activa o borrador). Elige si los participantes deben autenticarse y selecciona el modo de interacción, ya sea un chat o un flujo de preguntas estructurado y secuencial.",
