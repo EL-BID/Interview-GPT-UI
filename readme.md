@@ -58,11 +58,11 @@ La plataforma adopta un enfoque mobile-first, optimizado para que los usuarios p
 
 ### 3.2 Instalación de dependencias
 
-git clone https://github.com/iadb/interview-gpt.git
-create a file .env following ""example.env""
-cd interview-gpt/webapp
+* git clone https://github.com/EL-BID/Interview-GPT-UI
+* create a file .env following ""example.env""
+* cd interview-gpt/webapp
 
-npm install
+* npm install
 
 
 ### 3.3 Ejecución en desarrollo
@@ -178,10 +178,10 @@ The platform takes a mobile-first approach, optimized so users can complete inte
 
 ### 3.2 Installing dependencies
 
-git clone https://github.com/iadb/interview-gpt.git
-cd interview-gpt/webapp
+* git clone https://github.com/EL-BID/Interview-GPT-UI
+* cd interview-gpt/webapp
 
-npm install
+* npm install
 
 
 ### 3.3 Running in development
