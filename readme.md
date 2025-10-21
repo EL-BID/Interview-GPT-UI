@@ -32,6 +32,13 @@ La plataforma adopta un enfoque mobile-first, optimizado para que los usuarios p
 - Al finalizar, muestra un análisis configurado por el administrador, basado en las respuesta.
 - Dispone de un panel de administración con los resultados agrupados por entrevista, chart con el avance de las entrevistas llenadas con respecto a las creadas, y chat en vivo para profundizar en hallazgos.
 
+Interview GPT es un proyecto compuesto por tres repositorios:
+
+- **Interfaz Web (UI)**: [EL-BID/Interview-GPT-UI](https://github.com/EL-BID/Interview-GPT-UI)
+- **Backend**: [EL-BID/Interview-GPT-backend](https://github.com/EL-BID/Interview-GPT-backend)
+- **AI API**: [EL-BID/Interview-GPT-AI-API](https://github.com/EL-BID/Interview-GPT-AI-API)
+
+
 ---
 
 ## Características principales
@@ -146,11 +153,15 @@ Interview GPT is a web application developed with React and TypeScript, designed
 
 The platform takes a mobile-first approach, optimized so users can complete interviews from any device. In addition:
 
-
-
 - Allows you to respond by text or using the microphone.
 - At the end, it displays an analysis configured by the administrator, based on the answers.
 - It has an administration panel with the results grouped by interview, chart with the progress of the completed interviews with respect to the created ones, and live chat to deepen the findings.
+
+Interview GPT includes 3 repositories:
+
+- **Web Interface (UI)**: [EL-BID/Interview-GPT-UI](https://github.com/EL-BID/Interview-GPT-UI)
+- **Backend**: [EL-BID/Interview-GPT-backend](https://github.com/EL-BID/Interview-GPT-backend)
+- **AI API**: [EL-BID/Interview-GPT-AI-API](https://github.com/EL-BID/Interview-GPT-AI-API)
 
 ---
 
