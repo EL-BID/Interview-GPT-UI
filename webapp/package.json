@@ -27,7 +27,7 @@
     "dotenv": "^16.4.5",
     "file-saver": "^2.0.5",
     "i18next": "^19.0.0",
-    "langchain": "^0.3.2",
+    "langchain": "^0.3.37",
     "marked": "^14.1.1",
     "openai": "^4.63.0",
     "react": "^17.0.2",
