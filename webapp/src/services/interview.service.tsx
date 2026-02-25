@@ -1,6 +1,7 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-const BASE_URL = "https://fa-np-tl-interviewai.azurewebsites.net/api/";
+const BASE_URL =  process.env.REACT_APP_API_URL
+const AI_URL = process.env.REACT_APP_AI_URL
 
 interface CallApiParams {
   accessToken?: string | null;
@@ -43,7 +44,7 @@ export async function callAPI(params: CallApiParams) {
     throw error;
   }
 }
-const linkProd = "https://fa-np-tl-interview-ai-services.azurewebsites.net/api/interview-gpt-openai?"
+const linkProd = `${AI_URL}/interview-gpt-openai?`
 const linkLocal = "http://localhost:7071/api/interview-gpt-openai"
 export async function generateInterviewGPT(
   prompt: string,
@@ -84,7 +85,7 @@ export async function generateInterviewGPT(
   }
 }
 
-const linkProd1 = "https://fa-np-tl-interview-ai-services.azurewebsites.net/api/chat_ia_interview?"
+const linkProd1 = `${AI_URL}chat_ia_interview?`
 const linkLocal1 = "http://localhost:7071/api/chat_ia_interview"
 
 export async function chatIA(

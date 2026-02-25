@@ -22,7 +22,7 @@ function SummaryInterview() {
     const interviewId = searchParams.get("interviewId");
     const accessToken = useAuthToken();
     const { t } = useTranslation();
-    const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+    const endpoint = process.env.REACT_APP_API_URL;
 
 
     useEffect(() => {
@@ -32,7 +32,7 @@ function SummaryInterview() {
                     const options = {
                         accessToken,
                         method: "GET",
-                        endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/interviews?All=yes`,
+                        endpoint: `${process.env.REACT_APP_API_URL}interviews?All=yes`,
                     };
                     const response = await callAPI(options);
                    

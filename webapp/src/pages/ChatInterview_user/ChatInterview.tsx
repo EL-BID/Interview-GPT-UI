@@ -41,7 +41,7 @@ import { responseStore } from "../../context/responseContext";
 import { useLanguage } from "../../context/languageContext";
 
 
-const chatbotEndpoint ="https://fa-np-tl-interview-ai-services.azurewebsites.net/api";
+const chatbotEndpoint = process.env.REACT_APP_API_URL;
   
 //const chatbotEndpoint = "http://localhost:7071/api";
 

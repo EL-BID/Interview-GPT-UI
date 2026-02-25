@@ -28,7 +28,7 @@ const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   const { sessionId } = useContext(QuestionStore);
   const [searchParams] = useSearchParams();
   const invitationCode = searchParams.get("invitationCode");
-  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+  const endpoint = process.env.REACT_APP_API_URL;
 
   useEffect(() => {
     const fetchCustomInstructions = async () => {

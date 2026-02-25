@@ -57,7 +57,7 @@ function QuestionContext({ children }: { children: React.ReactNode }) {
   const accessToken = useAuthToken();
 
   const invitationCode = searchParams.get("invitationCode");
-  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+  const endpoint = process.env.REACT_APP_API_URL;
   const location = useLocation();
   const uuidMatch = location.pathname.match(/([a-f0-9\-]+)/);
   const uuid = uuidMatch && uuidMatch[1];

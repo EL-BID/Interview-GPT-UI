@@ -99,7 +99,7 @@ function CreateInterview() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const interviewId = searchParams.get("interviewId");
-  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+  const endpoint = process.env.REACT_APP_API_URL;
 
   const steps = ["General Description", "Set Questions", "Send Invitations"];
   const { t } = useTranslation();

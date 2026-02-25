@@ -76,7 +76,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
   const [openDialog, setOpenDialog] = React.useState(false);
   const accessToken = useAuthToken();
   const navigate = useNavigate();
-  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+  const endpoint = process.env.REACT_APP_API_URL;
 
   const { openMessage, setOpenMessage, showMessage, setShowMessage } =
     useContext(MessageStore);
@@ -197,7 +197,7 @@ function TableInterview({ interviews, setUpdateTable }: TableInterviewProps) {
       for (const interview of selectedInterviews) {
         const options = {
           accessToken,
-          endpoint: `https://fa-np-tl-interviewai-staging.azurewebsites.net/api/results?InterviewId=${interview.Id}&Admin=true`,
+          endpoint: `${process.env.REACT_APP_AI_URL}results?InterviewId=${interview.Id}&Admin=true`,
           method: "GET",
         };
 

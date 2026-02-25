@@ -17,7 +17,7 @@ export const fetchQuestions = createAsyncThunk<
 >("get/interview", async ({ uuid, invitationCode }, { rejectWithValue }) => {
   try {
     const options = {
-      endpoint: `https://fa-np-tl-interviewai.azurewebsites.net/api/public/interview?Uuid=${uuid}&InvitationCode=${invitationCode}`,
+      endpoint: `${process.env.REACT_APP_API_URL}/public/interview?Uuid=${uuid}&InvitationCode=${invitationCode}`,
       method: "GET",
     };
     const response = await callAPI(options);

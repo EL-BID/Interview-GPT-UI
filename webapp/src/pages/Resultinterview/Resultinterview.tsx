@@ -69,7 +69,7 @@ function ResultInterview() {
     setOrderDirection(orderDirection === "asc" ? "desc" : "asc");
   };
 
-  const endpoint = "https://fa-np-tl-interviewai-staging.azurewebsites.net/api";
+  const endpoint = process.env.REACT_APP_API_URL;
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
