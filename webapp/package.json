@@ -7,7 +7,7 @@
     "@azure/msal-react": "^2.0.22",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
-    "@langchain/core": "^0.3.3",
+    "@langchain/core": "^0.3.80",
     "@langchain/openai": "^0.3.0",
     "@mui/icons-material": "^5.15.20",
     "@mui/material": "^5.15.20",
